@@ -59,7 +59,10 @@ const MAX_ASSETS: usize = 200;
 /// build could run. `pre_releases`: the running build is a pre-release itself, so one is not
 /// passed over. Blocks for ten seconds at most, twenty when the new name isn't there yet.
 pub fn latest(pre_releases: bool) -> Result<Release, NetError> {
-    latest_of(API, &[RENAMED, REPOSITORY], pre_releases)
+    // ledo: update checks are compiled out of this build. New versions arrive only as reviewed
+    // rebuilds from ledoent/mailcraft (LEDO.md); GitHub is never asked.
+    let _ = pre_releases;
+    Err(said("update checks are turned off in this build"))
 }
 
 /// [`latest_at`] for each of `repositories` in turn, moving on to the next only when GitHub
