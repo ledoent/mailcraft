@@ -6,7 +6,9 @@ xtask = "run --package xtask --"
 # registration (multitenant, personal accounts too, public client with the redirect URI
 # http://localhost). An identifier, not a secret; it is compiled into the desktop app and the CLI
 # as the default. Set the variable yourself to build with another registration.
-MAILCRAFT_MS_CLIENT_ID = "6e83816e-f26c-455a-9253-494b784e61fa"
+# ledo: our own registration, "MailCraft (ledo)" in the ledoweb.com directory (assignment
+# required; public client, redirect http://localhost), not upstream's (LEDO.md).
+MAILCRAFT_MS_CLIENT_ID = "feff5aa1-8b2f-4eb4-93fb-66d9dd85003a"
 
 # Issue #232: the project's Google Desktop OAuth client is injected into release builds from the
 # repository secrets of the same names (package.yml); a build from source alone has none.
