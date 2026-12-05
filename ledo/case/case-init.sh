@@ -26,9 +26,31 @@ die() { echo "case-init.sh: $*" >&2; exit 1; }
 
 [[ -d $CASE ]] || die "no such folder: $CASE"
 CASE="$(cd "$CASE" && pwd)"
+
+# The encrypted disk image that holds $CASE, if any. An image made with --encrypt is encrypted
+# below APFS, so diskutil calls the volume inside it "Encrypted: No"; hdiutil knows better.
+encrypted_image_of() {
+  local dev
+  dev="$(df "$1" | awk 'NR == 2 {print $1}')"
+  hdiutil info -plist | python3 -I -c '
+import plistlib, sys
+dev = sys.argv[1]
+for img in plistlib.loads(sys.stdin.buffer.read()).get("images", []):
+    if img.get("image-encrypted") and dev in [e.get("dev-entry") for e in img.get("system-entities", [])]:
+        print(img["image-path"])
+        sys.exit(0)
+sys.exit(1)' "$dev"
+}
+
+IMAGE=""
 if [[ $CHECK_ENCRYPTION == 1 ]]; then
-  grep -q -E 'FileVault:[[:space:]]+Yes|Encrypted:[[:space:]]+Yes' < <(diskutil info "$CASE" 2>/dev/null) ||
-    die "$CASE is not on an encrypted volume (pass --no-encryption-check only for a dry run)"
+  if IMAGE="$(encrypted_image_of "$CASE")"; then
+    echo "$CASE is inside the encrypted image $IMAGE"
+  elif grep -q -E 'FileVault:[[:space:]]+Yes|Encrypted:[[:space:]]+Yes' < <(diskutil info "$CASE" 2>/dev/null); then
+    echo "$CASE is on an encrypted volume"
+  else
+    die "$CASE is not on an encrypted volume or image (pass --no-encryption-check only for a dry run)"
+  fi
 fi
 [[ -d $SRC_APP ]] || die "install the reviewed MailCraft build at $SRC_APP first (ledo/build.sh)"
 codesign --verify --strict --deep "$SRC_APP" || die "$SRC_APP fails its signature check"
@@ -39,6 +61,11 @@ python3 -I -c 'import openpyxl' 2>/dev/null || die "python3 needs openpyxl"
 
 umask 077
 mkdir -p "$CASE"/{evidence,export,review,log,tools,mailcraft/home}
+
+# Keep the case out of Time Machine, so deleting the image at case close leaves no copy behind.
+if [[ -n $IMAGE ]]; then
+  tmutil addexclusion "$IMAGE" && echo "Time Machine will not back up $IMAGE"
+fi
 
 # MailCraft Case.app: the reviewed build, under its own bundle id, whose launcher always sets
 # HOME to the case's mailcraft/home, however it is started (Finder, Open With, a link in the
@@ -92,6 +119,9 @@ Case ready at $CASE.
 Add two LuLu rules (LuLu › Rules… › +), both Action: Block, endpoint and port left blank:
   $APP
   $CASE/tools/mailcraft-cli
+
+Stop Spotlight reading the evidence (its importers would parse every message and attachment):
+  sudo mdutil -i off "$CASE"
 
 Optional: make .eml files open in MailCraft Case (Finder › Get Info on any .eml › Open with ›
 MailCraft Case › Change All…), so the spreadsheet's "open" links show messages there.
