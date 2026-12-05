@@ -1139,11 +1139,16 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
         let label = |w: AfterRemoval| match w {
             AfterRemoval::Below => tl!("Go to the message below"),
             AfterRemoval::Above => tl!("Go to the message above"),
+            AfterRemoval::Heading => tl!("Go on the way I was going"),
         };
         let current = prefs.after_removal;
         let combo = egui::ComboBox::from_id_salt("opt_after_removal").selected_text(label(current)).show_ui(ui, |ui| {
-            for (w, code) in [(AfterRemoval::Below, "below"), (AfterRemoval::Above, "above")] {
-                if ui.selectable_label(w == current, label(w)).clicked() {
+            for (w, code) in [(AfterRemoval::Heading, "heading"), (AfterRemoval::Below, "below"), (AfterRemoval::Above, "above")] {
+                let mut choice = ui.selectable_label(w == current, label(w));
+                if w == AfterRemoval::Heading {
+                    choice = choice.on_hover_text(tl!("The message above after Up, below after Down; below after a click"));
+                }
+                if choice.clicked() {
                     set(app, json!({"afterRemoval": code}));
                 }
             }

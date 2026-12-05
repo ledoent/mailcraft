@@ -7915,6 +7915,12 @@ msgstr "გადასვლა"
 msgid "Go back to version {version}"
 msgstr "{version} ვერსიაზე დაბრუნება"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "Go on the way I was going"
+msgstr "იმავე მიმართულებით გაგრძელება"
+
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -21231,6 +21237,12 @@ msgstr "გაერთიანებულ კონტაქტს იმა�
 #, fuzzy
 msgid "The merged contact's {field} would be too large ({now}, at most {max}), so the contacts aren't merged. Choose one contact's {field} for it, or shorten them first."
 msgstr "გაერთიანებული კონტაქტის ველი „{field}“ ზედმეტად დიდი იქნებოდა ({now}, მაქსიმუმ {max}), ამიტომ კონტაქტები არ გაერთიანდა. აირჩიეთ ერთი კონტაქტის „{field}“ ან ჯერ შეამოკლეთ ისინი."
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "The message above after Up, below after Down; below after a click"
+msgstr "ზემოთა შეტყობინება ზემოთ ისრის შემდეგ, ქვემოთა ქვემოთ ისრის შემდეგ; ქვემოთა დაწკაპუნების შემდეგ"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt

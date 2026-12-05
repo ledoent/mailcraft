@@ -7915,6 +7915,12 @@ msgstr "מעבר אל"
 msgid "Go back to version {version}"
 msgstr "חזרה לגרסה {version}"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "Go on the way I was going"
+msgstr "להמשיך באותו כיוון"
+
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -21232,6 +21238,12 @@ msgstr "לאיש הקשר הממוזג יהיו יותר תעודות דיגיט
 #, fuzzy
 msgid "The merged contact's {field} would be too large ({now}, at most {max}), so the contacts aren't merged. Choose one contact's {field} for it, or shorten them first."
 msgstr "השדה {field} של איש הקשר הממוזג יהיה גדול מדי ({now}, לכל היותר {max}), ולכן אנשי הקשר אינם ממוזגים. יש לבחור עבורו את {field} של איש קשר אחד, או לקצר אותם תחילה."
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "The message above after Up, below after Down; below after a click"
+msgstr "ההודעה שמעל אחרי חץ למעלה, שמתחת אחרי חץ למטה; שמתחת אחרי לחיצה"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt

@@ -602,6 +602,13 @@ pub(crate) fn select_after_removal(s: &mut Session, before: &[Row], removed: &[I
     if !s.sel.messages.iter().any(|id| gone.contains(id)) {
         return;
     }
+    // Which way: the one chosen, or the way the keyboard was going through the list, read while
+    // the focus is still on the row it came to; below when it had not moved since a click.
+    let heading = s.heading();
+    let way = match s.prefs.after_removal {
+        crate::session::AfterRemoval::Heading => heading.unwrap_or(crate::session::AfterRemoval::Below),
+        chosen => chosen,
+    };
     // Where each removed message is listed, in one pass for a whole folder selected: its first
     // row, its first row under an open conversation, the first row it is one of (#503).
     let mut at: HashMap<Id, [Option<usize>; 3]> = HashMap::new();
@@ -658,9 +665,9 @@ pub(crate) fn select_after_removal(s: &mut Session, before: &[Row], removed: &[I
         Some(_) => now.get(&(r.id, true)).copied(),
         None => r.members.iter().filter(|m| !gone.contains(m)).find_map(|m| copies.get(&(*m, r.copy)).or_else(|| now.get(&(*m, false))).copied()),
     };
-    let next = first.map(|i| match s.prefs.after_removal {
-        crate::session::AfterRemoval::Below => before.iter().skip(i).find_map(listed).and_then(|j| rows.get(j)).or_else(|| rows.last()),
+    let next = first.map(|i| match way {
         crate::session::AfterRemoval::Above => before.iter().take(i).rev().find_map(listed).and_then(|j| rows.get(j)).or_else(|| rows.first()),
+        _ => before.iter().skip(i).find_map(listed).and_then(|j| rows.get(j)).or_else(|| rows.last()),
     });
     if let Some(row) = next.flatten() {
         s.sel.messages = vec![row.id];
@@ -676,6 +683,10 @@ pub(crate) fn select_after_removal(s: &mut Session, before: &[Row], removed: &[I
             s.sel.anchor_row = Some((row.id, row.copy));
         }
         s.keep_selected(&rows);
+        // Delete, Delete goes on the way the keyboard was going.
+        if let Some(way) = heading {
+            s.keep_heading(way);
+        }
     }
 }
 
