@@ -17,6 +17,7 @@ listed in storytold's Craft launcher; it is not a storytold project.
 | No first-run "check for updates?" bar (`development_build: true`) | `apps/mailcraft/src/main.rs` |
 | `--finish-update` installer hand-off disabled | `apps/mailcraft/src/main.rs` |
 | No problem-report relay to mailcraft.work: `report::relay()` is `None`, `MAILCRAFT_REPORT_URL = ""` | `crates/net/src/report.rs`, `.cargo/config.toml` |
+| Microsoft sign-in presents our own Entra registration, "MailCraft (ledo)" (`feff5aa1…`, ledoweb.com directory, assignment required, public client, redirect `http://localhost`), not upstream's `6e83816e…` | `.cargo/config.toml` |
 
 `ledo/build.sh` refuses a build whose binary still contains `api.github.com` or
 `mailcraft.work/api`.
@@ -90,4 +91,4 @@ Static review of upstream commit `acc15a9`. Nothing malicious found.
 
 - About 680k lines of mostly machine-written Rust: the review targeted the paths above, not every line.
 - The mailbox file is not encrypted at rest. Keep FileVault on.
-- Microsoft sign-in uses upstream's Entra app ID (`6e83816e…`, a public client with a localhost redirect). Tokens come to this machine, not to upstream. Set `MAILCRAFT_MS_CLIENT_ID` to our own registration to stop depending on theirs.
+- Microsoft sign-in uses our own registration (above), so upstream can neither switch it off nor add a redirect of theirs to it. MailCraft's Add Account always signs in at `/common` (the Tenant field exists only on an account already added), so the registration must accept other directories while an account is added; set the account's Tenant to `ledoweb.com` afterwards and keep the registration single-directory otherwise.
