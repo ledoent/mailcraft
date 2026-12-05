@@ -211,12 +211,9 @@ fn on_github(url: &Url) -> bool {
 /// earlier try stopped; one already there and checked is not downloaded again. Every other file
 /// in `dir` is deleted. Blocks for as long as the download takes; call it on a background thread.
 pub fn download(release: &Release, name: &str, dir: &Path) -> Result<Downloaded, DownloadError> {
-    let reach = Reach {
-        allowed: &on_github,
-        large: StreamPatience { connect: Duration::from_secs(10), idle: Duration::from_secs(30), total: Duration::from_secs(3_600) },
-        small: StreamPatience { connect: Duration::from_secs(10), idle: Duration::from_secs(10), total: Duration::from_secs(20) },
-    };
-    download_with(release, name, dir, &release_keys(), &reach)
+    // ledo: downloading updates is compiled out of this build (LEDO.md).
+    let _ = (release, name, dir);
+    Err(refused("downloading updates is turned off in this build"))
 }
 
 /// [`download`] from a stand-in release server on this machine (`http://127.0.0.1:…`), trusting

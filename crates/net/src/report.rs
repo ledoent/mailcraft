@@ -35,7 +35,9 @@ const MAX_REFERENCE: u64 = 1_000_000_000;
 /// that is an `https://` address. `None` in a build without one (a fork's): such a build offers
 /// Open on GitHub alone.
 pub fn relay() -> Option<&'static str> {
-    option_env!("MAILCRAFT_REPORT_URL").map(str::trim).filter(|url| is_relay(url))
+    // ledo: no report relay in this build, whatever the environment says (LEDO.md); Report a
+    // Problem offers Open on GitHub alone.
+    None
 }
 
 /// Whether `url` will do as the relay: an `https://` address.

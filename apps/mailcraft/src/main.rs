@@ -186,7 +186,8 @@ impl HostUpdates {
     /// For a copy that updates itself and is one of the project's packages, in a run that keeps
     /// its settings.
     fn of_this_copy() -> Option<HostUpdates> {
-        if build_sha() == "dev" || !prefs_enabled() {
+        // ledo: this build never updates itself (LEDO.md).
+        if true || build_sha() == "dev" || !prefs_enabled() {
             return None;
         }
         let install = install::this_copy();
@@ -1647,13 +1648,11 @@ fn services(
         google_testers_only: true,
         // Whether a new version is out: GitHub is asked about this build's repository and told
         // nothing else, once a day when the owner wants that, or when they press Check for Updates.
-        update_check: Some(Box::new(move |pre_releases| {
-            background(&update_ctx, "update check", move || mailcraft_net::update::latest(pre_releases).map_err(|e| e.to_string()))
-        })),
-        // A build that isn't one of the project's packages (they name their commit) never asks.
-        development_build: build_sha() == "dev",
-        // A copy that updates itself downloads a newer release, checked by its signature.
-        update_download: updates.map(|updates| update_download(&download_ctx, updates.clone())),
+        // ledo: no update check, no update download, and no first-run "check for updates?"
+        // question: new versions come only as reviewed rebuilds (LEDO.md).
+        update_check: None,
+        development_build: true,
+        update_download: None,
         updates_turned_off_by_organisation: updater::turned_off_by_organisation(),
         // The system's language, for an interface language left on Automatic.
         system_locale: system_locale::system_locale(),
@@ -1786,7 +1785,8 @@ fn main() -> eframe::Result {
     // A copy of the program in the data folder that installs an `.msi` once MailCraft has gone
     // (Windows), and does nothing else (`self_update`).
     let all: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
-    if all.first().is_some_and(|a| a == self_update::FINISH_UPDATE) {
+    // ledo: `--finish-update` (the Windows .msi installer hand-off) is disabled (LEDO.md).
+    if false && all.first().is_some_and(|a| a == self_update::FINISH_UPDATE) {
         // (This copy runs from the data folder, not from where the installer put MailCraft.)
         let folders = mailcraft_control_key::settings_dir().filter(|_| prefs_enabled()).map(self_update::Folders::new);
         let code = match (self_update::Job::parse(&all), folders) {
