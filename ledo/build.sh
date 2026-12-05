@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: MailCraft contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+#
+# Build the reviewed ledo MailCraft for macOS from a clean ledo/* branch, the way upstream's CI
+# does (packaging/macos/package.sh), then refuse the result if the updater or the report relay
+# made it into the binary. See LEDO.md.
+#
+#   ledo/build.sh                 # arm64
+#   ARCH=universal ledo/build.sh  # arm64 + x86_64
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+ARCH="${ARCH:-aarch64}"
+
+die() { echo "ledo/build.sh: $*" >&2; exit 1; }
+
+branch="$(git branch --show-current)"
+[[ $branch == ledo/* ]] || die "check out a ledo/* branch (on '$branch')"
+[[ -z "$(git status --porcelain --untracked-files=no)" ]] || die "working tree has uncommitted changes"
+
+# Same compiler as upstream's release job.
+toolchain="$(awk '/toolchain: [0-9]/ {print $2; exit}' .github/workflows/package.yml)"
+[[ -n $toolchain ]] || die "could not read the toolchain from package.yml"
+export RUSTUP_TOOLCHAIN="$toolchain"
+rustup toolchain list | grep -q "^$toolchain" ||
+  rustup toolchain install "$toolchain" --profile minimal --target aarch64-apple-darwin --target x86_64-apple-darwin
+
+# Nothing compiled in from the environment beyond what the tree says.
+export MAILCRAFT_REPORT_URL=
+unset MAILCRAFT_GOOGLE_CLIENT_ID MAILCRAFT_GOOGLE_CLIENT_SECRET MACOS_SIGN_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
+export MAILCRAFT_BUILD_SHA="$(git rev-parse HEAD)"
+
+# Download first, then build with the network off: no build script can fetch anything.
+cargo fetch --locked
+export CARGO_NET_OFFLINE=true
+bash packaging/macos/package.sh --arch "$ARCH" --no-run
+
+app="target/macos-package/MailCraft.app"
+bin="$app/Contents/MacOS/MailCraft"
+[[ -x $bin ]] || die "no binary at $bin"
+
+# The patches in LEDO.md must hold in the binary itself.
+fail=0
+for needle in "api.github.com" "mailcraft.work/api"; do
+  if strings -a "$bin" | grep -q -F "$needle"; then
+    echo "FAIL: '$needle' is in the binary" >&2
+    fail=1
+  else
+    echo "ok: '$needle' not in the binary"
+  fi
+done
+[[ $fail == 0 ]] || die "refusing this build: the updater or report relay is compiled in"
+codesign --verify --strict --deep "$app"
+
+version="$(awk -F'"' '/^version = / {print $2; exit}' Cargo.toml)"
+upstream_tag="$(git describe --tags --abbrev=0 2>/dev/null || echo unknown)"
+dmg="dist/release/mailcraft-$version-macos-$ARCH.dmg"
+info="dist/release/LEDO-BUILD-$version-$ARCH.txt"
+{
+  echo "MailCraft $version (ledo rebuild)"
+  echo "upstream tag:  $upstream_tag ($(git rev-parse "$upstream_tag^{commit}" 2>/dev/null || echo ?))"
+  echo "ledo commit:   $MAILCRAFT_BUILD_SHA ($branch)"
+  echo "toolchain:     $(rustc --version)"
+  echo "built:         $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(sw_vers -productName) $(sw_vers -productVersion)"
+  echo "sha256 binary: $(shasum -a 256 "$bin" | cut -d' ' -f1)"
+  [[ -f $dmg ]] && echo "sha256 dmg:    $(shasum -a 256 "$dmg" | cut -d' ' -f1)"
+} | tee "$info"
+echo "==> $app"
