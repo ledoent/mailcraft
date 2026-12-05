@@ -227,10 +227,26 @@ pub enum Pane {
 #[serde(rename_all = "camelCase")]
 pub enum AfterRemoval {
     /// The row that takes its place, the one below.
-    #[default]
     Below,
     /// The nearest row above it.
     Above,
+    /// The way the keyboard last went through the list, as Apple Mail does: above after Up, below
+    /// after Down, and below when the keyboard has not moved since the list was clicked or changed
+    /// ([`Selection::heading`]). The default: it is "below" until the owner goes up the list.
+    #[default]
+    Heading,
+}
+
+/// Which way the keyboard last went through the message list, and where to: the row it came to,
+/// in which list, sorted how. It is the list's heading while the focus stays on that row of that
+/// list: a click elsewhere, another folder, tab or search, or another sort leave none.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct Heading {
+    /// `Below` going down, `Above` going up.
+    way: AfterRemoval,
+    row: (Id, u16),
+    list: ListOf,
+    sort: (SortBy, bool, bool),
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -534,6 +550,10 @@ pub struct Selection {
     /// or pick messages (#428). See [`Session::kept`]. Shared with the undo steps that hold it.
     #[serde(skip)]
     pub stays: Option<Arc<Stays>>,
+    /// Which way the keyboard last went through the list, for File › Options › Mail › After moving
+    /// or deleting › the way I was going ([`Session::heading`]). Never saved.
+    #[serde(skip)]
+    pub(crate) heading: Option<Heading>,
 }
 
 /// The messages the message list keeps while they are selected, and the list it keeps them in.
@@ -1165,7 +1185,7 @@ impl Default for Prefs {
             work_start: 8,
             work_end: 17,
             mark_read_on_open: true,
-            after_removal: AfterRemoval::Below,
+            after_removal: AfterRemoval::Heading,
             read_delay: 0,
             default_reminder: Some(15),
             quote_on_reply: true,
@@ -2136,6 +2156,30 @@ impl Session {
     }
 
     /// The list in view ([`ListOf`]), as made on today's date in this zone.
+    /// The keyboard went `way` (`Below` or `Above`) through the message list, to the row the focus
+    /// is on now. An agent's moves leave no heading: where the owner's Delete goes is the owner's.
+    pub(crate) fn went(&mut self, way: AfterRemoval) {
+        if self.agent.is_none() {
+            self.keep_heading(way);
+        }
+    }
+
+    /// The list's heading is `way`, from the row the focus is on now: after a removal, so that
+    /// Delete, Delete goes on the same way.
+    pub(crate) fn keep_heading(&mut self, way: AfterRemoval) {
+        let sort = (self.view.sort, self.view.sort_descending, self.view.conversations);
+        self.sel.heading = self.sel.focus().map(|id| Heading { way, row: (id, self.sel.focus_copy()), list: self.list_of(), sort });
+    }
+
+    /// Which way the keyboard last went through the list, while the focus is still on the row it
+    /// came to, in the same list sorted the same way; `None` otherwise.
+    pub(crate) fn heading(&self) -> Option<AfterRemoval> {
+        let h = self.sel.heading.as_ref()?;
+        let here = (self.sel.focus()?, self.sel.focus_copy());
+        let sort = (self.view.sort, self.view.sort_descending, self.view.conversations);
+        (h.row == here && h.sort == sort && h.list == self.list_of()).then_some(h.way)
+    }
+
     pub(crate) fn list_of(&self) -> ListOf {
         ListOf::of(&self.view, || format!("{}|{}|{}", self.today().to_days(), self.prefs.week_start.index(), self.zone_key()))
     }

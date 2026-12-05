@@ -7842,6 +7842,12 @@ msgstr "移動"
 msgid "Go back to version {version}"
 msgstr "バージョン {version}に戻す"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "Go on the way I was going"
+msgstr "同じ方向に進む"
+
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -21006,6 +21012,12 @@ msgstr "統合後の連絡先の証明書と鍵が、連絡先に保存できる
 #, fuzzy
 msgid "The merged contact's {field} would be too large ({now}, at most {max}), so the contacts aren't merged. Choose one contact's {field} for it, or shorten them first."
 msgstr "統合後の連絡先の {field}が大きすぎる ({now}、最大 {max}) ため、連絡先は統合されません。どちらか一方の連絡先の {field}を選ぶか、先に短くしてください。"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "The message above after Up, below after Down; below after a click"
+msgstr "上キーの後は上のメッセージ、下キーの後は下のメッセージ、クリックの後は下のメッセージ"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt

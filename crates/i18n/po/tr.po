@@ -7864,6 +7864,12 @@ msgstr "Git"
 msgid "Go back to version {version}"
 msgstr "{version} sürümüne geri dön"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "Go on the way I was going"
+msgstr "Aynı yönde devam et"
+
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -21043,6 +21049,12 @@ msgstr "Birleştirilen kişi, bir kişinin tutabileceğinden daha fazla sertifik
 #, fuzzy
 msgid "The merged contact's {field} would be too large ({now}, at most {max}), so the contacts aren't merged. Choose one contact's {field} for it, or shorten them first."
 msgstr "Birleştirilen kişinin {field} alanı çok büyük olacaktı ({now}, en fazla {max}), bu nedenle kişiler birleştirilmedi. Bunun için bir kişinin {field} alanını seçin veya önce kısaltın."
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "The message above after Up, below after Down; below after a click"
+msgstr "Yukarı oktan sonra üstteki ileti, Aşağı oktan sonra alttaki; tıklamadan sonra alttaki"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt

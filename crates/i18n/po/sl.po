@@ -7902,6 +7902,12 @@ msgstr "Pojdi na"
 msgid "Go back to version {version}"
 msgstr "Pojdi nazaj na različico {version}"
 
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "Go on the way I was going"
+msgstr "Nadaljuj v isti smeri"
+
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -21111,6 +21117,12 @@ msgstr "Združeni stik bi imel več potrdil in ključev, kot jih stik sme vsebov
 #, fuzzy
 msgid "The merged contact's {field} would be too large ({now}, at most {max}), so the contacts aren't merged. Choose one contact's {field} for it, or shorten them first."
 msgstr "Polje {field} združenega stika bi bilo preveliko ({now}, največ {max}), zato stiki niso združeni. Zanj izberite polje {field} enega stika ali jih najprej skrajšajte."
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+#, fuzzy
+msgid "The message above after Up, below after Down; below after a click"
+msgstr "Sporočilo zgoraj po puščici gor, spodaj po puščici dol; spodaj po kliku"
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt
