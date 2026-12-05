@@ -24,13 +24,14 @@ branch="$(git branch --show-current)"
 toolchain="$(awk '/toolchain: [0-9]/ {print $2; exit}' .github/workflows/package.yml)"
 [[ -n $toolchain ]] || die "could not read the toolchain from package.yml"
 export RUSTUP_TOOLCHAIN="$toolchain"
-rustup toolchain list | grep -q "^$toolchain" ||
+grep -q "^$toolchain" < <(rustup toolchain list) ||
   rustup toolchain install "$toolchain" --profile minimal --target aarch64-apple-darwin --target x86_64-apple-darwin
 
 # Nothing compiled in from the environment beyond what the tree says.
 export MAILCRAFT_REPORT_URL=
 unset MAILCRAFT_GOOGLE_CLIENT_ID MAILCRAFT_GOOGLE_CLIENT_SECRET MACOS_SIGN_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID
-export MAILCRAFT_BUILD_SHA="$(git rev-parse HEAD)"
+MAILCRAFT_BUILD_SHA="$(git rev-parse HEAD)"
+export MAILCRAFT_BUILD_SHA
 
 # Download first, then build with the network off: no build script can fetch anything.
 cargo fetch --locked
@@ -41,10 +42,12 @@ app="target/macos-package/MailCraft.app"
 bin="$app/Contents/MacOS/MailCraft"
 [[ -x $bin ]] || die "no binary at $bin"
 
-# The patches in LEDO.md must hold in the binary itself.
+# The patches in LEDO.md must hold in the binary itself. (strings to a file, not a pipe into
+# grep -q: under pipefail that pipe can fail and read as "not found".)
+strings -a "$bin" > "$ROOT/target/ledo-strings.txt"
 fail=0
 for needle in "api.github.com" "mailcraft.work/api"; do
-  if strings -a "$bin" | grep -q -F "$needle"; then
+  if grep -q -F "$needle" "$ROOT/target/ledo-strings.txt"; then
     echo "FAIL: '$needle' is in the binary" >&2
     fail=1
   else
