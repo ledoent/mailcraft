@@ -106,9 +106,10 @@ objc2 = { version = "0.6", default-features = false, features = ["std"] }
 objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSBundle", "NSError", "NSLocale", "NSString"] }
 block2 = { version = "0.6", default-features = false, features = ["std"] }
 # AppKit's window, for one safe class call: no automatic window tabs (#253: the View menu's greyed
-# Show Tab Bar). The same project's bindings, already in the tree through winit and muda, with
+# Show Tab Bar), and the application's Window and Help menus, read back once they are named
+# (`menubar.rs`). The same project's bindings, already in the tree through winit and muda, with
 # the same features.
-objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSResponder", "NSWindow", "NSApplication"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSResponder", "NSWindow", "NSApplication", "NSMenu"] }
 # Quitting the macOS way (`quit_macos.rs`): `-[NSApplication terminate:]` is scheduled on the main
 # queue, because eframe closing the window can crash AppKit (its Touch Bar). The scheduling is
 # `dispatch_async` on the main queue, from the same project as objc2 (MIT, Zlib or Apache-2.0),

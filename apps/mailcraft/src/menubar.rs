@@ -70,8 +70,9 @@ pub struct MenuBar {
 pub fn install(ctx: &Context, app: &MailApp) -> Result<MenuBar, Box<dyn std::error::Error + Send + Sync>> {
     let (tx, events) = channel::<String>();
     let ctx = ctx.clone();
-    let (menu, items) = build(app)?;
-    menu.init_for_nsapp();
+    let built = build(app)?;
+    built.put();
+    let Built { menu, items, .. } = built;
     // One window, no tabs: AppKit would otherwise add Show Tab Bar and Show All Tabs to the menus,
     // greyed. (Called on the main thread, from the eframe creator; elsewhere it is left alone.)
     if let Some(mtm) = objc2::MainThreadMarker::new() {
@@ -94,10 +95,10 @@ impl MenuBar {
         if i18n::current() != self.lang {
             self.lang = i18n::current();
             match build(app) {
-                Ok((menu, items)) => {
-                    menu.init_for_nsapp();
-                    self._menu = menu;
-                    self.items = items;
+                Ok(built) => {
+                    built.put();
+                    self._menu = built.menu;
+                    self.items = built.items;
                 }
                 Err(e) => log::warn!("the menu bar couldn't be made again in the new language: {e}"),
             }
@@ -125,12 +126,46 @@ fn clipboard_text() -> String {
     arboard::Clipboard::new().and_then(|mut board| board.get_text()).unwrap_or_default()
 }
 
-type Built = (Menu, Vec<(MenuItem, Action, bool)>);
+/// A menu bar that was made, not yet the application's.
+struct Built {
+    menu: Menu,
+    items: Vec<(MenuItem, Action, bool)>,
+    /// The system's Window and Help menus, told to AppKit once the bar is in place.
+    window: Option<Submenu>,
+    help: Option<Submenu>,
+}
+
+impl Built {
+    /// Make it the application's menu bar, then name its Window and Help menus to AppKit. In that
+    /// order: muda finds a submenu's native menu through the application's main menu, so one named
+    /// before the bar is in place is silently not named at all, and without a Window menu AppKit
+    /// lists no windows, in that menu or in the Dock's.
+    fn put(&self) {
+        self.menu.init_for_nsapp();
+        if let Some(window) = &self.window {
+            window.set_as_windows_menu_for_nsapp();
+        }
+        if let Some(help) = &self.help {
+            help.set_as_help_menu_for_nsapp();
+        }
+        // Naming a menu fails without a word: say so, or the Dock quietly lists no windows.
+        if let Some(mtm) = objc2::MainThreadMarker::new() {
+            let nsapp = objc2_app_kit::NSApplication::sharedApplication(mtm);
+            if self.window.is_some() && nsapp.windowsMenu().is_none() {
+                log::warn!("the menu bar's Window menu was not taken by the system: no windows are listed in it or in the Dock");
+            }
+            if self.help.is_some() && nsapp.helpMenu().is_none() {
+                log::warn!("the menu bar's Help menu was not taken by the system");
+            }
+        }
+    }
+}
 
 fn build(app: &MailApp) -> Result<Built, Box<dyn std::error::Error + Send + Sync>> {
     let words = menubar::app_text();
     let mut items: Vec<(MenuItem, Action, bool)> = Vec::new();
     let menu = Menu::new();
+    let (mut window_menu, mut help_menu) = (None, None);
 
     // MailCraft: About, Settings, the system's, and Quit (which asks first).
     let app_menu = Submenu::new("MailCraft", true);
@@ -159,7 +194,7 @@ fn build(app: &MailApp) -> Result<Built, Box<dyn std::error::Error + Send + Sync
             let window = Submenu::new(menubar::window_title(), true);
             window.append_items(&[&PredefinedMenuItem::minimize(Some(&words.minimize)), &PredefinedMenuItem::maximize(Some(&words.zoom))])?;
             menu.append(&window)?;
-            window.set_as_windows_menu_for_nsapp();
+            window_menu = Some(window);
         }
         let sub = Submenu::new(escape(&block.title), true);
         for entry in &block.entries {
@@ -170,10 +205,10 @@ fn build(app: &MailApp) -> Result<Built, Box<dyn std::error::Error + Send + Sync
         }
         menu.append(&sub)?;
         if n == help {
-            sub.set_as_help_menu_for_nsapp();
+            help_menu = Some(sub);
         }
     }
-    Ok((menu, items))
+    Ok(Built { menu, items, window: window_menu, help: help_menu })
 }
 
 /// A native item for `it`, remembered in `items` under the id it carries.
