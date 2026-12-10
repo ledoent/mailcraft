@@ -59,3 +59,16 @@ fn nothing_without_the_keyboards_word_or_in_plain_text() {
     key(&mut s, " ");
     assert_eq!(linked(&s), None);
 }
+
+/// Enter in an empty list item ends the list and types nothing: the address above, whose link
+/// was undone, stays text.
+#[test]
+fn enter_that_only_ends_a_list_links_nothing() {
+    let mut s = session();
+    key(&mut s, "\n");
+    run(&mut s, "compose.undo", json!({}));
+    assert_eq!(linked(&s), None);
+    run(&mut s, "format.bullets", json!({}));
+    run(&mut s, "compose.type", json!({"text": "\n", "autoLink": true}));
+    assert_eq!(linked(&s), None);
+}

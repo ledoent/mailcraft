@@ -9,7 +9,7 @@ use std::{collections::HashMap, sync::Arc};
 mod capitals;
 
 use super::find::{Place, moved};
-use super::{Align, Format, ListKind, MAX_CHARS, MAX_FIND, OBJECT, RichText, Style, clean_line};
+use super::{Align, Format, ListKind, MAX_CHARS, MAX_FIND, MAX_LINK, OBJECT, RichText, Style, clean_line};
 use crate::ModelError;
 
 /// Most undo steps one message keeps.
@@ -392,7 +392,7 @@ impl RichBody {
     /// After a space or a line end typed at the caret: the word before it, when it is a web
     /// address (`http://`, `https://`, or `www.` which gets `https://`), becomes a link to itself,
     /// as an undo step of its own (Undo leaves the address as text). Punctuation that closes the
-    /// sentence around it stays outside the link. Nothing for a word that is a link already or an
+    /// sentence around it stays outside the link. Nothing for a word with a link in it already or an
     /// address [`safe_link`](super::safe_link) refuses. Whether it changed.
     pub fn auto_link(&mut self) -> Result<bool, ModelError> {
         let sel = self.selection;
@@ -406,7 +406,7 @@ impl RichBody {
         let Some((skip, url)) = web_address(word) else { return Ok(false) };
         let to = end - (word.chars().count() - skip - url.chars().count());
         let from = to - url.chars().count();
-        if self.text.link_span(from + 1).is_some() || self.text.link_span(to).is_some() {
+        if self.text.slice(from, to)?.paragraphs().iter().flat_map(|p| &p.runs).any(|run| run.style.link.is_some()) {
             return Ok(false);
         }
         let www = url.get(..4).is_some_and(|p| p.eq_ignore_ascii_case("www."));
@@ -790,8 +790,13 @@ impl RichBody {
 /// The web address a typed word holds, and how many characters of the word come before it: the
 /// word without an opening bracket or quote, and without what closes the sentence after it (a
 /// closing bracket goes only when the address did not open it, so `…/Rust_(language)` stays
-/// whole). `None` when what is left does not start as a web address or is only its start.
+/// whole). `None` when what is left does not start as a web address or is only its start, and
+/// for a word too long to hold one.
 fn web_address(word: &str) -> Option<(usize, &str)> {
+    // No address is longer, and the trimming below is not for a page of brackets.
+    if word.len() > 2 * MAX_LINK {
+        return None;
+    }
     let inner = word.trim_start_matches(['(', '[', '<', '"', '\'']);
     let skip = word.chars().count() - inner.chars().count();
     let count = |s: &str, c: char| s.chars().filter(|x| *x == c).count();
