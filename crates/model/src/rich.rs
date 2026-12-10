@@ -1600,6 +1600,8 @@ pub fn numbers(paragraphs: &[Paragraph]) -> Vec<u32> {
 #[cfg(test)]
 mod align_tests;
 #[cfg(test)]
+mod auto_link_tests;
+#[cfg(test)]
 mod tests;
 
 #[cfg(test)]

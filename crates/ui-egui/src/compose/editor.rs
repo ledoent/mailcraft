@@ -1358,7 +1358,9 @@ pub(crate) fn show_doc(app: &mut MailApp, ui: &mut Ui, which: Which, min_height:
             let mut gif_html: Option<String> = None;
             let asked = match event {
                 // (A space may start a list, #973: the engine looks at the paragraph.)
-                Event::Text(text) if text == " " => ask("compose.type", json!({"text": text, "autoList": true, "autoCapitalize": true})),
+                Event::Text(text) if text == " " => {
+                    ask("compose.type", json!({"text": text, "autoList": true, "autoLink": true, "autoCapitalize": true}))
+                }
                 Event::Text(text) if !text.is_empty() => ask("compose.type", json!({"text": text})),
                 Event::Ime(egui::ImeEvent::Commit(text)) => {
                     st.preedit.clear();
@@ -1937,8 +1939,10 @@ fn key_press(layout: &Layout, st: &mut State, sel: Selection, plain: bool, key: 
         Key::Home => to(if m.ctrl || m.command { 0 } else { layout.line_ends(head).0 }),
         Key::End => to(if m.ctrl || m.command { len } else { layout.line_ends(head).1 }),
         // Shift+Enter is a line break inside the paragraph; Enter starts another paragraph.
-        Key::Enter if m.shift && !m.command && !m.alt => ask("compose.type", json!({"text": LINE_BREAK.to_string(), "autoCapitalize": true})),
-        Key::Enter if !m.command && !m.alt => ask("compose.type", json!({"text": "\n", "autoCapitalize": true})),
+        Key::Enter if m.shift && !m.command && !m.alt => {
+            ask("compose.type", json!({"text": LINE_BREAK.to_string(), "autoLink": true, "autoCapitalize": true}))
+        }
+        Key::Enter if !m.command && !m.alt => ask("compose.type", json!({"text": "\n", "autoLink": true, "autoCapitalize": true})),
         Key::Backspace if sel.is_empty() && word && head > 0 => ask("compose.delete", json!({"from": layout.word_left(head), "to": head})),
         Key::Backspace => ask("compose.delete", json!({})),
         // (At the end, nothing: not the paragraph break before a signature that isn't shown.)

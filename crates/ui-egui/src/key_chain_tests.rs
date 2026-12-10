@@ -695,9 +695,13 @@ fn escape_and_enter_are_read_through_the_gate_only() {
         // Shift+Enter is a line break inside the paragraph.
         (
             "compose/editor.rs",
-            r#"Key::Enter if m.shift && !m.command && !m.alt => ask("compose.type", json!({"text": LINE_BREAK.to_string(), "autoCapitalize": true})),"#,
+            // (Its `compose.type` is on the next line: the arm is too long for one.)
+            r#"Key::Enter if m.shift && !m.command && !m.alt => {"#,
         ),
-        ("compose/editor.rs", r#"Key::Enter if !m.command && !m.alt => ask("compose.type", json!({"text": "\n", "autoCapitalize": true})),"#),
+        (
+            "compose/editor.rs",
+            r#"Key::Enter if !m.command && !m.alt => ask("compose.type", json!({"text": "\n", "autoLink": true, "autoCapitalize": true})),"#,
+        ),
         // The search box of the Move menu, a list that is open: Escape clears it, Enter moves.
         ("ribbon.rs", "i.consume_key(egui::Modifiers::NONE, egui::Key::Enter),"),
         ("ribbon.rs", "searching && i.consume_key(egui::Modifiers::NONE, egui::Key::Escape),"),
