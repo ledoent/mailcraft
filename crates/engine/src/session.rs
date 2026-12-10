@@ -2156,7 +2156,6 @@ impl Session {
         self.local_now().date
     }
 
-    /// The list in view ([`ListOf`]), as made on today's date in this zone.
     /// The keyboard went `way` (`Below` or `Above`) through the message list, to the row the focus
     /// is on now. An agent's moves leave no heading, and take the owner's with them: where the
     /// owner's Delete goes is the owner's, and the focus is no longer where they left it.
@@ -2184,6 +2183,7 @@ impl Session {
         (h.row == here && h.sort == sort && h.list == self.list_of()).then_some(h.way)
     }
 
+    /// The list in view ([`ListOf`]), as made on today's date in this zone.
     pub(crate) fn list_of(&self) -> ListOf {
         ListOf::of(&self.view, || format!("{}|{}|{}", self.today().to_days(), self.prefs.week_start.index(), self.zone_key()))
     }
