@@ -135,3 +135,21 @@ fn an_address_in_a_later_paragraph_or_after_accented_letters_is_found() {
     let (_, found) = typed("á é https://example.org/ü", " ");
     assert_eq!(found, one("https://example.org/ü", "https://example.org/ü"));
 }
+
+#[test]
+fn a_link_inside_the_address_is_kept() {
+    let mut body = RichBody::default();
+    body.type_text("https://example.org").unwrap();
+    body.select(8, 15).unwrap();
+    body.format(Format::Link(Some("https://elsewhere.example/".to_string()))).unwrap();
+    body.select(19, 19).unwrap();
+    body.type_text(" ").unwrap();
+    assert!(!body.auto_link().unwrap());
+    assert_eq!(links(&body), one("example", "https://elsewhere.example/"));
+}
+
+#[test]
+fn a_word_too_long_for_an_address_is_not_looked_at() {
+    let (_, found) = typed(&format!("https://example.org/{}", ")".repeat(3 * MAX_LINK)), " ");
+    assert_eq!(found, vec![]);
+}
