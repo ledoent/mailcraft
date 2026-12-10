@@ -5447,6 +5447,8 @@ impl Session {
                 if list_before != self.list_of() {
                     self.view.open.clear();
                     self.keep_shown();
+                    // And no heading: coming back to the list it was made in doesn't find it again.
+                    self.sel.heading = None;
                 }
                 // A message is picked as its conversation only while it is selected: let go of in
                 // any way (another folder, a search), it isn't when it is picked again (#503).

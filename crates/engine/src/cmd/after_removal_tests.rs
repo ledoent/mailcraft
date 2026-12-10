@@ -231,6 +231,7 @@ fn another_sort_folder_or_search_leaves_no_heading() {
     run(&mut s, "view.search", json!({"query": "a"}));
     assert_eq!(s.heading(), None, "a search");
     run(&mut s, "view.search", json!({"query": ""}));
+    assert_eq!(s.heading(), None, "the search cleared, on the same row of the same list again");
     run(&mut s, "folder.select", json!({"kind": "sent"}));
     run(&mut s, "folder.select", json!({"kind": "inbox"}));
     assert_eq!(s.heading(), None, "another folder");
