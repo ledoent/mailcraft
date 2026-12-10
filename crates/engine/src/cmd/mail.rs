@@ -172,6 +172,8 @@ fn select(s: &mut Session, v: &Value) -> CmdResult {
     let open = p::bool(v, "open") == Some(true);
     // (Asked first: a request that is refused leaves the list as it was, its conversation not opened.)
     let target = select_target(s, v)?;
+    // A click leaves no heading, on the row the keyboard came to as on any other (`afterRemoval`).
+    s.sel.heading = None;
     // A message of another folder that belongs to a conversation of the list in view (picked from
     // the reading pane's list of its messages): the conversation opens, as when the owner opens
     // it, to list that message under its row, and the list stays in the folder it is in; it
