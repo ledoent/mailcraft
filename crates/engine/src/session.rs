@@ -733,6 +733,7 @@ impl Selection {
         self.anchor_row = other.anchor_row;
         self.whole = other.whole.clone();
         self.stays = other.stays.clone();
+        self.heading = other.heading.clone();
     }
 }
 
@@ -2157,10 +2158,13 @@ impl Session {
 
     /// The list in view ([`ListOf`]), as made on today's date in this zone.
     /// The keyboard went `way` (`Below` or `Above`) through the message list, to the row the focus
-    /// is on now. An agent's moves leave no heading: where the owner's Delete goes is the owner's.
+    /// is on now. An agent's moves leave no heading, and take the owner's with them: where the
+    /// owner's Delete goes is the owner's, and the focus is no longer where they left it.
     pub(crate) fn went(&mut self, way: AfterRemoval) {
         if self.agent.is_none() {
             self.keep_heading(way);
+        } else {
+            self.sel.heading = None;
         }
     }
 

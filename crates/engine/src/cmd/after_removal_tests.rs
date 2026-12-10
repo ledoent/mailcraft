@@ -366,3 +366,44 @@ fn by_default_delete_goes_on_the_way_the_arrow_keys_were_going() {
     run(&mut s, "mail.delete", json!({}));
     assert_eq!(s.sel.messages, [rows[5]]);
 }
+
+/// A click on the very row the keyboard came to is a click: below after it.
+#[test]
+fn a_click_on_the_row_the_keyboard_came_to_leaves_no_heading() {
+    let (mut s, rows) = heading();
+    run(&mut s, "mail.select", json!({"id": rows[3]}));
+    run(&mut s, "mail.previous", json!({}));
+    assert_eq!(s.heading(), Some(AfterRemoval::Above));
+    run(&mut s, "mail.select", json!({"id": rows[2]}));
+    assert_eq!(s.heading(), None);
+    run(&mut s, "mail.delete", json!({}));
+    assert_eq!(s.sel.messages, [rows[3]]);
+}
+
+/// An agent that moves through the list and comes back to the owner's row has taken the heading.
+#[test]
+fn an_agents_moves_take_the_owners_heading() {
+    let (mut s, rows) = heading();
+    run(&mut s, "mail.select", json!({"id": rows[3]}));
+    run(&mut s, "mail.previous", json!({}));
+    assert_eq!(s.heading(), Some(AfterRemoval::Above));
+    s.agent = Some(Vec::new());
+    run(&mut s, "mail.next", json!({}));
+    run(&mut s, "mail.previous", json!({}));
+    s.agent = None;
+    assert_eq!(s.sel.messages, [rows[2]]);
+    assert_eq!(s.heading(), None);
+}
+
+/// Undoing something of another module puts the mail selection back as it is now, heading and all.
+#[test]
+fn an_undo_elsewhere_keeps_the_heading() {
+    let (mut s, rows) = heading();
+    run(&mut s, "tasks.new", json!({"title": "Call"}));
+    run(&mut s, "mail.select", json!({"id": rows[3]}));
+    run(&mut s, "mail.previous", json!({}));
+    assert_eq!(s.heading(), Some(AfterRemoval::Above));
+    run(&mut s, "edit.undo", json!({}));
+    assert_eq!(s.sel.messages, [rows[2]]);
+    assert_eq!(s.heading(), Some(AfterRemoval::Above));
+}
