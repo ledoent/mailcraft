@@ -408,3 +408,20 @@ fn an_undo_elsewhere_keeps_the_heading() {
     assert_eq!(s.sel.messages, [rows[2]]);
     assert_eq!(s.heading(), Some(AfterRemoval::Above));
 }
+
+/// An agent that deletes the message the owner went up to leaves the owner no heading on the
+/// row that takes its place: their next Delete goes below.
+#[test]
+fn an_agents_delete_takes_the_owners_heading() {
+    let (mut s, rows) = heading();
+    run(&mut s, "mail.select", json!({"id": rows[3]}));
+    run(&mut s, "mail.previous", json!({}));
+    assert_eq!(s.heading(), Some(AfterRemoval::Above));
+    s.agent = Some(Vec::new());
+    run(&mut s, "mail.delete", json!({}));
+    s.agent = None;
+    assert_eq!(s.sel.messages, [rows[1]], "the agent's own Delete went the owner's way");
+    assert_eq!(s.heading(), None);
+    run(&mut s, "mail.delete", json!({}));
+    assert_eq!(s.sel.messages, [rows[3]]);
+}
