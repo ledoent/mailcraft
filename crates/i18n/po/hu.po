@@ -30824,6 +30824,12 @@ msgstr "{ampm} {hour}:{minute}"
 msgid "{h} h {m} min"
 msgstr "{h} óra {m} perc"
 
+#. interface
+#: crates/ui-egui/src/compose/editor.rs
+#, fuzzy
+msgid "{key}+click to open the link"
+msgstr "{key}+kattintás a hivatkozás megnyitásához"
+
 #. what a command says
 #: crates/i18n/src/lib.rs
 #, fuzzy

@@ -30865,6 +30865,12 @@ msgstr "{ampm} {hour}:{minute}"
 msgid "{h} h {m} min"
 msgstr "{h} sa {m} dk"
 
+#. interface
+#: crates/ui-egui/src/compose/editor.rs
+#, fuzzy
+msgid "{key}+click to open the link"
+msgstr "Bağlantıyı açmak için {key}+tıklayın"
+
 #. what a command says
 #: crates/i18n/src/lib.rs
 #, fuzzy
