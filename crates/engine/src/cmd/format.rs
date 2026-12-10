@@ -24,7 +24,7 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("compose.select", "Select Text", "Message", select).pure().params(r#"{"from": number, "to"?: number} (to: the caret, default from)"#).when_writing(needs_doc),
         CommandSpec::new("compose.type", "Type", "Message", type_text)
             .pure()
-            .params(r#"{"text": string, "autoList"?: bool, "autoCapitalize"?: bool, "capitalLanguage"?: string} — over the selection, in the formatting at the caret; a line break starts a paragraph (of the same kind; a line break alone in an empty list item ends the list there). "autoList" (the keyboard's, with a space): when the paragraph so far is `* `, `- `, `1. ` or `1) ` in an HTML message and File › Options has Automatic bulleted and numbered lists on, it becomes a list item without the marker, an undo step of its own. "autoCapitalize" (the keyboard's, with a space or line break): capitalize the first word of a sentence when this option is on, as its own undo step. "capitalLanguage" is its language tag, or the interface's language when omitted"#)
+            .params(r#"{"text": string, "autoList"?: bool, "autoLink"?: bool, "autoCapitalize"?: bool, "capitalLanguage"?: string} — over the selection, in the formatting at the caret; a line break starts a paragraph (of the same kind; a line break alone in an empty list item ends the list there). "autoList" (the keyboard's, with a space): when the paragraph so far is `* `, `- `, `1. ` or `1) ` in an HTML message and File › Options has Automatic bulleted and numbered lists on, it becomes a list item without the marker, an undo step of its own. "autoLink" (the keyboard's, with a space or line break): a web address just before it (http://, https:// or www.) becomes a link to itself in an HTML message, an undo step of its own. "autoCapitalize" (the keyboard's, with a space or line break): capitalize the first word of a sentence when this option is on, as its own undo step. "capitalLanguage" is its language tag, or the interface's language when omitted"#)
             .when_writing(needs_doc),
         CommandSpec::new("compose.replaceText", "Replace Text at Position", "Message", replace_text)
             .pure()
@@ -237,6 +237,11 @@ fn type_text(s: &mut Session, v: &Value) -> CmdResult {
     // Lists as you type (#973): only after a space, in HTML, when the owner leaves them on.
     if text == " " && p::bool(v, "autoList").unwrap_or(false) && s.prefs.auto_lists && matches!(s.doc(), Some((_, false))) {
         edit(s, &json!({}), |b| b.auto_list())?;
+    }
+    // Links as you type: a web address becomes a link when a space or a line end follows it, in HTML.
+    let ends_word = matches!(text.as_str(), " " | "\n" | "\r" | "\r\n" | "\u{2028}");
+    if ends_word && p::bool(v, "autoLink").unwrap_or(false) && matches!(s.doc(), Some((_, false))) {
+        edit(s, &json!({}), |b| b.auto_link())?;
     }
     Ok(state(s))
 }

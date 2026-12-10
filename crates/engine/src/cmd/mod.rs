@@ -17,6 +17,8 @@ mod agent_leaves_compose_tests;
 mod agent_owners_message_tests;
 #[cfg(test)]
 mod answered_tests;
+#[cfg(test)]
+mod auto_link_tests;
 pub mod auto_replies;
 #[cfg(test)]
 mod auto_replies_ews_tests;

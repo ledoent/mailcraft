@@ -438,7 +438,7 @@ fn replace_range(s: &mut Session, id: u64, from: u32, to: u32, with: &str) -> Re
         if (selection.anchor, selection.head) != (a, b) {
             run(s, id, "compose.select", json!({"from": a, "to": b}))?;
         }
-        run(s, id, "compose.type", json!({"text": with, "autoList": with == " "}))?;
+        run(s, id, "compose.type", json!({"text": with, "autoList": with == " ", "autoLink": true}))?;
     }
     Ok(())
 }
