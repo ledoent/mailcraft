@@ -25362,6 +25362,11 @@ msgstr ""
 msgid "{h} h {m} min"
 msgstr ""
 
+#. interface
+#: crates/ui-egui/src/compose/editor.rs
+msgid "{key}+click to open the link"
+msgstr ""
+
 #. what a command says
 #: crates/i18n/src/lib.rs
 msgid "{language} (preview)"

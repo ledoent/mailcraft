@@ -1261,7 +1261,18 @@ pub(crate) fn show_doc(app: &mut MailApp, ui: &mut Ui, which: Which, min_height:
     if resp.hovered() && editable {
         ctx.set_cursor_icon(egui::CursorIcon::Text);
         if let Some(url) = ui.input(|i| i.pointer.hover_pos()).and_then(|p| layout.link_at(p - origin)) {
-            resp.clone().on_hover_text(url);
+            // A plain click edits the link's text, so the link is followed with the command key
+            // held, as in Outlook and Word; the tip says so under the address.
+            let (held, shift) = ui.input(|i| (i.modifiers.command, i.modifiers.shift));
+            if held {
+                ctx.set_cursor_icon(egui::CursorIcon::PointingHand);
+            }
+            if held && !shift && resp.clicked() {
+                ctx.open_url(egui::OpenUrl::new_tab(url.clone()));
+            }
+            let key = if ctx.os() == egui::os::OperatingSystem::Mac { "\u{2318}" } else { "Ctrl" };
+            let how = crate::i18n::fmt(tl!("{key}+click to open the link"), &[("key", key)]);
+            resp.clone().on_hover_text(format!("{url}\n{how}"));
         }
     }
     // A right click: the caret goes where it is, unless that is on the selection; then the text's
