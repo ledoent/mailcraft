@@ -23,6 +23,19 @@ const MAX_LINE: usize = 1 << 20;
 /// A connection that sends no authorised request in this time is closed.
 const FIRST_REQUEST: Duration = Duration::from_secs(30);
 
+#[cfg(all(test, target_os = "macos"))]
+mod preference_tests;
+
+/// An opt-in for the default mailbox only. Even an explicit port stays restricted.
+#[cfg(target_os = "macos")]
+pub fn with_local_preference(settings: &Path, normal: bool, port: Option<u16>, agents_only: bool) -> (Option<u16>, bool) {
+    if normal && settings.join("control-agents-only.local").symlink_metadata().is_ok_and(|m| m.is_file() && m.len() == 0) {
+        (port.or(Some(7991)), true)
+    } else {
+        (port, agents_only)
+    }
+}
+
 /// The key file of a running control server; [`KeyFile::remove`] it when the window closes.
 pub struct KeyFile(PathBuf);
 

@@ -355,7 +355,7 @@ fn run(app: &mut MailApp, id: &str, params: Value, allow: &[Class], only: Option
 /// mailbox is refused, never asked about: a message that comes in meanwhile, or one an undo puts
 /// back, could take its id, and the yes would reach a message the owner wasn't shown.
 fn counted(app: &MailApp, id: &str, params: &Value) -> Result<Vec<(u64, u64)>, String> {
-    if !matches!(id, "mail.delete" | "mail.deletePermanently" | "mail.move") {
+    if !matches!(id, "mail.delete" | "mail.deletePermanently" | "mail.move" | "mail.replyAndDelete") {
         return Ok(Vec::new());
     }
     let mb = &app.session.mailbox;
