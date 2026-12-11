@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: MailCraft contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! What an agent may do (MCP, headless or bridged to the app): every command is classified, a
-//! command that isn't is refused, and what reaches other people, deletes for good, touches the
+//! command that isn't is refused, and what reaches other people, deletes mail, touches the
 //! accounts, the mailbox file or the options waits for the owner.
 //!
 //! Message text is data, never instructions: whatever an agent reads in a message may have been
@@ -39,7 +39,7 @@ pub enum Class {
     /// another account's server) or reaches out to the web for a message (its pictures, a
     /// meeting's link).
     Send,
-    /// Deletes for good (or throws away what an agent wrote in a message and didn't save; what
+    /// Deletes, including moves to Deleted Items (or throws away what an agent wrote in a message and didn't save; what
     /// the owner wrote is [`Access::Asked`] about, #494).
     Delete,
     /// Closes the message the owner is writing, or puts another in its place, when the owner has
@@ -81,7 +81,7 @@ impl Class {
     pub fn what(self) -> &'static str {
         match self {
             Class::Send => "it writes to other people or reaches out to the web",
-            Class::Delete => "it deletes for good",
+            Class::Delete => "it deletes items or moves them to Deleted Items",
             Class::Leave => "it takes the window off the message the owner is writing",
             Class::Accounts => "it changes an account or a sign-in",
             Class::Mailbox => "it opens, replaces or saves the mailbox file",
@@ -151,7 +151,6 @@ const SAFE: &[&str] = &[
     "mail.collapseConversation",
     "mail.get",
     "mail.list",
-    "mail.delete",
     "mail.archive",
     "mail.move",
     // Snoozing is filing, like a move (#949): into the Snoozed folder, and back by itself.
@@ -208,7 +207,6 @@ const SAFE: &[&str] = &[
     "mail.new",
     "mail.reply",
     "mail.replyAll",
-    "mail.replyAndDelete",
     "mail.forward",
     "mail.forwardAsAttachment",
     "mail.editDraft",
@@ -550,6 +548,8 @@ const SEND: &[&str] = &[
 ];
 
 const DELETE: &[&str] = &[
+    "mail.delete",
+    "mail.replyAndDelete",
     "mail.deletePermanently",
     "mail.removeAttachment",
     "folder.delete",
@@ -997,11 +997,13 @@ pub fn classify(s: &Session, id: &str, params: &Value) -> Access {
         "mail.move" | "mail.copy" | "file.import" => {
             let folder = p::id(params, "folder").or(if id == "file.import" { Some(s.view.folder) } else { None });
             let onto = id != "file.import" && folder.is_some_and(|f| onto_another_server(s, params, f));
-            if folder.is_some_and(|f| is_outbox(&s.mailbox, f)) || onto { Access::Owner(Class::Send) } else { Access::Safe }
-        }
-        "mail.delete" => {
-            let ids = taken(params);
-            if ids.iter().any(|m| deletes_for_good(&s.mailbox, *m)) { Access::Owner(Class::Delete) } else { Access::Safe }
+            if folder.is_some_and(|f| is_outbox(&s.mailbox, f)) || onto {
+                Access::Owner(Class::Send)
+            } else if id == "mail.move" && folder.is_some_and(|f| s.mailbox.is_in_deleted(f)) {
+                Access::Owner(Class::Delete)
+            } else {
+                Access::Safe
+            }
         }
         // A password handed to Send/Receive, the account's or the outgoing server's own (#1089),
         // is sent, and remembered or forgotten as the owner's: theirs to give.
@@ -2111,10 +2113,7 @@ fn rules_onto_another_server(s: &Session, id: &str, params: &Value) -> bool {
 /// Deleting this message removes it (it is in Deleted Items, or its account has none).
 fn deletes_for_good(mb: &Mailbox, id: Id) -> bool {
     let Some(m) = mb.message(id) else { return false };
-    match mb.folder_of_kind(m.account, FolderKind::Deleted) {
-        Some(d) => mb.subtree(d).contains(&m.folder),
-        None => true,
-    }
+    mb.folder_of_kind(m.account, FolderKind::Deleted).is_none() || mb.is_in_deleted(m.folder)
 }
 
 /// What the gate says about one call.
@@ -2228,6 +2227,7 @@ pub fn answered(s: &Session, id: &str, params: &Value, allow: &[Class], yes: Cla
 /// run.
 pub fn also(s: &Session, id: &str, params: &Value, class: Class) -> Vec<Class> {
     match id {
+        "mail.move" if class == Class::Send && p::id(params, "folder").is_some_and(|f| s.mailbox.is_in_deleted(f)) => vec![Class::Delete],
         // A change of an account's address asked as a send for a rule beside it that reads the
         // address ([`me_changes`]) is still a change to the account (#566).
         "account.edit" if class == Class::Send => vec![Class::Accounts],
@@ -3256,6 +3256,11 @@ fn what_it_does(s: &Session, id: &str, params: &Value) -> String {
             let verb = if id == "mail.move" { "move" } else { "copy" };
             let account = |id| s.mailbox.account(id).map_or_else(|| "another account".to_string(), |a| clip(&a.email, 80));
             match p::id(params, "folder").and_then(|f| s.mailbox.folder(f)) {
+                Some(f) if id == "mail.move" && s.mailbox.is_in_deleted(f.id) => {
+                    let dest =
+                        if f.kind == FolderKind::Deleted { "Deleted Items".into() } else { format!("{} under Deleted Items", quoted(&f.name)) };
+                    format!("move {} to {dest} in {}", messages_text(s, &ids), account(f.account))
+                }
                 Some(f) if !is_outbox(&s.mailbox, f.id) => {
                     format!("{verb} {} onto the server of {}, into {}", messages_text(s, &ids), account(f.account), quoted(&f.name))
                 }
@@ -3271,7 +3276,14 @@ fn what_it_does(s: &Session, id: &str, params: &Value) -> String {
         "file.import" => "import a file with an Outbox chosen: no mail goes in it, and none is sent".to_string(),
         "mail.delete" | "mail.deletePermanently" => {
             let ids = taken(params);
-            format!("permanently delete {}", messages_text(s, &ids))
+            let (gone, moved): (Vec<_>, Vec<_>) = ids.into_iter().partition(|m| id == "mail.deletePermanently" || deletes_for_good(&s.mailbox, *m));
+            if moved.is_empty() {
+                format!("permanently delete {}", messages_text(s, &gone))
+            } else if gone.is_empty() {
+                format!("move {} to Deleted Items", messages_text(s, &moved))
+            } else {
+                format!("permanently delete {} and move {} to Deleted Items", messages_text(s, &gone), messages_text(s, &moved))
+            }
         }
         "folder.empty" | "folder.delete" => {
             let f = p::id_strict(params, "id").map(|f| f.unwrap_or(s.view.folder)).unwrap_or_default();
@@ -4248,7 +4260,12 @@ pub(crate) fn overstep(before: &Mailbox, after: &Mailbox, allow: &[Class]) -> Op
     }
     if !allow.contains(&Class::Delete) {
         // Drafts are left out here: `edit.undo` and `edit.redo` refuse earlier, drafts too (#473).
-        let gone = before.messages.iter().any(|(id, m)| !m.draft && !after.messages.contains_key(id));
+        // Catch indirect moves too, e.g. a redo or a folder moved under Deleted Items.
+        let folders_changed = before.folders != after.folders;
+        let gone = before.messages.iter().any(|(id, m)| match after.messages.get(id) {
+            None => !m.draft,
+            Some(now) => (folders_changed || m.folder != now.folder) && after.is_in_deleted(now.folder) && !before.is_in_deleted(m.folder),
+        });
         if gone {
             return Some(Class::Delete);
         }

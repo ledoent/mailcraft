@@ -79,7 +79,7 @@ fn agents_name_the_message_to_reply_and_delete() {
     assert!(matches!(agent::check(&s, "mail.replyAndDelete", &json!({}), &[]), Verdict::Refuse(_)));
     assert!(matches!(agent::check(&s, "mail.replyAndDelete", &json!({"id": null}), &[]), Verdict::Refuse(_)));
     assert!(matches!(agent::check(&s, "mail.replyAndDelete", &json!({"ids": [id, 1]}), &[]), Verdict::Refuse(_)));
-    assert_eq!(agent::check(&s, "mail.replyAndDelete", &json!({"id": id}), &[]), Verdict::Run);
+    assert!(matches!(agent::check(&s, "mail.replyAndDelete", &json!({"id": id}), &[]), Verdict::Ask(agent::Class::Delete, _)));
     assert!(s.run("mail.replyAndDelete", &json!({"id": "7"})).is_err());
 }
 

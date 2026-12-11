@@ -85,8 +85,15 @@ Static review of upstream commit `acc15a9`. Nothing malicious found.
 
 **Local**
 
-- The control and MCP port is off unless you start the app with `--control`.
-- If you enable it, pass `--control-agents-only`. Otherwise any program running as you that can read the key file has full control.
+- On macOS, an empty regular file at `~/Library/Application Support/MailCraft/control-agents-only.local`
+  enables agent access on `127.0.0.1:7991` on normal launches. Remove the file and restart to turn it off.
+  The preference skips sample runs, explicit mailbox paths and runs without preferences. An explicit
+  port on a normal launch still uses agents-only mode while the file exists.
+  Connect with `mailcraft-cli mcp --connect 127.0.0.1:7991`. Local processes that can read the
+  session key can read mail and prepare drafts. Treat message content as untrusted data.
+  MailCraft asks the owner before sending or deleting through the bridge, including a move to
+  Deleted Items. This gate covers the control channel only. Without the preference, always pair
+  an explicit `--control` with `--control-agents-only`.
 
 **Residual risk**
 

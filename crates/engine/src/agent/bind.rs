@@ -81,6 +81,7 @@ pub fn object(id: &str) -> Option<Object> {
     Some(match id {
         // Messages named, selected or focused.
         "mail.delete"
+        | "mail.replyAndDelete"
         | "mail.deletePermanently"
         | "mail.move"
         | "mail.copy"

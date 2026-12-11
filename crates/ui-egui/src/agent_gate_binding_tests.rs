@@ -285,6 +285,7 @@ const ROWS: &[(&str, &str, Setup)] = &[
     ("mail.move", r#"{"ids": [$message], "folder": $outbox}"#, Setup::None),
     ("mail.copy", r#"{"ids": [$message], "folder": $outbox}"#, Setup::None),
     ("mail.delete", r#"{"ids": [$binned]}"#, Setup::None),
+    ("mail.replyAndDelete", r#"{"id": $message}"#, Setup::None),
     ("file.import", r#"{"data": "U3ViamVjdDogeA0KDQp5DQo=", "name": "x.eml", "folder": $outbox}"#, Setup::None),
     ("compose.close", "{}", Setup::Writing),
     ("ui.dialog", r#"{"name": "accountSettings", "page": "certificate"}"#, Setup::None),
@@ -493,6 +494,44 @@ fn an_agents_paste_whose_source_nobody_changed_goes_through_on_the_owners_yes() 
 }
 
 #[test]
+fn ordinary_deletes_and_moves_to_deleted_items_wait_for_the_owner() {
+    for command in ["mail.delete", "mail.move", "mail.replyAndDelete"] {
+        let mut a = app();
+        let i = ids(&a);
+        let mut p = json!({"id": i.message});
+        if command == "mail.move" {
+            p["folder"] = json!(i.deleted);
+        }
+        for yes in [false, true] {
+            let (now, rx) = agent(&mut a, command, p.clone());
+            assert!(now.is_none(), "{command}: {now:?}");
+            let q = a.asking.front().unwrap();
+            assert_eq!(q.class, agent::Class::Delete);
+            assert!(q.what.contains("Deleted Items") && !q.what.contains("permanently"), "{}", q.what);
+            assert_eq!(a.session.mailbox.message(i.message).unwrap().folder, i.inbox);
+            answer(&mut a, yes);
+            let reply = rx.try_recv().unwrap();
+            assert_eq!(reply["ok"], yes, "{command}: {reply}");
+            assert_eq!(a.session.mailbox.message(i.message).unwrap().folder, if yes { i.deleted } else { i.inbox });
+        }
+    }
+}
+
+#[test]
+fn mixed_delete_names_both_outcomes_and_indirect_deletion_is_blocked() {
+    let mut a = app();
+    let i = ids(&a);
+    let (now, _) = agent(&mut a, "mail.delete", json!({"ids": [i.message, i.binned]}));
+    assert!(now.is_none());
+    let what = &a.asking.front().unwrap().what;
+    assert!(what.contains("permanently delete") && what.contains("to Deleted Items"), "{what}");
+    answer(&mut a, false);
+    a.session.agent = Some(vec![]);
+    assert!(a.session.run("mail.move", &json!({"id": i.message, "folder": i.deleted})).is_err());
+    assert_eq!(a.session.mailbox.message(i.message).unwrap().folder, i.inbox);
+}
+
+#[test]
 fn deleted_items_emptied_with_messages_moved_in_meanwhile_takes_only_those_shown() {
     let mut a = app();
     let i = ids(&a);
@@ -501,9 +540,8 @@ fn deleted_items_emptied_with_messages_moved_in_meanwhile_takes_only_those_shown
     let (now, rx) = agent(&mut a, "folder.empty", json!({"id": i.deleted}));
     assert!(now.is_none(), "asked: {now:?}");
     let moved: Vec<Id> = a.session.mailbox.messages_in(i.inbox).map(|m| m.id).take(3).collect();
-    let (r, _) = agent(&mut a, "mail.move", json!({"ids": moved, "folder": i.deleted}));
-    let r = r.unwrap();
-    assert_eq!(r["ok"], true, "the agent's move runs at once: nothing is locked: {r}");
+    // The owner's own move can still arrive while the agent waits for approval.
+    a.execute("mail.move", json!({"ids": moved, "folder": i.deleted})).unwrap();
     answer(&mut a, true);
     assert_eq!(rx.try_recv().unwrap()["ok"], true);
     assert!(shown.iter().all(|m| a.session.mailbox.message(*m).is_none()), "what was shown is gone");

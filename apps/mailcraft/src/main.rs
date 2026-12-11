@@ -1871,6 +1871,11 @@ fn main() -> eframe::Result {
     {
         log::debug!("the settings folder was not made private: {e}");
     }
+    #[cfg(target_os = "macos")]
+    if let Some(dir) = mailcraft_control_key::settings_dir().filter(|_| prefs_enabled()) {
+        (control_port, control_agents_only) =
+            control_server::with_local_preference(&dir, !sample && mailbox_path.is_none(), control_port, control_agents_only);
+    }
     // One window per mailbox file: started again, MailCraft hands what it was started with to
     // the window that has the mailbox and exits. The sample keeps no file, so nothing is locked at the
     // start; a mailbox file it opens later is (#517).
