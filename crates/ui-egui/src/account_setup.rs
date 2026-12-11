@@ -305,6 +305,16 @@ fn is_identifier(id: &str, max: usize) -> bool {
     id.len() <= max && id.chars().all(|c| c.is_ascii_alphanumeric() || "-._".contains(c))
 }
 
+/// A single-directory registration needs the directory on the first browser request.
+/// Only match an exact, configured mail domain. Never infer the tenant from DNS.
+fn organisation_address(email: &str) -> bool {
+    #[cfg(test)]
+    let domains = "team.example second.example";
+    #[cfg(not(test))]
+    let domains = env!("MAILCRAFT_ORG_DOMAINS");
+    address(email).is_some_and(|(_, domain)| domains.split_ascii_whitespace().any(|name| name.eq_ignore_ascii_case(domain)))
+}
+
 /// One mail server as typed.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ServerFields {
@@ -920,6 +930,11 @@ impl AccountSetup {
                 if oauth.provider == OAuthProvider::Custom {
                     self.oauth_params(&mut m);
                 }
+                // Keep the registration that obtained the refresh token across restarts.
+                if oauth.provider == OAuthProvider::Microsoft && !oauth.client_id.is_empty() {
+                    m.insert("clientId".into(), json!(oauth.client_id));
+                    m.insert("tenant".into(), json!(oauth.tenant));
+                }
                 // Which kind of Microsoft account it is, once a sign-in has said.
                 if let Some(kind) = self.directory.code() {
                     m.insert("directory".into(), json!(kind));
@@ -1112,7 +1127,14 @@ impl AccountSetup {
         self.google_app_password_selected = self.google_testers_only;
         self.service = preset.service;
         self.note = preset.note;
-        self.oauth = preset.oauth.map(|provider| OAuth { provider, ..Default::default() });
+        self.oauth = preset.oauth.map(|provider| {
+            let mut oauth = OAuth { provider, ..Default::default() };
+            if provider == OAuthProvider::Microsoft && organisation_address(&self.email) {
+                oauth.client_id = env!("MAILCRAFT_ORG_CLIENT_ID").into();
+                oauth.tenant = env!("MAILCRAFT_ORG_TENANT").into();
+            }
+            oauth
+        });
         self.own = oauth_settings::OwnFields::offering(preset.oauth_issuer);
         self.username = preset.username;
         self.incoming = preset.incoming;
@@ -1395,7 +1417,8 @@ impl AccountSetup {
             return;
         }
         self.picked = false;
-        let Some((command, params)) = self.preset_command(None, None) else {
+        let service = if organisation_address(&self.email) { Kind::Microsoft365.service() } else { None };
+        let Some((command, params)) = self.preset_command(None, service) else {
             self.error = self.not_an_address();
             return;
         };
@@ -3322,6 +3345,7 @@ mod tests {
     /// An account with its own identity provider: the OAuth settings, Discover, the client
     /// secret, and a Microsoft or Google account set up for an own provider.
     mod own_provider;
+    mod registration_tests;
     /// An outgoing server that needs no sign-in (#836).
     mod relay_without_sign_in;
     /// The password's eye (#438).

@@ -10,6 +10,12 @@ xtask = "run --package xtask --"
 # required; public client, redirect http://localhost), not upstream's (LEDO.md).
 MAILCRAFT_MS_CLIENT_ID = "feff5aa1-8b2f-4eb4-93fb-66d9dd85003a"
 
+# Add Account uses this directory's desktop registration for its verified domains.
+# These are public identifiers. Existing accounts keep their own settings.
+MAILCRAFT_ORG_DOMAINS = "meas-inst.com duropc.com"
+MAILCRAFT_ORG_TENANT = "1c77e76c-632d-4894-b4f6-36ed5d1c57c2"
+MAILCRAFT_ORG_CLIENT_ID = "6eef1698-27af-4746-a404-3dcd4a71c7ad"
+
 # Issue #232: the project's Google Desktop OAuth client is injected into release builds from the
 # repository secrets of the same names (package.yml); a build from source alone has none.
 # Set both yourself to build with a registration of your own; never use another application's client.

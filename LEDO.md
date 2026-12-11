@@ -17,7 +17,8 @@ listed in storytold's Craft launcher; it is not a storytold project.
 | No first-run "check for updates?" bar (`development_build: true`) | `apps/mailcraft/src/main.rs` |
 | `--finish-update` installer hand-off disabled | `apps/mailcraft/src/main.rs` |
 | No problem-report relay to mailcraft.work: `report::relay()` is `None`, `MAILCRAFT_REPORT_URL = ""` | `crates/net/src/report.rs`, `.cargo/config.toml` |
-| Microsoft sign-in presents our own Entra registration, "MailCraft (ledo)" (`feff5aa1…`, ledoweb.com directory, assignment required, public client, redirect `http://localhost`), not upstream's `6e83816e…` | `.cargo/config.toml` |
+| The default Microsoft registration is "MailCraft (ledo)" (`feff5aa1…`, ledoweb.com directory, assignment required, public client, redirect `http://localhost`). A saved application ID in Options overrides this default. | `.cargo/config.toml` |
+| For meas-inst.com and duropc.com, Add Account selects Microsoft 365 and "MailCraft (MEAS)" (`6eef1698…`, Measurement Instruments, single tenant, assignment required, redirect `http://localhost`). The account keeps the client ID and tenant used at sign-in. Existing accounts are unchanged. | `.cargo/config.toml`, `crates/ui-egui/src/account_setup.rs` |
 
 `ledo/build.sh` refuses a build whose binary still contains `api.github.com` or
 `mailcraft.work/api`.
@@ -91,4 +92,4 @@ Static review of upstream commit `acc15a9`. Nothing malicious found.
 
 - About 680k lines of mostly machine-written Rust: the review targeted the paths above, not every line.
 - The mailbox file is not encrypted at rest. Keep FileVault on.
-- Microsoft sign-in uses our own registration (above), so upstream can neither switch it off nor add a redirect of theirs to it. MailCraft's Add Account always signs in at `/common` (the Tenant field exists only on an account already added), so the registration must accept other directories while an account is added; set the account's Tenant to `ledoweb.com` afterwards and keep the registration single-directory otherwise.
+- Add Account uses the Measurement Instruments tenant from the first request for its configured domains. Other Microsoft addresses still start at `/common` and use the installation default. Check the application ID in Options before adding an account in another directory.
