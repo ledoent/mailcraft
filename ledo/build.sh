@@ -20,6 +20,16 @@ branch="$(git branch --show-current)"
 [[ $branch == ledo/* ]] || die "check out a ledo/* branch (on '$branch')"
 [[ -z "$(git status --porcelain --untracked-files=no)" ]] || die "working tree has uncommitted changes"
 
+# Opt in per checkout. Never guess which team's key to use or fall back on a failed lookup.
+identity="$(git config --local --default '' --get mailcraft.appSigningIdentity)" ||
+  die "cannot read local signing configuration"
+if [[ -n $identity ]]; then
+  [[ $identity =~ ^[0-9A-F]{40}$ ]] || die "expected a 40-character uppercase certificate fingerprint"
+  /usr/bin/security find-identity -v -p codesigning |
+    grep -E "^[[:space:]]*[0-9]+\\) $identity \"Developer ID Application: " >/dev/null ||
+    die "configured Developer ID Application identity unavailable"
+fi
+
 # Same compiler as upstream's release job.
 toolchain="$(awk '/toolchain: [0-9]/ {print $2; exit}' .github/workflows/package.yml)"
 [[ -n $toolchain ]] || die "could not read the toolchain from package.yml"
@@ -57,6 +67,13 @@ done
 [[ $fail == 0 ]] || die "refusing this build: the updater or report relay is compiled in"
 codesign --verify --strict --deep "$app"
 
+# Only the reviewed local app uses the key. The archive, DMG and CLI stay ad hoc.
+if [[ -n $identity ]]; then
+  /usr/bin/codesign --force --sign "$identity" --timestamp --options runtime \
+    --entitlements packaging/macos/entitlements.plist "$app"
+  /usr/bin/codesign --verify --strict --deep -R="certificate leaf = H\"$identity\"" "$app"
+fi
+
 version="$(awk -F'"' '/^version = / {print $2; exit}' Cargo.toml)"
 upstream_tag="$(git describe --tags --abbrev=0 2>/dev/null || echo unknown)"
 dmg="dist/release/mailcraft-$version-macos-$ARCH.dmg"
@@ -66,6 +83,7 @@ info="dist/release/LEDO-BUILD-$version-$ARCH.txt"
   echo "upstream tag:  $upstream_tag ($(git rev-parse "$upstream_tag^{commit}" 2>/dev/null || echo ?))"
   echo "ledo commit:   $MAILCRAFT_BUILD_SHA ($branch)"
   echo "toolchain:     $(rustc --version)"
+  echo "local app signing: ${identity:-ad hoc}"
   echo "built:         $(date -u +%Y-%m-%dT%H:%M:%SZ) on $(sw_vers -productName) $(sw_vers -productVersion)"
   echo "sha256 binary: $(shasum -a 256 "$bin" | cut -d' ' -f1)"
   [[ -f $dmg ]] && echo "sha256 dmg:    $(shasum -a 256 "$dmg" | cut -d' ' -f1)"
