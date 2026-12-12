@@ -30,11 +30,20 @@ ledo/build.sh                  # arm64; ARCH=universal for Intel too
 open target/macos-package/MailCraft.app
 ```
 
-The script uses upstream CI's pinned Rust (read from `package.yml`). It downloads crates first, then
-builds with the network off. The app is ad-hoc signed, the same as upstream's own releases.
+The script uses upstream CI's pinned Rust (read from `package.yml`). It downloads crates first,
+then builds with Cargo offline. Signing defaults to ad hoc. For a consistent Keychain identity
+across rebuilds, choose a Developer ID Application identity from
+`security find-identity -v -p codesigning`. Set its uppercase fingerprint once per checkout:
 
-A build made on this Mac has no quarantine flag, so Gatekeeper lets it run. A copy downloaded onto
-another Mac does not; that needs an Apple Developer ID.
+```sh
+git config --local mailcraft.appSigningIdentity 'REPLACE_WITH_40_HEX_DIGITS'
+```
+
+With that setting, the script checks the identity before building, then signs and verifies
+`target/macos-package/MailCraft.app` after the binary checks. Signing contacts Apple's timestamp
+service. Install that app directly. The DMG and CLI retain ad-hoc signatures. Nothing is notarized.
+If the configured identity is unavailable, the build stops. Update the fingerprint on renewal or
+run `git config --local --unset mailcraft.appSigningIdentity` to return to ad-hoc signing.
 
 ## Taking a new upstream release
 
