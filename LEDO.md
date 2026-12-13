@@ -4,8 +4,10 @@ This fork (`ledoent/mailcraft`) exists to run MailCraft only from builds we revi
 ourselves. Upstream is [UCSLabs/mailcraft](https://github.com/UCSLabs/mailcraft), a community app
 listed in storytold's Craft launcher; it is not a storytold project.
 
-- `main` mirrors upstream. Our work lives on `ledo/<upstream-tag>` branches: the upstream tag plus
-  a small stack of `ledo:` commits, replayed onto each new tag.
+- `main` mirrors upstream. Our work lives on `ledo/<upstream-tag>` branches, which
+  `ledo/assemble.sh` builds from `ledo/repos.yaml`. Each one holds the reviewed upstream tag, then
+  the upstream pull requests still in flight (only their own commits), then a `LEDO-PICKS:`
+  marker commit naming them, then ledo's own commits.
 - We never install upstream's binaries, and our builds never fetch or install anything themselves.
 
 ## What the ledo commits change
@@ -19,6 +21,8 @@ listed in storytold's Craft launcher; it is not a storytold project.
 | No problem-report relay to mailcraft.work: `report::relay()` is `None`, `MAILCRAFT_REPORT_URL = ""` | `crates/net/src/report.rs`, `.cargo/config.toml` |
 | The default Microsoft registration is "MailCraft (ledo)" (`feff5aa1…`, ledoweb.com directory, assignment required, public client, redirect `http://localhost`). A saved application ID in Options overrides this default. | `.cargo/config.toml` |
 | For meas-inst.com and duropc.com, Add Account selects Microsoft 365 and "MailCraft (MEAS)" (`6eef1698…`, Measurement Instruments, single tenant, assignment required, redirect `http://localhost`). The account keeps the client ID and tenant used at sign-in. Existing accounts are unchanged. | `.cargo/config.toml`, `crates/ui-egui/src/account_setup.rs` |
+| Add to Calendar, on an invitation still waiting for the Microsoft 365 calendar to sync, saves it on this computer without replying. The unchanged copy gives way when the account's meeting arrives, including one that Exchange returns under its own ID (UCSLabs/mailcraft#2807). Local only: not offered upstream | `crates/engine/src/cmd/calendar/invitation.rs`, `crates/engine/src/cmd/remote.rs`, `crates/ui-egui/src/reading/invitation.rs` |
+| Upstream pull requests still in flight: `picks` in `ledo/repos.yaml`. Each build's `LEDO-PICKS:` commit names the ones it took and at which commit. Drop an entry once a release has it | `ledo/repos.yaml` |
 
 `ledo/build.sh` refuses a build whose binary still contains `api.github.com` or
 `mailcraft.work/api`.
@@ -62,6 +66,99 @@ The script builds and runs nothing. It prints:
 - cargo-audit, osv-scanner and cargo-deny results, with upstream's ignores dropped.
 
 Read the flagged diffs. Then follow the `next` steps the script prints.
+
+## Assembling a build
+
+`ledo/repos.yaml` names the `base` tag, the `target` branch, and the in-flight upstream pull
+requests (`picks`, in order). Each pick contributes only its own commits, from where its branch
+leaves `upstream/main`, never the rest of upstream's branch. So an in-flight change never brings in
+upstream code that hasn't been reviewed.
+
+```sh
+ledo/assemble.sh                                # base, picks, the LEDO-PICKS marker, ledo's own commits
+.git/ledo-assemble/assemble.sh --continue       # after resolving a conflict and git add
+.git/ledo-assemble/assemble.sh --abort
+```
+
+While it runs, the tree is at an earlier commit, which may not have the script yet. So it keeps
+a copy of itself in `.git/ledo-assemble/`, and `--continue` and `--abort` run from that copy.
+
+- ledo's own commits are those after the `LEDO-PICKS:` marker of `local_from`. By default that is
+  the target itself, so a rebuild keeps them. For a new tag, set `local_from` to the branch built
+  last.
+- Commit ledo changes on top of the assembled branch as usual. The next assembly replays them.
+- The script builds into `ledo-assemble/<target>`. It keeps an earlier target as
+  `<target>-before-<time>`, and never pushes.
+- It turns on `rerere`, so a conflict resolved once is replayed on the next assembly.
+- Translation catalogues that are regenerated without a conflict (`cargo xtask i18n`) are not
+  replayed: run it again when the script stops at a catalogue.
+- For each pull request, it reports when the PR is merged or closed, and when the ref named
+  differs from the PR's head.
+- A pull request that needs more than its conflicts resolved to fit the tag comes from a branch
+  of its own on the tag, `ledo-bp/<pr>-<tag>`, holding it adapted (`adapted: true`). rerere
+  replays only the conflicting hunks, so a fix elsewhere in the file would be lost on the next
+  assembly.
+
+## Review of v0.17.1 (2026-12-13)
+
+Static review of upstream commit `6fb3439` (1,796 commits after v0.16.0), from
+`ledo/review-upgrade.sh v0.16.0 v0.17.1` and a reading of the flagged diffs. Nothing malicious
+found, and nothing that needs a new ledo patch.
+
+**What we patch out**
+
+- Every spot the updater and report-relay patch touches is unchanged upstream, and the patch
+  replays as is: `crates/net/src/update.rs`, `update_download.rs`, `report.rs`, `self_update.rs`,
+  `updater.rs`, `.cargo/config.toml`, and in `main.rs` `of_this_copy()`, the
+  `update_check`/`development_build`/`update_download` block, `FINISH_UPDATE` and `report::relay()`.
+  No new call sites of any of them, and no new command-line arguments or `Services` fields for
+  updates or reports.
+
+**Supply chain**
+
+- No new git dependencies; `winit` is still `UCSLabs/winit@1477b12`. New in-tree crates:
+  `mailcraft-print`, `mailcraft-zimbra`. New from crates.io include `resvg` (default features
+  off), `pdf-writer` and `subsetter`; `jiff` goes to 1.x. Licences unchanged; cargo-deny: bans,
+  licences and sources OK.
+- Newly ignored upstream: RUSTSEC-2024-0370 and GHSA-wrw7-89jp-8q8g, both from `drag`'s GTK side.
+  `drag` is a Windows-only dependency. The new GTK, glib and zbus advisories are on Linux and
+  Windows code paths only.
+
+**Advisories**
+
+- The same three OpenPGP-side ones as v0.16.0 (`rsa`, `crypto-bigint`, `curve25519-dalek`).
+  Signing and decryption now go through gpg-agent or the system key stores, so no private-key
+  operation runs inside MailCraft. Plus the `rustix` 1.1.5 unsoundness notice, as before.
+
+**Network, apart from your own mail servers**
+
+- On Connect in Add Account, even when DNS SRV records found the servers, the domain's own
+  autoconfig documents are now read for an OAuth issuer. Only the domain is sent. These fetches
+  now allow public addresses only.
+- Removing a Google account revokes its token at Google; removing a Microsoft account offers
+  Microsoft's pages as links (`account.live.com`, `myapplications.microsoft.com`), opened only on
+  a click.
+- `sync.infomaniak.com` is a calendar preset for Infomaniak accounts. It stays off unless
+  `MAILCRAFT_DAV=1`.
+- Sender pictures now refuse SVG. Pictures in messages are drawn by `resvg` with no external
+  loading.
+
+**Local**
+
+- `unsafe_code = "forbid"` still holds, and there is no new `unsafe`.
+- File › Print runs `lpstat`/`lp` from `PATH`, without a shell. The printer name is checked, the
+  title has control characters stripped, and the file comes after `--`.
+- Attachment previews hand an attachment's bytes, in a private folder, to `pdfcraft-cli` or
+  `photocraft-cli` if either is installed. v0.17.1 also looks in `/opt/homebrew/bin` and
+  `/usr/local/bin` for them. Neither is installed here. Installing either means a sender's
+  attachment reaches that program on preview.
+- Test-only Zimbra accounts appear only with `MAILCRAFT_ZIMBRA=1`.
+
+**Residual risk**
+
+- As for v0.16.0, the review targeted the paths above, not all 235k changed lines. Not read: the
+  internals of sync, Graph, HTTP, EWS, JMAP and Zimbra in `crates/`; Linux-only GNOME accounts;
+  Android and iOS.
 
 ## Review of v0.16.0 (2026-12-05)
 
