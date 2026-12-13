@@ -48,6 +48,7 @@ impl Install {
     /// The name of this kind's file in release `version`, as the release workflow names it
     /// (`mailcraft-<version>-<os>-<arch>.<ext>`), for a program built for `arch`
     /// (`std::env::consts::ARCH`). `None` where there is none to update from.
+    #[allow(dead_code)] // ledo: unused while the updater and report relay are compiled out (LEDO.md)
     pub fn file_name(self, version: &Version, arch: &str) -> Option<String> {
         let (os, arch, ext) = match (self, arch) {
             (Install::Msi, "x86_64") => ("windows", "x64", "msi"),

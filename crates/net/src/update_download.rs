@@ -202,6 +202,7 @@ pub(crate) struct Reach<'a> {
 }
 
 /// GitHub's hosts for releases, over HTTPS on the usual port.
+#[allow(dead_code)] // ledo: unused while the updater and report relay are compiled out (LEDO.md)
 fn on_github(url: &Url) -> bool {
     url.secure && matches!(url.port, 0 | 443) && HOSTS.iter().any(|host| url.host.eq_ignore_ascii_case(host))
 }

@@ -1272,6 +1272,7 @@ fn services(
     let ahead_ctx = ctx.clone();
     let update_ctx = ctx.clone();
     let download_ctx = ctx.clone();
+    let _ = (updates, update_ctx, download_ctx); // ledo: the updater is compiled out (LEDO.md)
     let report_ctx = ctx.clone();
     let copy_ctx = ctx.clone();
     let tree_ctx = ctx.clone();
@@ -1668,6 +1669,7 @@ fn services(
 /// an AppImage) and is one of the project's packages, into the data folder's `updates/`, on a
 /// background thread; checked by the release's own signature there (`mailcraft_net`). What was
 /// checked, and the SHA-256 its signed list gives, is noted for installing it at exit.
+#[allow(dead_code)] // ledo: unused while the updater and report relay are compiled out (LEDO.md)
 fn update_download(
     ctx: &egui::Context,
     updates: HostUpdates,

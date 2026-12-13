@@ -41,6 +41,7 @@ pub fn relay() -> Option<&'static str> {
 }
 
 /// Whether `url` will do as the relay: an `https://` address.
+#[allow(dead_code)] // ledo: unused while the updater and report relay are compiled out (LEDO.md)
 pub(crate) fn is_relay(url: &str) -> bool {
     url.get(..8).is_some_and(|s| s.eq_ignore_ascii_case("https://")) && Url::parse(url).is_ok()
 }
