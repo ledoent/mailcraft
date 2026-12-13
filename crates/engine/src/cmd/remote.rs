@@ -3170,16 +3170,17 @@ pub(super) fn invitation_fingerprint(event: &Event) -> Option<u64> {
 }
 
 /// Once the account's calendar actually has the invited meeting, the unchanged local
-/// placeholder is redundant. Never infer a match from the time or subject alone.
+/// placeholder is redundant. Never infer a match from the time or subject alone. The meeting
+/// may come back under Exchange's own ID with the invitation's UID inside it (#2807).
 fn settle_invitations(mailbox: &mut Mailbox, account: Id, calendar: Id, merged: &mut Merged) {
-    let mut pending = HashMap::new();
+    let mut pending: HashMap<String, (Id, u64, String)> = HashMap::new();
     for event in mailbox.events.values() {
         if let Some((owner, mark)) = event.pending_invitation
             && owner == account
             && event.origin.is_local()
-            && !event.uid.is_empty()
+            && !event.uid.trim().is_empty()
         {
-            pending.insert(event.uid.to_ascii_lowercase(), (event.id, mark));
+            pending.insert(event.uid.trim().to_ascii_lowercase(), (event.id, mark, event.uid.trim().to_owned()));
         }
     }
     if pending.is_empty() {
@@ -3187,8 +3188,15 @@ fn settle_invitations(mailbox: &mut Mailbox, account: Id, calendar: Id, merged: 
     }
     let mut settled = Vec::new();
     for meeting in mailbox.events.values().filter(|e| e.calendar == calendar && e.origin.guest && e.origin.account == account) {
-        let key = meeting.uid.to_ascii_lowercase();
-        if let Some(&(id, mark)) = pending.get(&key)
+        let stored = meeting.uid.trim();
+        let exact = stored.to_ascii_lowercase();
+        let key = if pending.contains_key(&exact) {
+            Some(exact)
+        } else {
+            pending.iter().find(|(_, (_, _, uid))| super::calendar::exchange_uid_matches(stored, uid)).map(|(key, _)| key.clone())
+        };
+        if let Some(key) = key
+            && let Some(&(id, mark, _)) = pending.get(&key)
             && let Some(saved) = mailbox.event(id)
             && super::calendar::same_organizer(saved, meeting)
             && saved.recurrence.is_some() == meeting.recurrence.is_some()

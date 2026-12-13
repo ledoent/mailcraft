@@ -489,7 +489,18 @@ fn on_a_server_the_request_and_the_calendars_item_are_one_meeting() {
 
 #[test]
 fn a_meeting_can_be_added_without_replying_while_waiting_for_the_server() {
-    add_while_waiting("uid-december");
+    // #2807: the server's copy may come back with "uid-december" inside the GlobalObjectId Graph
+    // returns; the local copy gives way to it all the same.
+    let exchange = concat!(
+        "040000008200E00074C5B7101A82E008",
+        "0000000000000000000000000000000000000000",
+        "19000000",
+        "7643616C2D55696401000000",
+        "7569642D646563656D62657200"
+    );
+    for uid in ["uid-december", exchange] {
+        add_while_waiting(uid);
+    }
 }
 
 fn add_while_waiting(server_uid: &str) {
