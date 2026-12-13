@@ -261,7 +261,7 @@ impl About {
 /// Exchange can return a third-party UID inside a hex GlobalObjectId (MS-OXCICAL, UID;
 /// MS-OXOCAL 2.2.1.27). Compare the complete encoding, without changing the ID kept for sync.
 /// The exception date, creation time and reserved bytes are zero for the clean third-party ID.
-fn exchange_uid_matches(stored: &str, uid: &str) -> bool {
+pub(crate) fn exchange_uid_matches(stored: &str, uid: &str) -> bool {
     const HEADER: &str = concat!("040000008200E00074C5B7101A82E008", "0000000000000000000000000000000000000000");
     const TAG: &[u8] = b"vCal-Uid\x01\0\0\0";
     let Some((head, rest)) = stored.split_at_checked(HEADER.len()) else { return false };

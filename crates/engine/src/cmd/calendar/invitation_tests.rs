@@ -344,3 +344,38 @@ fn a_calendar_download_preserves_an_edited_local_invitation() {
     assert_eq!(s.mailbox.event(id).unwrap().description, "Personal notes");
     assert_eq!(run(&mut s, "calendar.invitation", json!({"message": request}))["onServer"], true);
 }
+
+fn design_reviews(s: &Session) -> Vec<&mailcraft_model::Event> {
+    s.mailbox.events.values().filter(|e| e.title == "Design review").map(|e| e.as_ref()).collect()
+}
+
+/// #2807: a meeting Exchange already keeps under its own ID is no reason for a local copy.
+#[test]
+fn an_invitation_exchange_already_keeps_is_not_added_again() {
+    let (mut s, a) = session();
+    let request = mail(&mut s, a, "bo@example.org", "REQUEST", "uid-1", "bo@example.org");
+    serve(&mut s, a, "ada@example.org", vec![RemoteEvent { uid: EXCHANGE_UID.into(), ..guest_meeting() }]);
+    let info = run(&mut s, "calendar.invitation", json!({"message": request}));
+    assert_eq!((info["canAdd"].as_bool(), info["answerable"].as_bool()), (Some(false), Some(true)), "{info}");
+    assert!(s.run("calendar.addInvitation", &json!({"message": request})).is_err());
+    assert_eq!(design_reviews(&s).len(), 1);
+}
+
+/// #2807: the local copy gives way when the meeting comes down under Exchange's own ID, and only
+/// when that ID holds this invitation's UID.
+#[test]
+fn a_local_copy_gives_way_to_the_meeting_exchange_brings_under_its_own_id() {
+    let (mut s, a) = session();
+    serve(&mut s, a, "ada@example.org", vec![]);
+    let request = mail(&mut s, a, "bo@example.org", "REQUEST", "uid-1", "bo@example.org");
+    let local = run(&mut s, "calendar.addInvitation", json!({"message": request}))["event"].as_u64().unwrap();
+    let another = RemoteEvent { uid: EXCHANGE_UID.replace("2D31", "2D32"), ..guest_meeting() }; // "uid-2"
+    serve(&mut s, a, "ada@example.org", vec![another]);
+    assert!(s.mailbox.event(local).is_some(), "another meeting's ID leaves the copy alone");
+    serve(&mut s, a, "ada@example.org", vec![RemoteEvent { uid: EXCHANGE_UID.into(), ..guest_meeting() }]);
+    assert!(s.mailbox.event(local).is_none());
+    let left = design_reviews(&s);
+    assert_eq!((left.len(), left[0].uid.as_str()), (1, EXCHANGE_UID));
+    let info = run(&mut s, "calendar.invitation", json!({"message": request}));
+    assert_eq!((info["answerable"].as_bool(), info["canAdd"].as_bool()), (Some(true), Some(false)), "{info}");
+}
