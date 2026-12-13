@@ -1135,6 +1135,11 @@ msgid ""
 "Favorites"
 msgstr ""
 
+#. command label, interface
+#: crates/engine/src/cmd/calendar/invitation.rs crates/ui-egui/src/reading/invitation.rs
+msgid "Add to Calendar"
+msgstr ""
+
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/people.rs crates/ui-egui/src/address_book.rs crates/ui-egui/src/ribbon.rs
 msgid "Add to Contacts"
@@ -13891,6 +13896,11 @@ msgid "Save draft"
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "Save on this computer without replying."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 msgid "Save or discard changes here before choosing how this account signs."
 msgstr ""
@@ -13938,6 +13948,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/calendar_sync.rs
 msgid "Saved on this computer only: this item is not in your Outlook calendar"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "Saved on this computer. You can reply when the meeting syncs."
 msgstr ""
 
 #. interface
@@ -19042,6 +19057,11 @@ msgstr ""
 msgid "This folder only holds other people's folders: mail and new folders go into the folders inside it"
 msgstr ""
 
+#. what a command says
+#: crates/engine/src/cmd/calendar/invitation.rs
+msgid "This invitation can't be added as a local copy."
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 msgid "This invitation can't be answered from here, so no other time can be proposed for it."
@@ -20390,6 +20410,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/forms.rs
 msgid "View All Proposals…"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "View Calendar"
 msgstr ""
 
 #. command label, interface, ribbon
@@ -22284,7 +22309,7 @@ msgstr ""
 
 #. name
 #: crates/engine/src/agent.rs
-msgid "it deletes for good"
+msgid "it deletes items or moves them to Deleted Items"
 msgstr ""
 
 #. interface

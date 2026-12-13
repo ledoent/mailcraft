@@ -393,6 +393,7 @@ const SAFE: &[&str] = &[
     "calendar.showCalendar",
     "calendar.setCurrent",
     "calendar.invitation",
+    "calendar.addInvitation",
     "calendar.removeCancelled",
     "calendar.showInvitation",
     "calendar.importance",

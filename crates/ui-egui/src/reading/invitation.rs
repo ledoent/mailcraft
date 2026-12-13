@@ -14,8 +14,8 @@
 //! For an account whose server keeps its calendar (Microsoft 365), the invitation in the mail
 //! and the item the server has put on the calendar already are one meeting, and answering the
 //! message answers that item. Until the item has come down there is nothing to answer through:
-//! the bar says so instead of offering buttons that could only fail, and asks the server for the
-//! days round the meeting, a few times by itself and whenever the owner says.
+//! the bar offers to save a local copy without replying and asks the server for the days
+//! round the meeting, a few times by itself and whenever the owner says.
 //!
 //! Everything in the message is data. It is cut to size by the engine, shown as text, and never
 //! followed.
@@ -125,6 +125,7 @@ pub(crate) struct Info {
     answerable: bool,
     blocked: Option<String>,
     can_send: bool,
+    can_add: bool,
     removable: bool,
     from_organizer: bool,
     reply: Option<Person>,
@@ -475,6 +476,7 @@ pub(crate) fn question(app: &mut MailApp, id: &str, params: &Value) -> Option<Op
 enum Part {
     Answer(Said),
     Menu(Said),
+    Add,
     Calendar,
     Remove,
     Find,
@@ -502,6 +504,8 @@ fn hit_kind(place: Place, part: Part) -> &'static str {
         Part::Menu(Said::Tentative) => "windowInvitationTentativeMenu",
         Part::Menu(_) if pane => "invitationDeclineMenu",
         Part::Menu(_) => "windowInvitationDeclineMenu",
+        Part::Add if pane => "invitationAdd",
+        Part::Add => "windowInvitationAdd",
         Part::Calendar if pane => "invitationCalendar",
         Part::Calendar => "windowInvitationCalendar",
         Part::Remove if pane => "invitationRemove",
@@ -923,7 +927,7 @@ pub(super) fn bar(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place
         scroll.show(ui, |ui| {
             ui.spacing_mut().item_spacing = vec2(6.0, 5.0);
             // (With next to no room at all, the buttons come before any words.)
-            let lines = if top.height() < 64.0 && info.answerable {
+            let lines = if top.height() < 64.0 && (info.answerable || info.can_add) {
                 0
             } else if tight {
                 1
@@ -933,13 +937,19 @@ pub(super) fn bar(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place
             for (icon, text, strong) in headlines(app, &info).into_iter().take(lines) {
                 says(ui, &t, icon, &text, strong);
             }
-            if waiting {
+            if waiting && lines > 0 {
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing = vec2(6.0, 2.0);
                     let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::hover());
-                    icons::paint(ui.painter(), r.shrink(1.0), "sync", t.text_dim, t.accent);
+                    let saved = info.event.is_some();
+                    let icon = if saved { "accept" } else { "sync" };
+                    icons::paint(ui.painter(), r.shrink(1.0), icon, if saved { t.accent } else { t.text_dim }, t.accent);
                     let looking = app.calendar_syncing();
-                    let words = if looking {
+                    let words = if saved {
+                        tl!("Saved on this computer. You can reply when the meeting syncs.")
+                    } else if info.can_add {
+                        tl!("Save on this computer without replying.")
+                    } else if looking {
                         tl!("Looking for this meeting on your calendar…")
                     } else if declined {
                         tl!("It is no longer on your calendar, so the answer can't be changed from here.")
@@ -968,6 +978,15 @@ pub(super) fn bar(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place
             if request || info.kind == "cancellation" || info.kind == "counter" {
                 ui.horizontal_wrapped(|ui| {
                     ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
+                    if info.can_add {
+                        let add = crate::widgets::primary_button(ui, tl!("Add to Calendar"), true);
+                        if !native {
+                            app.hit.add(hit_kind(place, Part::Add), m.id, add.rect);
+                        }
+                        if add.clicked() {
+                            let _ = app.run("calendar.addInvitation", json!({"message": m.id}));
+                        }
+                    }
                     if request && info.answerable {
                         answers(app, ui, &t, m.id, &info, place, native);
                     }
@@ -985,7 +1004,8 @@ pub(super) fn bar(app: &mut MailApp, ui: &mut Ui, m: &Arc<Message>, place: Place
                         }
                     }
                     if when.is_some() {
-                        let (calendar, _) = button(ui, &t, "calendar", tl!("Calendar…"), false, false);
+                        let label = if waiting { tl!("View Calendar") } else { tl!("Calendar…") };
+                        let (calendar, _) = button(ui, &t, "calendar", label, false, false);
                         let calendar = calendar.on_hover_text(tl!("Show the day of this meeting in the calendar."));
                         if !native {
                             app.hit.add(hit_kind(place, Part::Calendar), m.id, calendar.rect);

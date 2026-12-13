@@ -3115,6 +3115,54 @@ fn check_sent(
     checked
 }
 
+/// Compare the whole saved item, including its local id and calendar. An edit, a move,
+/// a copy, or a change in serialization keeps the owner's version safe.
+pub(super) fn invitation_fingerprint(event: &Event) -> Option<u64> {
+    use std::hash::{DefaultHasher, Hasher};
+    let mut hash = DefaultHasher::new();
+    hash.write(&serde_json::to_vec(event).ok()?);
+    Some(hash.finish())
+}
+
+/// Once the account's calendar actually has the invited meeting, the unchanged local
+/// placeholder is redundant. Never infer a match from the time or subject alone.
+fn settle_invitations(mailbox: &mut Mailbox, account: Id, calendar: Id, merged: &mut Merged) {
+    let mut pending = HashMap::new();
+    for event in mailbox.events.values() {
+        if let Some((owner, mark)) = event.pending_invitation
+            && owner == account
+            && event.origin.is_local()
+            && !event.uid.is_empty()
+        {
+            pending.insert(event.uid.to_ascii_lowercase(), (event.id, mark));
+        }
+    }
+    if pending.is_empty() {
+        return;
+    }
+    let mut settled = Vec::new();
+    for meeting in mailbox.events.values().filter(|e| e.calendar == calendar && e.origin.guest && e.origin.account == account) {
+        let key = meeting.uid.to_ascii_lowercase();
+        if let Some(&(id, mark)) = pending.get(&key)
+            && let Some(saved) = mailbox.event(id)
+            && super::calendar::same_organizer(saved, meeting)
+            && saved.recurrence.is_some() == meeting.recurrence.is_some()
+        {
+            pending.remove(&key);
+            let mut original = saved.clone();
+            original.pending_invitation = None;
+            if invitation_fingerprint(&original) == Some(mark) {
+                settled.push(id);
+            }
+        }
+    }
+    for id in settled {
+        if mailbox.remove_event(id).is_ok() {
+            merged.removed += 1;
+        }
+    }
+}
+
 /// Merge the events a server has in a stretch of one calendar into the mailbox.
 ///
 /// - An event the mailbox doesn't have (by what the server calls it) is added, in the calendar
@@ -3123,8 +3171,8 @@ fn check_sent(
 /// - An event that came from this calendar of the server earlier, starts within the stretch and
 ///   is not in the download is removed: the server no longer has it. Only when the download is
 ///   [complete](EventsDownload::complete); and never an event outside the stretch.
-/// - Events made here, and those of other accounts, are not looked at. Doing it twice changes
-///   nothing the second time.
+/// - Local events stay, except unchanged copies saved from invitations while waiting for this
+///   account's meeting. Doing it twice changes nothing the second time.
 ///
 /// `offset_at` is the local zone's offset (minutes east of UTC) at an instant
 /// ([`event_from_remote`]). Nothing is changed when this returns an error.
@@ -3456,6 +3504,9 @@ pub fn merge_events(mailbox: &mut Mailbox, download: &EventsDownload, offset_at:
                 merged.removed += 1;
             }
         }
+    }
+    if remote_calendar.is_empty() && !download.free_busy && (merged.added > 0 || merged.updated > 0) {
+        settle_invitations(mailbox, account, calendar, &mut merged);
     }
     // A change that can't be sent any more is given up, and says so.
     for dropped in tidy_changes(mailbox) {

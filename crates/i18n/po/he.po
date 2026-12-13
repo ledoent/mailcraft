@@ -1367,6 +1367,11 @@ msgstr ""
 "הוספה\n"
 "למועדפים"
 
+#. command label, interface
+#: crates/engine/src/cmd/calendar/invitation.rs crates/ui-egui/src/reading/invitation.rs
+msgid "Add to Calendar"
+msgstr ""
+
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/people.rs crates/ui-egui/src/address_book.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -16768,6 +16773,11 @@ msgid "Save draft"
 msgstr "שמירת טיוטה"
 
 #. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "Save on this computer without replying."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
 msgid "Save or discard changes here before choosing how this account signs."
@@ -16826,6 +16836,11 @@ msgstr "טקסט שמור"
 #, fuzzy
 msgid "Saved on this computer only: this item is not in your Outlook calendar"
 msgstr "נשמר במחשב זה בלבד: פריט זה אינו בלוח השנה ב־Outlook"
+
+#. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "Saved on this computer. You can reply when the meeting syncs."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/files.rs
@@ -22961,6 +22976,11 @@ msgstr "תיקייה זו"
 msgid "This folder only holds other people's folders: mail and new folders go into the folders inside it"
 msgstr "תיקייה זו מכילה רק תיקיות של אנשים אחרים: דואר ותיקיות חדשות נכנסים לתיקיות שבתוכה"
 
+#. what a command says
+#: crates/engine/src/cmd/calendar/invitation.rs
+msgid "This invitation can't be added as a local copy."
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 #, fuzzy
@@ -24595,6 +24615,11 @@ msgstr "הצגת כל ההצעות"
 #, fuzzy
 msgid "View All Proposals…"
 msgstr "הצגת כל ההצעות…"
+
+#. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "View Calendar"
+msgstr ""
 
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/mail.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs
@@ -26868,9 +26893,8 @@ msgstr "לא ניתן היה להסיר אותו"
 
 #. name
 #: crates/engine/src/agent.rs
-#, fuzzy
-msgid "it deletes for good"
-msgstr "הפעולה מוחקת לצמיתות"
+msgid "it deletes items or moves them to Deleted Items"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/rule_sync.rs
@@ -32503,6 +32527,10 @@ msgstr "−בינארי"
 #, fuzzy
 msgid "−Lines"
 msgstr "−שורות"
+
+#, fuzzy
+#~ msgid "it deletes for good"
+#~ msgstr "הפעולה מוחקת לצמיתות"
 
 #, fuzzy
 #~ msgid "Automatic replies are kept on the mail server, and MailCraft can set them only for accounts that sign in with Microsoft so far: IMAP has no standard way to set them (Sieve vacation replies may come later)"

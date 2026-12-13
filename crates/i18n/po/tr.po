@@ -1370,6 +1370,11 @@ msgstr ""
 "Sık Kullanılanlara\n"
 "Ekle"
 
+#. command label, interface
+#: crates/engine/src/cmd/calendar/invitation.rs crates/ui-egui/src/reading/invitation.rs
+msgid "Add to Calendar"
+msgstr ""
+
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/people.rs crates/ui-egui/src/address_book.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -16771,6 +16776,11 @@ msgid "Save draft"
 msgstr "Taslağı kaydet"
 
 #. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "Save on this computer without replying."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
 msgid "Save or discard changes here before choosing how this account signs."
@@ -16829,6 +16839,11 @@ msgstr "Kayıtlı Metin"
 #, fuzzy
 msgid "Saved on this computer only: this item is not in your Outlook calendar"
 msgstr "Yalnızca bu bilgisayara kaydedildi: bu öğe Outlook takviminizde değil"
+
+#. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "Saved on this computer. You can reply when the meeting syncs."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/files.rs
@@ -22964,6 +22979,11 @@ msgstr "Bu klasör"
 msgid "This folder only holds other people's folders: mail and new folders go into the folders inside it"
 msgstr "Bu klasör yalnızca başkalarının klasörlerini barındırır: posta ve yeni klasörler içindeki klasörlere gider"
 
+#. what a command says
+#: crates/engine/src/cmd/calendar/invitation.rs
+msgid "This invitation can't be added as a local copy."
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 #, fuzzy
@@ -24598,6 +24618,11 @@ msgstr "Tüm Önerileri Görüntüle"
 #, fuzzy
 msgid "View All Proposals…"
 msgstr "Tüm Önerileri Görüntüle…"
+
+#. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "View Calendar"
+msgstr ""
 
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/mail.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs
@@ -26869,9 +26894,8 @@ msgstr "kaldırılamadı"
 
 #. name
 #: crates/engine/src/agent.rs
-#, fuzzy
-msgid "it deletes for good"
-msgstr "kalıcı olarak siler"
+msgid "it deletes items or moves them to Deleted Items"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/rule_sync.rs
@@ -32503,6 +32527,10 @@ msgstr "−İkili"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Satır"
+
+#, fuzzy
+#~ msgid "it deletes for good"
+#~ msgstr "kalıcı olarak siler"
 
 #, fuzzy
 #~ msgid "Automatic replies are kept on the mail server, and MailCraft can set them only for accounts that sign in with Microsoft so far: IMAP has no standard way to set them (Sieve vacation replies may come later)"
