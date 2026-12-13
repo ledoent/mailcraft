@@ -256,6 +256,31 @@ impl About {
     }
 }
 
+/// Exchange can return a third-party UID inside a hex GlobalObjectId (MS-OXCICAL, UID;
+/// MS-OXOCAL 2.2.1.27). Compare the complete encoding, without changing the ID kept for sync.
+/// The exception date, creation time and reserved bytes are zero for the clean third-party ID.
+fn exchange_uid_matches(stored: &str, uid: &str) -> bool {
+    const HEADER: &str = concat!("040000008200E00074C5B7101A82E008", "0000000000000000000000000000000000000000");
+    const TAG: &[u8] = b"vCal-Uid\x01\0\0\0";
+    let Some((head, rest)) = stored.split_at_checked(HEADER.len()) else { return false };
+    if stored.len() > MAX_UID || !head.eq_ignore_ascii_case(HEADER) {
+        return false;
+    }
+    // Graph also returns this with one trailing NUL, counted in the little-endian data size.
+    let terminated = rest.ends_with("00");
+    let size = TAG.len().saturating_add(uid.len()).saturating_add(usize::from(terminated));
+    let Ok(size) = u32::try_from(size) else { return false };
+    let expected = size.to_le_bytes().into_iter().chain(TAG.iter().copied()).chain(uid.bytes()).chain(terminated.then_some(0));
+    let (pairs, extra) = rest.as_bytes().as_chunks::<2>();
+    let byte = |[hi, lo]: &[u8; 2]| Some(char::from(*hi).to_digit(16)? * 16 + char::from(*lo).to_digit(16)?);
+    extra.is_empty() && pairs.iter().map(byte).eq(expected.map(|b| Some(u32::from(b))))
+}
+
+fn matches_uid(s: &Session, event: &Event, uid: &str, account: Id) -> bool {
+    let stored = event.uid.trim();
+    stored.eq_ignore_ascii_case(uid) || (event.origin.account == account && exchange_uid_matches(stored, uid) && answered_there(s, event))
+}
+
 /// The events of the calendar that have a `UID`, best first: the copy that the server of the
 /// message's own account keeps, a series before its changed days. With `dav` those a calendar
 /// server (#209) has, without it the others.
@@ -266,8 +291,7 @@ fn with_uid<'a>(s: &'a Session, uid: &str, account: Id, dav: bool) -> Vec<&'a Ev
     }
     // (Not a copy of somebody's calendar on the web: it isn't the owner's meeting, has no organizer
     // and is replaced at its next refresh.)
-    let same =
-        |event: &&Arc<Event>| event.uid.trim().eq_ignore_ascii_case(uid) && !s.mailbox.calendar(event.calendar).is_some_and(|c| c.is_subscribed());
+    let same = |event: &&Arc<Event>| matches_uid(s, event, uid, account) && !s.mailbox.calendar(event.calendar).is_some_and(|c| c.is_subscribed());
     let mut found: Vec<&Event> =
         s.mailbox.events.values().filter(same).map(Arc::as_ref).filter(|event| of_dav(s, event) == dav).take(1_000).collect();
     found
@@ -777,7 +801,8 @@ fn invitation(s: &mut Session, v: &Value) -> CmdResult {
         // names; any other `#` is the `UID`'s own.)
         let one_of = || other.origin.original.is_some() && other.uid.rsplit_once('#').is_some_and(|(uid, _)| is(uid));
         let dav = of_dav(s, other);
-        !event.uid.is_empty() && ((is(&other.uid) && (dav || invitation.instance.is_none())) || (dav && one_of()))
+        !event.uid.is_empty()
+            && ((matches_uid(s, other, &event.uid, invitation.account) && (dav || invitation.instance.is_none())) || (dav && one_of()))
     };
     let listed = |o: &Occurrence| {
         let other = s.mailbox.event(o.event)?;
