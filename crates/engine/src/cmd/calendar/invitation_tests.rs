@@ -4,8 +4,8 @@
 //! (a local calendar) or from the account that keeps it (a server): what a message says of the
 //! organizer is the sender's word.
 
-use mailcraft_model::remote::{EventsDownload, RemoteEvent};
-use mailcraft_model::{Address, Attachment, Attendee, FolderKind, Id, Message};
+use mailcraft_model::remote::{EventChangeKind, EventsDownload, RemoteEvent};
+use mailcraft_model::{Address, Attachment, Attendee, FolderKind, Id, Message, Response};
 use mailcraft_time::{Date, DateTime, Timestamp};
 use serde_json::{Value, json};
 
@@ -128,10 +128,10 @@ fn a_cancellation_in_one_account_leaves_a_meeting_another_account_keeps() {
     assert!(removable(&mut s, own));
 }
 
-/// A meeting Bo organizes that Ada attends, kept by account `a`'s server.
-fn served_guest_meeting(s: &mut Session, a: Id) -> Id {
+/// A meeting Bo organizes that Ada attends.
+fn guest_meeting() -> RemoteEvent {
     let start = clock(15, 14).to_timestamp(0);
-    let theirs = RemoteEvent {
+    RemoteEvent {
         id: "g-1".into(),
         change_key: "ck-1".into(),
         uid: "uid-1".into(),
@@ -142,9 +142,78 @@ fn served_guest_meeting(s: &mut Session, a: Id) -> Id {
         attendees: vec![Attendee { address: Address::new("Ada", "ada@example.org"), ..Default::default() }],
         is_organizer: Some(false),
         ..Default::default()
-    };
+    }
+}
+
+fn served_guest_meeting(s: &mut Session, a: Id) -> Id {
+    let theirs = guest_meeting();
     serve(s, a, "ada@example.org", vec![theirs]);
     s.mailbox.events.values().find(|e| e.uid == "uid-1").map(|e| e.id).unwrap()
+}
+
+// #2807: Exchange's GlobalObjectId for "uid-1", including the trailing NUL seen in Graph.
+const EXCHANGE_UID: &str =
+    concat!("040000008200E00074C5B7101A82E008", "0000000000000000000000000000000000000000", "12000000", "7643616C2D55696401000000", "7569642D3100");
+
+#[test]
+fn an_invitation_finds_the_meeting_exchange_already_keeps_and_answers_it_once() {
+    let (mut s, a) = session();
+    let request = mail(&mut s, a, "bo@example.org", "REQUEST", "uid-1", "bo@example.org");
+    let meeting = RemoteEvent { uid: EXCHANGE_UID.into(), response: Response::Accepted, ..guest_meeting() };
+    let other = RemoteEvent { id: "g-2".into(), uid: "different".into(), ..guest_meeting() };
+    serve(&mut s, a, "ada@example.org", vec![other.clone()]);
+    // An overlap with the same organizer and title is no reason to make another meeting.
+    assert_eq!(run(&mut s, "calendar.invitation", json!({"message": request}))["blocked"], "calendar");
+    assert!(s.run("calendar.respond", &json!({"message": request, "response": "accept"})).is_err());
+
+    serve(&mut s, a, "ada@example.org", vec![meeting, other]);
+    let event = s.mailbox.events.values().find(|e| e.uid == EXCHANGE_UID).unwrap().id;
+    let info = run(&mut s, "calendar.invitation", json!({"message": request}));
+    assert_eq!(info["event"], event);
+    assert_eq!(info["answerable"], true);
+    assert_eq!(info["answered"]["response"], "accepted");
+    let conflicts = info["conflicts"].as_array().unwrap();
+    assert_eq!(conflicts.len(), 1);
+    assert_ne!(conflicts[0]["id"], event);
+    assert!(info["day"].as_array().unwrap().iter().any(|o| o["id"] == event && o["self"] == true));
+
+    let count = s.mailbox.events.len();
+    let answer = run(&mut s, "calendar.respond", json!({"message": request, "response": "tentative"}));
+    assert_eq!(answer["event"], event);
+    assert_eq!(s.mailbox.events.len(), count);
+    assert_eq!(s.mailbox.event(event).unwrap().uid, EXCHANGE_UID);
+    let ops = remote::event_upload(&s, a).unwrap().ops;
+    assert_eq!(ops.len(), 1);
+    assert_eq!((ops[0].kind, ops[0].remote.as_str(), ops[0].response), (EventChangeKind::Respond, "g-1", Response::Tentative));
+}
+
+#[test]
+fn an_exchange_uid_requires_the_whole_id_and_the_receiving_account() {
+    let (mut s, a) = session();
+    let other = account(&mut s, "ada@example.net");
+    let request = mail(&mut s, a, "bo@example.org", "REQUEST", "uid-1", "bo@example.org");
+    let meeting = |uid: String| RemoteEvent { uid, ..guest_meeting() };
+    serve(&mut s, other, "ada@example.net", vec![meeting(EXCHANGE_UID.into())]);
+    assert!(run(&mut s, "calendar.invitation", json!({"message": request}))["event"].is_null());
+    for bad in [
+        EXCHANGE_UID.replace("E00800000000", "E00807EA0A0F"), // a dated exception
+        EXCHANGE_UID.replace("12000000", "13000000"),         // wrong data size
+        EXCHANGE_UID.replace("7643", "7644"),                 // wrong tag
+        EXCHANGE_UID.replace("2D31", "2D32"),                 // different UID
+        EXCHANGE_UID.replace("2D31", "2D3X"),
+        format!("{EXCHANGE_UID}0"),
+    ] {
+        serve(&mut s, a, "ada@example.org", vec![meeting(bad)]);
+        assert_eq!(run(&mut s, "calendar.invitation", json!({"message": request}))["blocked"], "calendar");
+    }
+    // The specification gives the UTF-8 bytes alone, without a terminator.
+    let plain = EXCHANGE_UID.strip_suffix("00").unwrap().replace("12000000", "11000000").to_ascii_lowercase();
+    serve(&mut s, a, "ada@example.org", vec![meeting(plain)]);
+    assert_eq!(run(&mut s, "calendar.invitation", json!({"message": request}))["answerable"], true);
+    let spoofed = mail(&mut s, a, "mallory@example.org", "REQUEST", "uid-1", "bo@example.org");
+    assert_eq!(run(&mut s, "calendar.invitation", json!({"message": spoofed}))["blocked"], "mismatch");
+    assert!(s.run("calendar.respond", &json!({"message": spoofed, "response": "decline"})).is_err());
+    assert!(s.mailbox.event_changes.is_empty());
 }
 
 /// AU3-13: a meeting a server keeps is held to the same organizer checks as a local one. A
