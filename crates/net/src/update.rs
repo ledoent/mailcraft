@@ -44,6 +44,7 @@ pub const RENAMED: &str = "https://github.com/UCSLabs/mailcraft";
 /// What [`latest_at`] says when GitHub has no such repository or no release of it.
 const NO_RELEASE: &str = "GitHub has no release of MailCraft";
 /// GitHub's API.
+#[allow(dead_code)] // ledo: unused while the updater and report relay are compiled out (LEDO.md)
 const API: &str = "https://api.github.com";
 /// How long connecting may take, and so may the answer: ten seconds together at most.
 const PATIENCE: Duration = Duration::from_secs(5);

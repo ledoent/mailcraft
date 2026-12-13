@@ -51,6 +51,7 @@ pub fn turned_off_by_organisation() -> bool {
 /// the file is and the SHA-256 the release's signed list gives for it (never one worked out
 /// from the file again, which may have been changed since it was checked), or why there is none
 /// in words that name no address.
+#[allow(dead_code)] // ledo: unused while the updater and report relay are compiled out (LEDO.md)
 pub fn download(
     release: &Release,
     install: Install,
