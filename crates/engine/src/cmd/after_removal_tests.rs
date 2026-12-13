@@ -227,11 +227,17 @@ fn another_sort_folder_or_search_leaves_no_heading() {
     run(&mut s, "view.reverseSort", json!({}));
     assert_eq!(s.heading(), None, "another sort");
     run(&mut s, "view.reverseSort", json!({}));
-    assert_eq!(s.heading(), Some(AfterRemoval::Above), "sorted back as it was, on the same row");
+    assert_eq!(s.heading(), None, "sorted back as it was, on the same row: not found again");
+    run(&mut s, "mail.select", json!({"id": rows[3]}));
+    run(&mut s, "mail.previous", json!({}));
+    assert_eq!(s.heading(), Some(AfterRemoval::Above));
     run(&mut s, "view.search", json!({"query": "a"}));
     assert_eq!(s.heading(), None, "a search");
     run(&mut s, "view.search", json!({"query": ""}));
     assert_eq!(s.heading(), None, "the search cleared, on the same row of the same list again");
+    run(&mut s, "mail.select", json!({"id": rows[3]}));
+    run(&mut s, "mail.previous", json!({}));
+    assert_eq!(s.heading(), Some(AfterRemoval::Above));
     run(&mut s, "folder.select", json!({"kind": "sent"}));
     run(&mut s, "folder.select", json!({"kind": "inbox"}));
     assert_eq!(s.heading(), None, "another folder");

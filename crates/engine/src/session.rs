@@ -414,6 +414,11 @@ impl ViewState {
     pub fn selected_weeks(&self) -> Option<i64> {
         (2..=6).contains(&self.weeks).then_some(i64::from(self.weeks))
     }
+
+    /// How the message list is put in order: by what, which way, and in conversations or not.
+    pub(crate) fn order(&self) -> (SortBy, bool, bool) {
+        (self.sort, self.sort_descending, self.conversations)
+    }
 }
 
 impl Default for ViewState {
@@ -2170,7 +2175,7 @@ impl Session {
     /// The list's heading is `way`, from the row the focus is on now: after a removal, so that
     /// Delete, Delete goes on the same way.
     pub(crate) fn keep_heading(&mut self, way: AfterRemoval) {
-        let sort = (self.view.sort, self.view.sort_descending, self.view.conversations);
+        let sort = self.view.order();
         self.sel.heading = self.sel.focus().map(|id| Heading { way, row: (id, self.sel.focus_copy()), list: self.list_of(), sort });
     }
 
@@ -2179,8 +2184,7 @@ impl Session {
     pub(crate) fn heading(&self) -> Option<AfterRemoval> {
         let h = self.sel.heading.as_ref()?;
         let here = (self.sel.focus()?, self.sel.focus_copy());
-        let sort = (self.view.sort, self.view.sort_descending, self.view.conversations);
-        (h.row == here && h.sort == sort && h.list == self.list_of()).then_some(h.way)
+        (h.row == here && h.sort == self.view.order() && h.list == self.list_of()).then_some(h.way)
     }
 
     /// The list in view ([`ListOf`]), as made on today's date in this zone.
@@ -5448,6 +5452,10 @@ impl Session {
                     self.view.open.clear();
                     self.keep_shown();
                     // And no heading: coming back to the list it was made in doesn't find it again.
+                    self.sel.heading = None;
+                }
+                // Another order leaves none either: sorted back as it was, it isn't found again.
+                if view.order() != self.view.order() {
                     self.sel.heading = None;
                 }
                 // A message is picked as its conversation only while it is selected: let go of in
