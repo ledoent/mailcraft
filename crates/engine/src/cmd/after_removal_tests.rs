@@ -423,7 +423,8 @@ fn an_agents_delete_takes_the_owners_heading() {
     run(&mut s, "mail.select", json!({"id": rows[3]}));
     run(&mut s, "mail.previous", json!({}));
     assert_eq!(s.heading(), Some(AfterRemoval::Above));
-    s.agent = Some(Vec::new());
+    // (ledo: an agent's Delete needs the owner's leave here, LEDO-AGENTS.)
+    s.agent = Some(vec![crate::agent::Class::Delete]);
     run(&mut s, "mail.delete", json!({}));
     s.agent = None;
     assert_eq!(s.sel.messages, [rows[1]], "the agent's own Delete went the owner's way");
