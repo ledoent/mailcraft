@@ -77,9 +77,9 @@ osv-scanner scan source --lockfile "$tmp/tree/Cargo.lock" --config /dev/null --f
 
 section "next"
 cat <<EOF
-If the above is acceptable:
-  git switch -c ledo/$NEW ledo/$OLD
-  git rebase --onto $NEW $OLD           # replays only the ledo commits onto $NEW
-  ledo/build.sh
+If the above is acceptable, in ledo/repos.yaml set base: $NEW, target: ledo/$NEW and
+local_from: ledo/$OLD, and drop the picks $NEW already has. Then:
+  ledo/assemble.sh
+  cargo xtask ci && ledo/build.sh
   git push origin ledo/$NEW
 EOF
