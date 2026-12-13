@@ -1370,6 +1370,11 @@ msgstr ""
 "Přidat do\n"
 "oblíbených"
 
+#. command label, interface
+#: crates/engine/src/cmd/calendar/invitation.rs crates/ui-egui/src/reading/invitation.rs
+msgid "Add to Calendar"
+msgstr ""
+
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/people.rs crates/ui-egui/src/address_book.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -17001,6 +17006,11 @@ msgid "Save draft"
 msgstr "Uložit koncept"
 
 #. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "Save on this computer without replying."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
 msgid "Save or discard changes here before choosing how this account signs."
@@ -17059,6 +17069,11 @@ msgstr "Uložený text"
 #, fuzzy
 msgid "Saved on this computer only: this item is not in your Outlook calendar"
 msgstr "Uloženo jen v tomto počítači: tato položka není ve vašem kalendáři Outlooku"
+
+#. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "Saved on this computer. You can reply when the meeting syncs."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/files.rs
@@ -23322,6 +23337,11 @@ msgstr "Tato složka"
 msgid "This folder only groups other folders. Put mail and new folders inside one of its subfolders."
 msgstr "Tato složka pouze seskupuje jiné složky. Poštu a nové složky vkládejte do některé z jejích podsložek."
 
+#. what a command says
+#: crates/engine/src/cmd/calendar/invitation.rs
+msgid "This invitation can't be added as a local copy."
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 #, fuzzy
@@ -24988,6 +25008,11 @@ msgstr "Zobrazit všechny návrhy"
 #, fuzzy
 msgid "View All Proposals…"
 msgstr "Zobrazit všechny návrhy…"
+
+#. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "View Calendar"
+msgstr ""
 
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/mail.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs
@@ -27288,9 +27313,8 @@ msgstr "nešlo to odstranit"
 
 #. name
 #: crates/engine/src/agent.rs
-#, fuzzy
-msgid "it deletes for good"
-msgstr "odstraňuje natrvalo"
+msgid "it deletes items or moves them to Deleted Items"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/rule_sync.rs
@@ -33177,6 +33201,10 @@ msgstr "−Binární"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Řádky"
+
+#, fuzzy
+#~ msgid "it deletes for good"
+#~ msgstr "odstraňuje natrvalo"
 
 #, fuzzy
 #~ msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"

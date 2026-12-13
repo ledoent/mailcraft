@@ -488,21 +488,11 @@ fn on_a_server_the_request_and_the_calendars_item_are_one_meeting() {
 }
 
 #[test]
-fn a_meeting_the_server_has_not_brought_yet_is_asked_for_and_offers_nothing_meanwhile() {
-    // #2807: Look Again must also find "uid-december" inside the GlobalObjectId Graph returned.
-    let exchange = concat!(
-        "040000008200E00074C5B7101A82E008",
-        "0000000000000000000000000000000000000000",
-        "19000000",
-        "7643616C2D55696401000000",
-        "7569642D646563656D62657200"
-    );
-    for uid in ["uid-december", exchange] {
-        look_again(uid);
-    }
+fn a_meeting_can_be_added_without_replying_while_waiting_for_the_server() {
+    add_while_waiting("uid-december");
 }
 
-fn look_again(server_uid: &str) {
+fn add_while_waiting(server_uid: &str) {
     // In December: far from the days the calendar keeps current by itself.
     let december = Meeting { uid: "uid-december".into(), start: "DTSTART:20261210T140000Z", end: "DTEND:20261210T150000Z", ..Default::default() };
     let (mut app, server, account) = microsoft(Vec::new());
@@ -514,7 +504,19 @@ fn look_again(server_uid: &str) {
     // Nothing to answer through: no button that could only fail, and the bar says why.
     assert_eq!(said(&mut harness, request)["blocked"], "calendar");
     assert!(ANSWERS.iter().all(|kind| hit(&harness, kind, request).is_none()));
-    assert!(says(&harness, "This meeting isn't on your calendar here yet."));
+    assert!(says(&harness, "Save on this computer without replying."));
+    assert!(hit(&harness, "invitationAdd", request).unwrap().left() < hit(&harness, "invitationCalendar", request).unwrap().left());
+    press(&mut harness, "invitationAdd", request);
+    harness.run_steps(3);
+    assert!(asked(&harness).is_none() && hit(&harness, "invitationAdd", request).is_none());
+    assert!(says(&harness, "Saved on this computer."));
+    let saved = said(&mut harness, request);
+    assert!(saved["answered"].is_null() && saved["onServer"] == false);
+    let local = saved["event"].as_u64().unwrap();
+    let copy = harness.state().session.mailbox.event(local).unwrap();
+    assert_eq!((copy.title.as_str(), copy.location.as_str()), ("Design review", "Room 4"));
+    assert!(copy.origin.is_local() && harness.state().session.mailbox.calendar(copy.calendar).unwrap().visible);
+    assert!(outbox(harness.state(), account).is_empty() && harness.state().session.mailbox.event_changes.is_empty());
     assert!(harness.state_mut().execute("calendar.respond", json!({"message": request, "response": "accept", "send": true})).is_err());
     // The server was asked for the days round the meeting, once, and nothing was sent up.
     let jobs: Vec<_> = server.lock().unwrap().jobs.iter().skip(before).cloned().collect();
@@ -526,9 +528,12 @@ fn look_again(server_uid: &str) {
     server.lock().unwrap().events.push(invited("g-2", server_uid, thursday));
     press(&mut harness, "invitationFind", request);
     harness.run_steps(8);
-    assert!(events(harness.state(), "Design review").iter().any(|e| e.uid == server_uid));
+    let listed = events(harness.state(), "Design review");
+    assert_eq!((listed.len(), listed.iter().filter(|e| e.uid == server_uid).count()), (1, 1), "the server's meeting, once");
+    assert!(harness.state().session.mailbox.event(local).is_none());
+    assert!(hit(&harness, "invitationAdd", request).is_none());
     assert!(ANSWERS.iter().all(|kind| hit(&harness, kind, request).is_some()));
-    assert!(!says(&harness, "isn't on your calendar here yet"));
+    assert!(!says(&harness, "Saved on this computer."));
     assert!(server.lock().unwrap().mail.is_empty());
 }
 
@@ -1102,6 +1107,16 @@ fn shots_of_meeting_mail() {
         harness.state_mut().execute("ui.closeWindow", json!({"all": true})).unwrap();
         harness.state_mut().execute("ui.backstage", json!({"value": true, "page": "options"})).unwrap();
         shot(&mut harness, "meeting-11-options");
+
+        let (mut app, _, account) = microsoft(Vec::new());
+        app.execute("ui.theme", json!({"value": theme})).unwrap();
+        let request = deliver(&mut app, account, vec![Meeting::default().mail()])[0];
+        *harness.state_mut() = app;
+        harness.run_steps(5);
+        select(&mut harness, request);
+        shot(&mut harness, "meeting-12-add");
+        press(&mut harness, "invitationAdd", request);
+        shot(&mut harness, "meeting-13-saved");
     }
 }
 

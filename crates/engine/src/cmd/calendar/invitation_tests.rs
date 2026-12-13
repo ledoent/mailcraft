@@ -297,3 +297,50 @@ fn an_answered_request_outside_the_inbox_stays_where_it_is() {
     let removed = run(&mut s, "calendar.removeCancelled", json!({"message": cancel}));
     assert_eq!((removed["deleted"].as_bool(), s.mailbox.message(cancel).map(|m| m.folder)), (Some(false), Some(filed)));
 }
+
+#[test]
+fn adding_an_invitation_is_local_only_and_rechecks_eligibility() {
+    let (mut s, a) = session();
+    s.prefs.delete_answered_requests = true;
+    serve(&mut s, a, "ada@example.org", vec![]);
+    let bo = "bo@example.org";
+    for (from, method, organizer) in
+        [("other@example.org", "REQUEST", bo), (bo, "CANCEL", bo), (bo, "REPLY", bo), ("ada@example.org", "REQUEST", "ada@example.org")]
+    {
+        let message = mail(&mut s, a, from, method, "uid-1", organizer);
+        assert_eq!(run(&mut s, "calendar.invitation", json!({"message": message}))["canAdd"], false);
+        assert!(s.run("calendar.addInvitation", &json!({"message": message})).is_err());
+    }
+    let request = mail(&mut s, a, bo, "REQUEST", "uid-1", bo);
+    let p = json!({"message": request});
+    let before = s.mailbox.message(request).unwrap().clone();
+    let added = run(&mut s, "calendar.addInvitation", p.clone());
+    let id = added["event"].as_u64().unwrap();
+    let event = s.mailbox.event(id).unwrap();
+    assert!(event.origin.is_local());
+    assert_eq!((event.start, event.end), (clock(15, 14), clock(15, 15)));
+    assert_eq!(s.mailbox.message(request), Some(&before));
+    assert!(s.mailbox.event_changes.is_empty());
+    assert!(s.run("calendar.addInvitation", &p).is_err());
+    assert_eq!(run(&mut s, "calendar.showInvitation", p.clone())["event"], id);
+    // Saving the mailbox and opening it again keeps the match.
+    let bytes = serde_json::to_vec(s.mailbox.event(id).unwrap()).unwrap();
+    *s.mailbox.event_mut(id).unwrap() = serde_json::from_slice(&bytes).unwrap();
+    let server = served_guest_meeting(&mut s, a);
+    assert_ne!(server, id);
+    assert!(s.mailbox.event(id).is_none());
+    assert!(s.run("calendar.addInvitation", &p).is_err());
+    assert_eq!(run(&mut s, "calendar.invitation", p)["answerable"], true);
+}
+
+#[test]
+fn a_calendar_download_preserves_an_edited_local_invitation() {
+    let (mut s, a) = session();
+    serve(&mut s, a, "ada@example.org", vec![]);
+    let request = mail(&mut s, a, "bo@example.org", "REQUEST", "uid-1", "bo@example.org");
+    let id = run(&mut s, "calendar.addInvitation", json!({"message": request}))["event"].as_u64().unwrap();
+    s.mailbox.event_mut(id).unwrap().description = "Personal notes".into();
+    served_guest_meeting(&mut s, a);
+    assert_eq!(s.mailbox.event(id).unwrap().description, "Personal notes");
+    assert_eq!(run(&mut s, "calendar.invitation", json!({"message": request}))["onServer"], true);
+}

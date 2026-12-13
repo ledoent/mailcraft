@@ -1370,6 +1370,11 @@ msgstr ""
 "Dodaj do\n"
 "ulubionych"
 
+#. command label, interface
+#: crates/engine/src/cmd/calendar/invitation.rs crates/ui-egui/src/reading/invitation.rs
+msgid "Add to Calendar"
+msgstr ""
+
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/people.rs crates/ui-egui/src/address_book.rs crates/ui-egui/src/ribbon.rs
 #, fuzzy
@@ -17003,6 +17008,11 @@ msgid "Save draft"
 msgstr "Zapisz wersję roboczą"
 
 #. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "Save on this computer without replying."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
 msgid "Save or discard changes here before choosing how this account signs."
@@ -17061,6 +17071,11 @@ msgstr "Zapisany tekst"
 #, fuzzy
 msgid "Saved on this computer only: this item is not in your Outlook calendar"
 msgstr "Zapisano tylko na tym komputerze: ten element nie znajduje się w Twoim kalendarzu Outlook"
+
+#. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "Saved on this computer. You can reply when the meeting syncs."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/files.rs
@@ -23324,6 +23339,11 @@ msgstr "Ten folder"
 msgid "This folder only groups other folders. Put mail and new folders inside one of its subfolders."
 msgstr "Ten folder służy tylko do grupowania innych folderów. Umieszczaj pocztę i nowe foldery w jednym z jego podfolderów."
 
+#. what a command says
+#: crates/engine/src/cmd/calendar/invitation.rs
+msgid "This invitation can't be added as a local copy."
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 #, fuzzy
@@ -24990,6 +25010,11 @@ msgstr "Wyświetl wszystkie propozycje"
 #, fuzzy
 msgid "View All Proposals…"
 msgstr "Wyświetl wszystkie propozycje…"
+
+#. interface
+#: crates/ui-egui/src/reading/invitation.rs
+msgid "View Calendar"
+msgstr ""
 
 #. command label, interface, ribbon
 #: crates/engine/src/cmd/mail.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs
@@ -27290,9 +27315,8 @@ msgstr "nie udało się go usunąć"
 
 #. name
 #: crates/engine/src/agent.rs
-#, fuzzy
-msgid "it deletes for good"
-msgstr "usuwa bezpowrotnie"
+msgid "it deletes items or moves them to Deleted Items"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/rule_sync.rs
@@ -33179,6 +33203,10 @@ msgstr "−Bin"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Wiersze"
+
+#, fuzzy
+#~ msgid "it deletes for good"
+#~ msgstr "usuwa bezpowrotnie"
 
 #, fuzzy
 #~ msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"

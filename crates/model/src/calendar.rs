@@ -800,6 +800,10 @@ pub struct Event {
     /// only if it is gone.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub imported: String,
+    /// Added from meeting mail before the server's item arrived. Only the unchanged local
+    /// copy may give way to that item (receiving account and fingerprint at creation).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pending_invitation: Option<(Id, u64)>,
 }
 
 impl Event {

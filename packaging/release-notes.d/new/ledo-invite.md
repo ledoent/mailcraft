@@ -1,0 +1,1 @@
+- **Add to Calendar** saves an invitation on this computer while you wait for the meeting to sync. It leaves the message in your inbox and sends no reply.
