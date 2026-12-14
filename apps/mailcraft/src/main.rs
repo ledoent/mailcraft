@@ -52,6 +52,8 @@ mod desktop_theme;
 mod diagnostics;
 #[cfg(test)]
 mod diagnostics_problem_tests;
+#[cfg(any(target_os = "macos", test))]
+mod dock_badge;
 #[cfg(target_os = "windows")]
 mod drag_out;
 #[cfg(test)]
@@ -162,7 +164,8 @@ use mailcraft_ui_egui::{
 /// The app, the restored window geometry until the first frame has checked it, the control
 /// server's key file (removed on exit), the file dialogs the app asked for, the hold on the
 /// mailbox that later starts hand their files and links to, a copy that updates itself's part in
-/// that (installing at exit) and, on macOS, the files opened from Finder and the menu bar.
+/// that (installing at exit) and, on macOS, the files opened from Finder, the menu bar and the
+/// Dock's unread count.
 struct App(
     MailApp,
     Option<WindowGeometry>,
@@ -173,6 +176,7 @@ struct App(
     tray::Tray,
     #[cfg(target_os = "macos")] fmv_macos_events::Inbox,
     #[cfg(target_os = "macos")] Option<menubar::MenuBar>,
+    #[cfg(target_os = "macos")] dock_badge::DockBadge,
 );
 
 /// A copy that updates itself (`self_update`): where it keeps what it needs, what it is, and what
@@ -256,6 +260,10 @@ impl eframe::App for App {
         // Leaving (the close button, Quit, the Dock): a message being written asks first, then
         // the platform's own way out (`quit`). Last in `logic`, which runs while minimized too.
         self.6.pump(ctx, &mut self.0);
+        // The unread count on the Dock icon (#2859), while the option is on; AppKit only hears
+        // of a change. Here in `logic`, so it follows the mail while the window is minimized.
+        #[cfg(target_os = "macos")]
+        self.9.update(self.0.ui.dock_badge.then(|| tray::unread_inbox_count(&mut self.0.session)));
         quit::on_frame(ctx, &mut self.0, self.6.available());
         self.6.after_frame(ctx);
     }
@@ -2126,6 +2134,8 @@ fn main() -> eframe::Result {
                 apple_events.connect(&cc.egui_ctx),
                 #[cfg(target_os = "macos")]
                 menu_bar,
+                #[cfg(target_os = "macos")]
+                dock_badge::DockBadge::default(),
             )))
         }),
         close_to_tray,

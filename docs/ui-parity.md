@@ -111,7 +111,10 @@ It clears when the last unread Inbox message is read or removed; reopening the w
 does not clear it. The badge works even with desktop alerts off, and is restored from the
 mailbox when the tray is enabled or the app starts. Shared mailboxes, local and imported mail,
 Archive, custom folders, Drafts, Outbox, Sent, Junk and Deleted Items do not count. Windows,
-macOS and Linux/BSD use the same artwork. Numbered unread-count badges are still absent.
+macOS and Linux/BSD use the same artwork. On macOS the Dock icon also shows the number of those
+unread messages, as other Mac apps do, whether or not the tray is on, and nothing at zero
+(File › Options › General › Show the unread count on the Dock icon, on by default; #2859).
+Windows' taskbar button and Linux launchers have no number yet.
 
 The generated tray icons at enlarged and 24 px sizes (artwork preview):
 

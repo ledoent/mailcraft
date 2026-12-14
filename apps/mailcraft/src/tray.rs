@@ -26,14 +26,24 @@ const SYNC: u8 = 4;
 /// the same account and folder scope as new-mail alerts. Shared, local and imported
 /// mail, and mail filed outside the Inbox, must not keep the indicator lit.
 fn has_unread(session: &mut mailcraft_engine::Session) -> bool {
+    unread_inbox_count(session) > 0
+}
+
+/// How many messages the tray's dot stands for: the unread mail in the Inboxes of the owner's
+/// server accounts. The Dock's number (`dock_badge`, #2859) is this count, so the two agree.
+pub fn unread_inbox_count(session: &mut mailcraft_engine::Session) -> usize {
     use mailcraft_model::FolderKind;
     let counts = session.folder_counts();
-    session.mailbox.folders.iter().any(|f| {
-        f.kind == FolderKind::Inbox
-            && counts.unread(f.id) > 0
-            && session.mailbox.account(f.account).is_some_and(|a| !a.is_shared() && a.kind.has_server())
-            && session.mailbox.counts_as_new_mail(f.account)
-    })
+    session
+        .mailbox
+        .folders
+        .iter()
+        .filter(|f| {
+            f.kind == FolderKind::Inbox
+                && session.mailbox.account(f.account).is_some_and(|a| !a.is_shared() && a.kind.has_server())
+                && session.mailbox.counts_as_new_mail(f.account)
+        })
+        .fold(0usize, |sum, f| sum.saturating_add(counts.unread(f.id)))
 }
 
 /// Both backends use the same artwork. Generate the badge once, never on each frame,

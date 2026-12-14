@@ -18574,6 +18574,11 @@ msgstr "Afișați mesajele acestei conversații"
 msgid "Show the picture at its own size"
 msgstr "Afișează imaginea la propria ei dimensiune"
 
+#. command label, interface
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/lib.rs
+msgid "Show the unread count on the Dock icon"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt
 #, fuzzy
@@ -21454,6 +21459,11 @@ msgstr "Numele sub care vă cunoaște serverul de ieșire"
 #, fuzzy
 msgid "The notes are too long to edit here."
 msgstr "Notele sunt prea lungi pentru a fi editate aici."
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "The number of unread messages in the Inboxes of your own accounts, on MailCraft's icon in the Dock. Shared mailboxes, mail on this computer, Junk and other folders aren't counted."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup/oauth_settings.rs

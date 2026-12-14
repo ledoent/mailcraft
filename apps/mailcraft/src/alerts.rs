@@ -473,7 +473,10 @@ mod apple {
                             waiting.iter().for_each(post);
                         }
                     });
-                    let options = UNAuthorizationOptions::Alert | UNAuthorizationOptions::Sound;
+                    // Badge too: the Dock icon shows the unread count (`dock_badge`, #2859), and
+                    // for an app the notification centre knows, its Badge switch decides whether
+                    // the Dock draws it.
+                    let options = UNAuthorizationOptions::Alert | UNAuthorizationOptions::Sound | UNAuthorizationOptions::Badge;
                     UNUserNotificationCenter::currentNotificationCenter().requestAuthorizationWithOptions_completionHandler(options, &answered);
                     Ok(())
                 }

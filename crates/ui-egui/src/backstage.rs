@@ -1014,6 +1014,18 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
         #[cfg(any(target_os = "linux", target_os = "freebsd"))]
         ui.label(tl!("On Wayland, restart MailCraft after enabling this option. A reachable X11/XWayland server and a system tray are required."));
     }
+    // The number on the Dock icon (#2859): the unread mail in the Inboxes of the owner's accounts.
+    #[cfg(target_os = "macos")]
+    {
+        let mut on = app.ui.dock_badge;
+        let switch = ui.checkbox(&mut on, tl!("Show the unread count on the Dock icon")).on_hover_text(tl!(
+            "The number of unread messages in the Inboxes of your own accounts, on MailCraft's icon in the Dock. Shared mailboxes, mail on this computer, Junk and other folders aren't counted."
+        ));
+        app.hit.add("optionDockBadge", 0, switch.rect);
+        if switch.changed() {
+            let _ = app.run("ui.dockBadge", json!({"value": on}));
+        }
+    }
     // Mail, or what was open when MailCraft was closed (#1400).
     let pick = Choice {
         id: "opt_start_view",

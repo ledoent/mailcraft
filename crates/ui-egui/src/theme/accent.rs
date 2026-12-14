@@ -339,6 +339,12 @@ pub fn lenient_bool<'de, D: serde::Deserializer<'de>>(d: D) -> Result<bool, D::E
     Ok(v.as_bool().unwrap_or(false))
 }
 
+/// A switch that is on unless the owner turned it off: anything but a boolean reads as on.
+pub fn lenient_bool_on<'de, D: serde::Deserializer<'de>>(d: D) -> Result<bool, D::Error> {
+    let v = <serde_json::Value as serde::Deserialize>::deserialize(d)?;
+    Ok(v.as_bool().unwrap_or(true))
+}
+
 /// What an accent colours.
 #[derive(Clone, Copy, Debug)]
 pub struct AccentInk {

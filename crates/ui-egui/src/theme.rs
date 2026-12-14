@@ -11,7 +11,8 @@ mod accent;
 mod blue;
 mod classic;
 pub use accent::{
-    Accent, AccentInk, DEFAULT_CUSTOM_COLOR, black_or_white_on, color_option, hex_string, lenient_bool, parse_color_value, parse_hex_color,
+    Accent, AccentInk, DEFAULT_CUSTOM_COLOR, black_or_white_on, color_option, hex_string, lenient_bool, lenient_bool_on, parse_color_value,
+    parse_hex_color,
 };
 pub use blue::DarkStyle;
 

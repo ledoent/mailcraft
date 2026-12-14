@@ -144,6 +144,8 @@ mod dialog_size_tests;
 pub mod dialogs;
 pub mod digital_signatures;
 #[cfg(test)]
+mod dock_badge_tests;
+#[cfg(test)]
 mod draft_continue_tests;
 #[cfg(test)]
 mod draft_selection_tests;
@@ -1316,6 +1318,11 @@ pub struct UiState {
     pub alert_new_mail: bool,
     /// Show a desktop alert for each reminder as it falls due: on unless the owner turns it off.
     pub alert_reminders: bool,
+    /// macOS: the number of unread messages in the Inboxes of the owner's own server accounts on
+    /// MailCraft's icon in the Dock (#2859), the mail the tray's dot stands for: on unless the
+    /// owner turns it off.
+    #[serde(deserialize_with = "theme::lenient_bool_on")]
+    pub dock_badge: bool,
     /// The filters Advanced Search's Add filters puts in its panel (#329).
     pub advanced_filters: advanced_search::Filters,
     /// The public facts of the private keys imported in File › Options › Security (#30): never
@@ -1404,6 +1411,7 @@ impl Default for UiState {
             software_told: false,
             alert_new_mail: true,
             alert_reminders: true,
+            dock_badge: true,
             imported_keys: Vec::new(),
         }
     }
@@ -1756,6 +1764,12 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
     ("ui.googleClientId", "Google Desktop Application ID", "File › Options", r#"{"value": string (empty: the build's own)}"#),
     ("ui.rememberSignIn", "Remember Passwords and Sign-Ins", "File › Options", r#"{"value"?: bool (default: toggle)}"#),
     ("ui.closeToTray", "Close to system tray", "File › Options › General", r#"{"value"?: bool (default: toggle)}"#),
+    (
+        "ui.dockBadge",
+        "Show the unread count on the Dock icon",
+        "File › Options › General",
+        r#"{"value"?: bool (default: toggle)} — macOS: the number of unread messages in the Inboxes of your own accounts on MailCraft's icon in the Dock (on unless turned off); the switch is kept on other systems and shows nothing there. Answers the switch"#,
+    ),
     (
         "ui.importPrivateKey",
         "Import Your Certificate or Key",
@@ -3836,6 +3850,15 @@ impl MailApp {
                     Some(_) => return Some(Err("value must be a boolean".into())),
                 };
                 self.ui.close_to_tray = value;
+                Ok(json!({"value": value}))
+            }
+            "ui.dockBadge" => {
+                let value = match p.get("value") {
+                    None => !self.ui.dock_badge,
+                    Some(Value::Bool(value)) => *value,
+                    Some(_) => return Some(Err("value must be a boolean".into())),
+                };
+                self.ui.dock_badge = value;
                 Ok(json!({"value": value}))
             }
             "ui.rememberSignIn" => {
