@@ -1468,6 +1468,12 @@ msgstr "Adresă:"
 msgid "Addresses"
 msgstr "Adrese"
 
+#. command label
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "Addresses Not Suggested"
+msgstr "Adrese nesugerate"
+
 #. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
@@ -16077,6 +16083,18 @@ msgstr "Eliminare din Favorite"
 msgid "Remove from Safe or Blocked Senders"
 msgstr "Eliminare din Expeditori siguri sau blocați"
 
+#. command label
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "Remove from Suggestions"
+msgstr "Elimină din sugestii"
+
+#. interface
+#: crates/ui-egui/src/recipient_popup.rs
+#, fuzzy
+msgid "Remove from suggestions (Shift+Delete)"
+msgstr "Elimină din sugestii (Shift+Delete)"
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt
 #, fuzzy
@@ -19652,6 +19670,12 @@ msgstr "Sugerare setări cont"
 #: crates/ui-egui/src/lib.rs
 msgid "Suggest People from Your Organisation While Addressing"
 msgstr ""
+
+#. command label
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "Suggest Again"
+msgstr "Sugerează din nou"
 
 #. command label
 #: crates/engine/src/cmd/compose.rs
@@ -28404,6 +28428,12 @@ msgstr "subiectul sau corpul conține {words}"
 #, fuzzy
 msgid "that account isn't an online archive"
 msgstr "acel cont nu este o arhivă online"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "that address isn't kept off the suggestions"
+msgstr "această adresă nu este exclusă din sugestii"
 
 #. what a command says
 #: crates/engine/src/cmd/calendar.rs

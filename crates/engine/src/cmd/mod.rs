@@ -146,6 +146,8 @@ pub mod help;
 mod hidden_quote_tests;
 #[cfg(test)]
 mod hidden_selection_tests;
+#[cfg(test)]
+mod hide_suggestion_tests;
 pub mod imap_again;
 pub mod imap_fetch;
 #[cfg(test)]

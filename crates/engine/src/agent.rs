@@ -249,6 +249,11 @@ const SAFE: &[&str] = &[
     "compose.removeQuote",
     "compose.checkNames",
     "compose.suggest",
+    // Who is suggested (Outlook's Auto-Complete List): kept on this computer alone, nothing is
+    // deleted or sent, and Undo puts it back.
+    "compose.hideSuggestion",
+    "compose.showSuggestion",
+    "compose.hiddenSuggestions",
     "compose.highImportance",
     "compose.lowImportance",
     "compose.saveDraft",

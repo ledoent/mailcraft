@@ -127,7 +127,7 @@ fn layer_of(ctx: &egui::Context, id: egui::Id) -> Option<LayerId> {
 }
 
 /// The list (a combo box's, a menu) that is open, as egui last drew it: a popup's area has the
-/// popup's own id. The recipient suggestions under the field `focus` (egui's `CompletionPopup`)
+/// popup's own id. The recipient suggestions under the field `focus` ([`crate::recipient_popup`])
 /// are a list too: egui keeps no note of them among its popups, and their area is the field's id
 /// with "completion_popup".
 fn open_list(ctx: &egui::Context, focus: Option<egui::Id>) -> Option<LayerId> {
@@ -141,9 +141,9 @@ fn open_list(ctx: &egui::Context, focus: Option<egui::Id>) -> Option<LayerId> {
     shown.into_iter().rev().find(|l| egui::Popup::is_id_open(ctx, l.id))
 }
 
-/// The layer of the recipient suggestions under the field `id` (egui's `CompletionPopup`).
+/// The layer of the recipient suggestions under the field `id` ([`crate::recipient_popup`]).
 fn suggestions(id: egui::Id) -> LayerId {
-    LayerId::new(Order::Foreground, id.with("completion_popup"))
+    crate::recipient_popup::layer(id)
 }
 
 /// Whether a widget types the new lines of a held Enter: a text field (egui's), or the body of a

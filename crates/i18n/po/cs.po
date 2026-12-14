@@ -1468,6 +1468,12 @@ msgstr "Adresa:"
 msgid "Addresses"
 msgstr "Adresy"
 
+#. command label
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "Addresses Not Suggested"
+msgstr "Nenavrhované adresy"
+
 #. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
@@ -16079,6 +16085,18 @@ msgstr "Odebrat z oblíbených"
 msgid "Remove from Safe or Blocked Senders"
 msgstr "Odebrat z bezpečných nebo blokovaných odesílatelů"
 
+#. command label
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "Remove from Suggestions"
+msgstr "Odebrat z návrhů"
+
+#. interface
+#: crates/ui-egui/src/recipient_popup.rs
+#, fuzzy
+msgid "Remove from suggestions (Shift+Delete)"
+msgstr "Odebrat z návrhů (Shift+Delete)"
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt
 #, fuzzy
@@ -19654,6 +19672,12 @@ msgstr "Navrhnout nastavení účtu"
 #: crates/ui-egui/src/lib.rs
 msgid "Suggest People from Your Organisation While Addressing"
 msgstr ""
+
+#. command label
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "Suggest Again"
+msgstr "Znovu navrhovat"
 
 #. command label
 #: crates/engine/src/cmd/compose.rs
@@ -28409,6 +28433,12 @@ msgstr "předmět nebo tělo obsahuje {words}"
 #, fuzzy
 msgid "that account isn't an online archive"
 msgstr "tento účet není online archiv"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "that address isn't kept off the suggestions"
+msgstr "tato adresa není vyřazena z návrhů"
 
 #. what a command says
 #: crates/engine/src/cmd/calendar.rs

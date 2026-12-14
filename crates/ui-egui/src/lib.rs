@@ -183,6 +183,7 @@ mod follow_up_tick;
 mod font_index;
 #[cfg(test)]
 mod foreign_sign_in_tests;
+mod recipient_popup;
 pub mod signature_files;
 
 #[cfg(test)]
@@ -6602,6 +6603,7 @@ impl MailApp {
     /// drops, saving.
     pub fn logic(&mut self, ctx: &egui::Context) {
         self.track_choice();
+        compose::hide_asked(self, ctx);
         swipe::observe_cancelled(ctx);
         attachment_preview::poll(self, ctx);
         // One-click unsubscribes go one at a time, whatever message is shown (#1207).
