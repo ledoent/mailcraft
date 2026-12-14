@@ -4,6 +4,7 @@
 //! people it offers when what is typed or the mailbox changes, not on every frame it is drawn.
 
 use egui_kittest::Harness;
+use egui_kittest::kittest::Queryable as _;
 use mailcraft_engine::Session;
 use mailcraft_engine::cmd::compose::suggest;
 use mailcraft_model::{Contact, Labeled};
@@ -149,4 +150,54 @@ fn a_long_address_keeps_its_row_one_line_high() {
     assert!(short > 0.0);
     assert!((row_height(&long, "Vasile Vasile") - short).abs() < 0.5, "long address with a name");
     assert!((row_height(&long, "") - short).abs() < 0.5, "long address alone");
+}
+
+/// The To line's text, and whether Priya is still among the people offered for "pri".
+fn to_and_priya(h: &Harness<'static, MailApp>) -> (Option<String>, bool) {
+    let s = &h.state().session;
+    let offered = suggest(s, "pri", 20).iter().any(|w| w.email == "priya@lumen.example");
+    (s.compose.as_ref().map(|c| c.to.clone()), offered)
+}
+
+/// Shift+Backspace (a Mac's keyboard has no Delete key) and Shift+Delete take the person chosen
+/// off the suggestions, as a step Undo takes back: the line keeps what was typed and the keyboard,
+/// and Enter no longer takes them.
+#[test]
+fn shift_backspace_or_delete_takes_the_chosen_person_off() {
+    for key in [egui::Key::Backspace, egui::Key::Delete] {
+        let mut h = window("mail.new", json!({}));
+        typed(&mut h, "pri");
+        let line = h.ctx.memory(|m| m.focused());
+        h.key_press_modifiers(egui::Modifiers::SHIFT, key);
+        h.run_steps(4);
+        assert_eq!(to_and_priya(&h), (Some("pri".into()), false), "{key:?}");
+        assert_eq!(h.ctx.memory(|m| m.focused()), line, "the keyboard stays in the line");
+        press(&mut h, egui::Key::Enter);
+        assert!(!h.state().session.compose.as_ref().is_some_and(|c| c.to.contains("priya@")), "{key:?}: Priya isn't taken");
+        h.state_mut().execute("edit.undo", json!({})).unwrap();
+        assert!(to_and_priya(&h).1, "{key:?}: Undo puts her back");
+    }
+}
+
+/// The × on the row chosen takes that person off; the line keeps the keyboard.
+#[test]
+fn the_x_on_a_suggestion_takes_it_off() {
+    let mut h = window("mail.new", json!({}));
+    typed(&mut h, "pri");
+    let line = h.ctx.memory(|m| m.focused());
+    h.get_by_label("×").click();
+    h.run_steps(4);
+    assert_eq!(to_and_priya(&h), (Some("pri".into()), false));
+    assert_eq!(h.ctx.memory(|m| m.focused()), line, "the keyboard stays in the line");
+}
+
+/// A meeting's Required line takes people off the same way.
+#[test]
+fn an_attendee_line_takes_the_chosen_person_off() {
+    let mut h = window("ui.dialog", json!({"name": "meeting"}));
+    press(&mut h, egui::Key::Tab);
+    typed(&mut h, "pri");
+    h.key_press_modifiers(egui::Modifiers::SHIFT, egui::Key::Backspace);
+    h.run_steps(4);
+    assert!(!to_and_priya(&h).1);
 }

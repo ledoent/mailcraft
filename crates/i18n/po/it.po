@@ -1465,6 +1465,12 @@ msgstr "Indirizzo:"
 msgid "Addresses"
 msgstr "Indirizzi"
 
+#. command label
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "Addresses Not Suggested"
+msgstr "Indirizzi non suggeriti"
+
 #. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
@@ -15824,6 +15830,18 @@ msgstr "Rimuovi dai Preferiti"
 msgid "Remove from Safe or Blocked Senders"
 msgstr "Rimuovi da Mittenti attendibili o bloccati"
 
+#. command label
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "Remove from Suggestions"
+msgstr "Rimuovi dai suggerimenti"
+
+#. interface
+#: crates/ui-egui/src/recipient_popup.rs
+#, fuzzy
+msgid "Remove from suggestions (Shift+Delete)"
+msgstr "Rimuovi dai suggerimenti (Maiusc+Canc)"
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt
 #, fuzzy
@@ -19346,6 +19364,12 @@ msgstr "Iscritto a {name}. È elencato in Altri calendari, in sola lettura, e vi
 #, fuzzy
 msgid "Suggest Account Settings"
 msgstr "Suggerisci impostazioni account"
+
+#. command label
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "Suggest Again"
+msgstr "Suggerisci di nuovo"
 
 #. command label
 #: crates/engine/src/cmd/compose.rs
@@ -27925,6 +27949,12 @@ msgstr "l'oggetto o il corpo contiene {words}"
 #, fuzzy
 msgid "that account isn't an online archive"
 msgstr "quell'account non è un archivio online"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "that address isn't kept off the suggestions"
+msgstr "quell'indirizzo non è escluso dai suggerimenti"
 
 #. what a command says
 #: crates/engine/src/cmd/calendar.rs

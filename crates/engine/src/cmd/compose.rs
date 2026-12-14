@@ -88,6 +88,14 @@ pub fn specs() -> Vec<CommandSpec> {
         CommandSpec::new("compose.suggest", "Suggest Recipients", "Message › Names", suggest_command)
             .pure()
             .params(r#"{"query": string, "limit"?: 1-20} — answers who the start of a name or address could be, those written to most often first (Sent Items and the Outbox; an incoming From is not a send), then favourites and other contacts before anyone only seen in mail. The owner's own addresses are included. Junk E-mail and Drafts are left out, and a date after now counts as now"#),
+        CommandSpec::new("compose.hideSuggestion", "Remove from Suggestions", "Message › Names", hide_suggestion).params(
+            r#"{"email": string} — takes the address off the recipient suggestions (the window: the × on a suggestion, or Shift+Delete or Shift+Backspace on the one chosen), as Outlook's Remove From Auto-Complete List: whether it came from mail or from the contacts, it isn't suggested again until mail dated after now is sent to it. Nothing is deleted, the contacts and the search box's suggestions are as they were, and Undo puts it back. Answers {"hidden": the address in lower case}"#,
+        ),
+        CommandSpec::new("compose.showSuggestion", "Suggest Again", "Message › Names", show_suggestion)
+            .params(r#"{"email": string} — suggests an address taken off with `compose.hideSuggestion` again. Answers {"shown": the address in lower case}"#),
+        CommandSpec::new("compose.hiddenSuggestions", "Addresses Not Suggested", "Message › Names", hidden_suggestions)
+            .reads()
+            .params(r#"{} — answers {"hidden": [{"email", "at"}]}: the addresses taken off the recipient suggestions, oldest first, and when"#),
         CommandSpec::new("compose.replyTo", "Direct Replies To", "Options › More Options", reply_to)
             .pure()
             .params(r#"{"value": string} — the addresses replies to the message being written go to (its `Reply-To` line), separated by `;` or `,`, at most 20; "" sends replies to the sender again. Each must be an e-mail address"#)
@@ -2597,15 +2605,21 @@ impl Typed {
 /// included, on that same footing ([`suggest_excluding_own`] leaves them out before the list is
 /// cut). Junk E-mail and Drafts are not a source, a date after now counts as now, and an incoming
 /// `From` is never counted as a send. One pass over the messages, and the send counts are kept per mailbox revision, so it can run on every key press.
+///
+/// An address the owner took off the suggestions ([`mailcraft_model::HiddenSuggestion`],
+/// `compose.hideSuggestion`) is left out until mail in Sent Items or the Outbox dated after that
+/// went to it.
 pub fn suggest(s: &Session, query: &str, limit: usize) -> Vec<Suggestion> {
-    rank_suggestions(s, query, limit, true)
+    rank_suggestions(s, query, limit, true, false)
 }
 
 /// [`suggest`], without the owner's own addresses (each account's address and the sender
 /// addresses it sends from). They are dropped before the list is cut to `limit`, so they take
 /// none of its places.
+/// The addresses taken off the recipient suggestions are still offered: the search box finds
+/// their mail.
 pub(crate) fn suggest_excluding_own(s: &Session, query: &str, limit: usize) -> Vec<Suggestion> {
-    rank_suggestions(s, query, limit, false)
+    rank_suggestions(s, query, limit, false, true)
 }
 
 /// Addresses kept while suggesting. The candidate list and the send counts each stop here. A
@@ -2726,7 +2740,7 @@ fn offer_name(person: &mut Candidate, name: &str, from: NameFrom, written: bool,
     }
 }
 
-fn rank_suggestions(s: &Session, query: &str, limit: usize, include_own: bool) -> Vec<Suggestion> {
+fn rank_suggestions(s: &Session, query: &str, limit: usize, include_own: bool, include_hidden: bool) -> Vec<Suggestion> {
     let Some(typed) = Typed::new(query) else { return Vec::new() };
     let limit = limit.clamp(1, 20);
     let (facts, account_names, mut people) = seed_candidates(s, &typed);
@@ -2735,6 +2749,12 @@ fn rank_suggestions(s: &Session, query: &str, limit: usize, include_own: bool) -
     let mut ranked: Vec<Ranked> = Vec::new();
     for (key, person) in people {
         if !include_own && own.contains(&key) {
+            continue;
+        }
+        if !include_hidden
+            && let Some(at) = s.mailbox.suggestion_hidden_at(&key)
+            && (person.sends == 0 || person.last_sent.is_none_or(|sent| sent <= at))
+        {
             continue;
         }
         let tier = match (person.contact, person.favorite) {
@@ -3149,6 +3169,29 @@ fn note_fit(
     }
     offer_name(person, name, NameFrom::Mail, written, date);
     see_last(person, date);
+}
+
+fn hide_suggestion(s: &mut Session, v: &Value) -> CmdResult {
+    let email = p::req_str(v, "email")?.trim();
+    if !is_valid_email(email) {
+        return Err(bad("`email` is an e-mail address"));
+    }
+    let now = s.now();
+    let hidden = s.mailbox.hide_suggestion(email, now);
+    Ok(json!({"hidden": hidden}))
+}
+
+fn show_suggestion(s: &mut Session, v: &Value) -> CmdResult {
+    let email = p::req_str(v, "email")?.trim();
+    if !s.mailbox.show_suggestion(email) {
+        return Err(fail("that address isn't kept off the suggestions"));
+    }
+    Ok(json!({"shown": email.to_lowercase()}))
+}
+
+fn hidden_suggestions(s: &mut Session, _: &Value) -> CmdResult {
+    let hidden: Vec<Value> = s.mailbox.hidden_suggestions.iter().map(|h| json!({"email": h.email, "at": h.at})).collect();
+    Ok(json!({"hidden": hidden}))
 }
 
 fn suggest_command(s: &mut Session, v: &Value) -> CmdResult {

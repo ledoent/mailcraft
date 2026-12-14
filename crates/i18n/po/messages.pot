@@ -1217,6 +1217,11 @@ msgstr ""
 msgid "Addresses"
 msgstr ""
 
+#. command label
+#: crates/engine/src/cmd/compose.rs
+msgid "Addresses Not Suggested"
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/dialogs.rs
 msgid "Addresses separated by ; (leave empty for replies to come to you)"
@@ -13145,6 +13150,16 @@ msgstr ""
 msgid "Remove from Safe or Blocked Senders"
 msgstr ""
 
+#. command label
+#: crates/engine/src/cmd/compose.rs
+msgid "Remove from Suggestions"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/recipient_popup.rs
+msgid "Remove from suggestions (Shift+Delete)"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt
 msgid "Remove link"
@@ -16063,6 +16078,11 @@ msgstr ""
 #. command label
 #: crates/engine/src/cmd/account.rs
 msgid "Suggest Account Settings"
+msgstr ""
+
+#. command label
+#: crates/engine/src/cmd/compose.rs
+msgid "Suggest Again"
 msgstr ""
 
 #. command label
@@ -23214,6 +23234,11 @@ msgstr ""
 #. what a command says
 #: crates/model/src/archive.rs
 msgid "that account isn't an online archive"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+msgid "that address isn't kept off the suggestions"
 msgstr ""
 
 #. what a command says

@@ -1468,6 +1468,12 @@ msgstr "მისამართი:"
 msgid "Addresses"
 msgstr "მისამართები"
 
+#. command label
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "Addresses Not Suggested"
+msgstr "შეუთავაზებელი მისამართები"
+
 #. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
@@ -15857,6 +15863,18 @@ msgstr "რჩეულებიდან ამოშლა"
 msgid "Remove from Safe or Blocked Senders"
 msgstr "სანდო ან დაბლოკილი გამგზავნებიდან ამოშლა"
 
+#. command label
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "Remove from Suggestions"
+msgstr "შეთავაზებებიდან წაშლა"
+
+#. interface
+#: crates/ui-egui/src/recipient_popup.rs
+#, fuzzy
+msgid "Remove from suggestions (Shift+Delete)"
+msgstr "შეთავაზებებიდან წაშლა (Shift+Delete)"
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt
 #, fuzzy
@@ -19389,6 +19407,12 @@ msgstr "{name} გამოწერილია. ის ჩამოთვლ�
 #, fuzzy
 msgid "Suggest Account Settings"
 msgstr "ანგარიშის პარამეტრების შემოთავაზება"
+
+#. command label
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "Suggest Again"
+msgstr "ხელახლა შეთავაზება"
 
 #. command label
 #: crates/engine/src/cmd/compose.rs
@@ -27985,6 +28009,12 @@ msgstr "თემა ან ტექსტი შეიცავს {words}"
 #, fuzzy
 msgid "that account isn't an online archive"
 msgstr "ეს ანგარიში ონლაინ არქივი არ არის"
+
+#. what a command says
+#: crates/engine/src/cmd/compose.rs
+#, fuzzy
+msgid "that address isn't kept off the suggestions"
+msgstr "ეს მისამართი შეთავაზებებიდან არ არის გამორიცხული"
 
 #. what a command says
 #: crates/engine/src/cmd/calendar.rs

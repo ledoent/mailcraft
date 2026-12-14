@@ -53,6 +53,8 @@ const MAX_SERVER_FAVORITES: usize = crate::remote::MAX_FAVORITES;
 pub const MAX_SEARCH_FAVORITES: usize = 50;
 /// Longest query a saved search keeps.
 pub const MAX_SEARCH_QUERY: usize = 2_000;
+/// Most addresses kept off the recipient suggestions ([`HiddenSuggestion`]).
+pub const MAX_HIDDEN_SUGGESTIONS: usize = 5_000;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -234,6 +236,17 @@ impl Default for SearchFavorite {
     fn default() -> Self {
         SearchFavorite { id: 0, name: String::new(), query: String::new(), scope: "folder".into(), folder: 0 }
     }
+}
+
+/// An address the owner took off the recipient suggestions (Outlook's "Remove From Auto-Complete
+/// List"): in lower case, with when. Mail sent to it after `at` brings it back, as a new entry in
+/// Outlook's list would; until then it isn't suggested, from mail or from the contacts. The search
+/// box still offers it, so its mail can be found.
+#[derive(Clone, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct HiddenSuggestion {
+    pub email: String,
+    pub at: i64,
 }
 
 /// Whether a list of category names has `name`.
@@ -1597,6 +1610,10 @@ pub struct Mailbox {
     /// Searches saved from Advanced Search, newest first, shown at the top of Favorites.
     #[serde(skip_serializing_if = "Vec::is_empty", deserialize_with = "crate::sync::lenient_list")]
     pub search_favorites: Vec<SearchFavorite>,
+    /// The addresses taken off the recipient suggestions ([`HiddenSuggestion`]), oldest first, at
+    /// most [`MAX_HIDDEN_SUGGESTIONS`].
+    #[serde(skip_serializing_if = "Vec::is_empty", deserialize_with = "crate::sync::lenient_list")]
+    pub hidden_suggestions: Vec<HiddenSuggestion>,
     /// The Favorites of the accounts whose server has a list of them ([`ServerFavorites`]), one
     /// entry an account at most ([`Mailbox::server_favorites`]). Nothing is written of it until
     /// a server's list has been taken in.
@@ -1790,6 +1807,7 @@ impl Default for Mailbox {
             event_checks: Vec::new(),
             favorites_from_server: Vec::new(),
             search_favorites: Vec::new(),
+            hidden_suggestions: Vec::new(),
             queued: Vec::new(),
             account_categories: BTreeMap::new(),
             server_categories: BTreeMap::new(),
@@ -5952,6 +5970,51 @@ impl Mailbox {
         changed || over
     }
 
+    /// Keep the addresses taken off the suggestions as [`Mailbox::hide_suggestion`] adds them: in
+    /// lower case, each once (its latest), none empty, at most [`MAX_HIDDEN_SUGGESTIONS`] (the
+    /// newest). Returns whether anything changed.
+    fn repair_hidden_suggestions(&mut self) -> bool {
+        let before = self.hidden_suggestions.clone();
+        let mut seen = HashSet::new();
+        let mut kept: Vec<HiddenSuggestion> = Vec::new();
+        for h in self.hidden_suggestions.drain(..).rev() {
+            let email = h.email.trim().to_lowercase();
+            if email.is_empty() || email.len() > crate::MAX_ADDRESS || !seen.insert(email.clone()) {
+                continue;
+            }
+            kept.push(HiddenSuggestion { email, at: h.at });
+        }
+        kept.truncate(MAX_HIDDEN_SUGGESTIONS);
+        kept.reverse();
+        self.hidden_suggestions = kept;
+        self.hidden_suggestions != before
+    }
+
+    /// Takes `email` off the recipient suggestions from `at` on ([`HiddenSuggestion`]); one taken
+    /// off before moves to the end with the new time. The oldest goes past
+    /// [`MAX_HIDDEN_SUGGESTIONS`]. Returns the address as kept, in lower case.
+    pub fn hide_suggestion(&mut self, email: &str, at: i64) -> String {
+        let email = email.trim().to_lowercase();
+        self.hidden_suggestions.retain(|h| h.email != email);
+        self.hidden_suggestions.push(HiddenSuggestion { email: email.clone(), at });
+        let over = self.hidden_suggestions.len().saturating_sub(MAX_HIDDEN_SUGGESTIONS);
+        self.hidden_suggestions.drain(..over);
+        email
+    }
+
+    /// Suggests `email` again. Whether it had been taken off.
+    pub fn show_suggestion(&mut self, email: &str) -> bool {
+        let email = email.trim().to_lowercase();
+        let before = self.hidden_suggestions.len();
+        self.hidden_suggestions.retain(|h| h.email != email);
+        self.hidden_suggestions.len() != before
+    }
+
+    /// When the address `key` (in lower case) was taken off the suggestions, if it was.
+    pub fn suggestion_hidden_at(&self, key: &str) -> Option<i64> {
+        self.hidden_suggestions.iter().find(|h| h.email == key).map(|h| h.at)
+    }
+
     /// Drop the clear-copy markers a file shouldn't hold (#2432): one of an account that isn't
     /// here (`known`), one not shaped as a marker, a repeat; then all but the newest
     /// [`MAX_CLEAR_MARKERS`](crate::sync::MAX_CLEAR_MARKERS), as adding one keeps them. A file
@@ -6062,6 +6125,9 @@ impl Mailbox {
             fixed.push("rules made for an online archive given to its owner".to_string());
         }
         let mut saved_searches = self.repair_search_favorites();
+        if self.repair_hidden_suggestions() {
+            fixed.push("addresses kept off the suggestions tidied".to_string());
+        }
         if self.repair_follow_ups_pending() {
             fixed.push("reminders waiting for a sent copy cut".to_string());
         }

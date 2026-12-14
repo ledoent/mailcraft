@@ -122,14 +122,16 @@ pub(crate) fn completed(first: bool, who: &mailcraft_engine::cmd::compose::Sugge
 /// id `id`: as a name is typed in it, egui's list under it suggests who it could be (contacts,
 /// then whoever mail was exchanged with). The arrow keys choose; Enter, Tab or a click takes one,
 /// and the keyboard stays in the line, after it; Escape closes the list until something else is
-/// typed. `offer`: whether anything is suggested now.
+/// typed. The × on the one chosen, Shift+Delete or Shift+Backspace takes that person off the
+/// suggestions (`compose.hideSuggestion`, run by [`hide_asked`] once the pass is over).
+/// `offer`: whether anything is suggested now.
 pub(crate) fn recipient_line(
     ui: &mut Ui,
     s: &mailcraft_engine::Session,
     id: egui::Id,
     edit: egui::TextEdit<'_>,
     offer: bool,
-) -> egui::CompletionOutput {
+) -> crate::recipient_popup::Output {
     let ctx = ui.ctx().clone();
     let shown = id.with("suggestions_shown");
     // The line keeps Tab while the list shows, for the list (below); Shift+Tab still goes back.
@@ -140,13 +142,26 @@ pub(crate) fn recipient_line(
         ctx.memory_mut(|m| m.move_focus(egui::FocusDirection::Previous));
     }
     let filter = edit.get_event_filter();
-    let mut out = egui::CompletionPopup::new(id).word_boundary(|c| c == ';' || c == ',').align(egui::RectAlign::BOTTOM_START).show(ui, edit, |q| {
-        let typed = q.word.trim_start();
-        if !offer || typed.trim().is_empty() {
-            return Vec::new();
-        }
-        suggestions(&ctx, s, id, typed).into_iter().map(|who| suggestion_row(completed(q.is_at_start(), &who), who)).collect()
-    });
+    let mut out = crate::recipient_popup::show(
+        ui,
+        id,
+        edit,
+        |c| c == ';' || c == ',',
+        egui::RectAlign::BOTTOM_START,
+        |q| {
+            let typed = q.word.trim_start();
+            if !offer || typed.trim().is_empty() {
+                return Vec::new();
+            }
+            suggestions(&ctx, s, id, typed)
+                .into_iter()
+                .map(|who| crate::recipient_popup::Offer { email: who.email.clone(), row: suggestion_row(completed(q.is_at_start(), &who), who) })
+                .collect()
+        },
+    );
+    if let Some(email) = out.removed.take() {
+        ctx.data_mut(|d| d.insert_temp(hide_slot(), email));
+    }
     // The line keeps the keyboard on Escape and Tab while the list is open, for the list, and only
     // then. egui's list asks for it as the list was in the pass before, a pass late both ways: an
     // Escape right after the list came up would go to the window as well, and a Tab right after it
@@ -157,6 +172,20 @@ pub(crate) fn recipient_line(
     ctx.memory_mut(|m| m.set_focus_lock_filter(id, egui::EventFilter { tab: filter.tab || open, escape: filter.escape || open, ..filter }));
     ctx.data_mut(|d| d.insert_temp(shown, out.is_open));
     out
+}
+
+/// Where a recipient line leaves the address to take off the suggestions, for [`hide_asked`]: the
+/// line is drawn with the session lent to it, and a meeting's form has no window to run commands.
+fn hide_slot() -> egui::Id {
+    egui::Id::unique("mailcraft.hideSuggestion")
+}
+
+/// Takes off the suggestions the person a recipient line's list was asked to take off this pass
+/// ([`recipient_line`]), as a step Undo takes back.
+pub(crate) fn hide_asked(app: &mut MailApp, ctx: &egui::Context) {
+    let Some(email) = ctx.data_mut(|d| d.remove_temp::<String>(hide_slot())) else { return };
+    let _ = app.execute("compose.hideSuggestion", json!({ "email": email }));
+    ctx.request_repaint();
 }
 
 /// The recipients suggested for `typed` on the line `id`. They are asked for again only when what is

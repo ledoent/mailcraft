@@ -704,6 +704,10 @@ fn escape_and_enter_are_read_through_the_gate_only() {
         // A text's menu in a drop-down: the list's Escape, asked of the gate, closes the menu only
         // (egui would close the drop-down on it too).
         ("text_menu.rs", "if crate::keys::list_escape(ctx) && ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {"),
+        // The people under a recipient line, a list that is open: Enter or Tab takes the one
+        // chosen, Escape closes it (as egui's own list did).
+        ("recipient_popup.rs", "keys.accept = 0 < consume(input, Key::Enter, Modifiers::NONE) + consume(input, Key::Tab, Modifiers::NONE);"),
+        ("recipient_popup.rs", "keys.dismiss = 0 < consume(input, Key::Escape, Modifiers::NONE);"),
         // Ctrl+Enter.
         ("windows.rs", "if take_key(i, Modifiers::COMMAND, Key::Enter) | take_key(i, Modifiers::ALT, Key::S) {"),
         // The names of the keys in the shortcuts, and the key loop, which leaves Escape alone to
