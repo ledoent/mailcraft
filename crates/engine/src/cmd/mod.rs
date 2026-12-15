@@ -111,6 +111,8 @@ mod full_count_tests;
 pub mod gmail_move;
 #[cfg(test)]
 mod gmail_move_tests;
+#[cfg(test)]
+mod graph_alias_tests;
 pub mod graph_down;
 #[cfg(test)]
 mod graph_draft_thread_tests;

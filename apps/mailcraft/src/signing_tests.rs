@@ -54,7 +54,7 @@ fn what_cant_be_signed_is_taken_out_and_said() {
 
 #[test]
 fn a_send_that_cant_be_signed_is_held() {
-    let up = |id| SendUp { message: id, draft: None, mime: Some(Box::new(message(id, true))), discard: String::new() };
+    let up = |id| SendUp { message: id, draft: None, mime: Some(Box::new(message(id, true))), discard: String::new(), from: None };
     let mut sends = vec![up(1), up(2)];
     let held = sign_sends_with(&mut sends, &stand_in, &|| false);
     assert_eq!(sends.len(), 1);
@@ -238,7 +238,7 @@ fn a_stopped_run_signs_nothing_more() {
     assert_eq!(unsigned.iter().map(|u| u.message).collect::<Vec<_>>(), [2], "the one tried is held");
     assert_eq!(outbox.iter().map(|m| m.id).collect::<Vec<_>>(), [3], "the one not tried waits, unsaid");
 
-    let up = |id, signed| SendUp { message: id, draft: None, mime: Some(Box::new(message(id, signed))), discard: String::new() };
+    let up = |id, signed| SendUp { message: id, draft: None, mime: Some(Box::new(message(id, signed))), discard: String::new(), from: None };
     let mut sends = vec![up(1, true), up(2, true)];
     let held = sign_sends_with(&mut sends, &stand_in, &|| true);
     assert!(held.is_empty() && sends.is_empty(), "stopped before it began: nothing asked, nothing held");

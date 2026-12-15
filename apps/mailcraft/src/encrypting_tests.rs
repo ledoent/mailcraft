@@ -330,7 +330,7 @@ fn without_the_owners_own_key_it_is_held_and_never_sent_in_the_clear() {
         sign_outbox_with(&mut outbox, &|m| encrypt_with(m, NOW, &mut seeded(3), &no_own).map_err(|why| Refused { why, encrypting: true }), &|| false);
     assert_eq!(outbox.iter().map(|m| m.id).collect::<Vec<_>>(), [4], "the one not to be encrypted goes as it is");
     assert_eq!((unsigned[0].message, unsigned[0].encrypting), (3, true));
-    let mut sends = vec![SendUp { message: 3, draft: None, mime: Some(Box::new(m)), discard: String::new() }];
+    let mut sends = vec![SendUp { message: 3, draft: None, mime: Some(Box::new(m)), discard: String::new(), from: None }];
     let unsigned =
         sign_sends_with(&mut sends, &|m| encrypt_with(m, NOW, &mut seeded(3), &no_own).map_err(|why| Refused { why, encrypting: true }), &|| false);
     assert!(sends.is_empty());

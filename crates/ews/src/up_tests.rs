@@ -705,7 +705,7 @@ fn message(to: &str, bcc: &str) -> Box<Message> {
 #[test]
 fn a_message_never_saved_goes_as_mime_with_its_bcc_and_a_copy_is_filed_in_sent_items() {
     let standin = StandIn::new();
-    let send = SendUp { message: 3, draft: None, mime: Some(message("zoe@example.org", "kit@example.org")), discard: String::new() };
+    let send = SendUp { message: 3, draft: None, mime: Some(message("zoe@example.org", "kit@example.org")), discard: String::new(), from: None };
     let result = run(&standin, &EwsMailRequest { sends: vec![send], ..base() });
     assert_eq!(result.sent[0].outcome, SendOutcome::Sent);
     let state = standin.state();
@@ -719,8 +719,14 @@ fn a_message_never_saved_goes_as_mime_with_its_bcc_and_a_copy_is_filed_in_sent_i
 fn a_message_that_cannot_go_is_held_with_why() {
     let standin = StandIn::new();
     let sends = vec![
-        SendUp { message: 1, draft: None, mime: Some(message("not an address", "")), discard: String::new() },
-        SendUp { message: 2, draft: None, mime: Some(Box::new(Message { to: vec![], ..*message("a@example.org", "") })), discard: String::new() },
+        SendUp { message: 1, draft: None, mime: Some(message("not an address", "")), discard: String::new(), from: None },
+        SendUp {
+            message: 2,
+            draft: None,
+            mime: Some(Box::new(Message { to: vec![], ..*message("a@example.org", "") })),
+            discard: String::new(),
+            from: None,
+        },
     ];
     let result = run(&standin, &EwsMailRequest { sends, ..base() });
     assert!(matches!(&result.sent[0].outcome, SendOutcome::Held { lost: false, why } if !why.is_empty()));
@@ -739,6 +745,7 @@ fn saved_draft_to_send(standin: &StandIn) -> SendUp {
         draft: Some(DraftUp { id, ..draft("mark-4", "Hello") }),
         mime: Some(message("zoe@example.org", "kit@example.org")),
         discard: String::new(),
+        from: None,
     }
 }
 
@@ -769,7 +776,13 @@ fn draft_made_but_unknown(standin: &StandIn) -> SendUp {
     let drafts = state.folder_id("drafts").unwrap();
     assert_eq!(state.items.iter().filter(|i| i.folder == drafts).count(), 1, "but it is there");
     drop(state);
-    SendUp { message: 5, draft: Some(draft("mark-9", "Hello")), mime: Some(message("zoe@example.org", "kit@example.org")), discard: String::new() }
+    SendUp {
+        message: 5,
+        draft: Some(draft("mark-9", "Hello")),
+        mime: Some(message("zoe@example.org", "kit@example.org")),
+        discard: String::new(),
+        from: None,
+    }
 }
 
 #[test]
@@ -871,7 +884,7 @@ impl HttpExchange for Refusing<'_> {
 fn a_send_whose_answer_was_lost_is_held_and_never_sent_twice() {
     {
         let (operation, send) =
-            ("CreateItem", SendUp { message: 3, draft: None, mime: Some(message("zoe@example.org", "")), discard: String::new() });
+            ("CreateItem", SendUp { message: 3, draft: None, mime: Some(message("zoe@example.org", "")), discard: String::new(), from: None });
         let standin = StandIn::new();
         let losing = Losing { inner: &standin, operation, lost: Cell::new(1) };
         let (pieces, _) = run_with(&losing, &EwsMailRequest { sends: vec![send], ..base() });
@@ -943,7 +956,8 @@ fn fault_answer(operation: &str, code: &str) -> HttpResponse {
 
 #[test]
 fn a_word_that_may_follow_the_send_holds_it_as_maybe_sent_and_only_a_refusal_before_it_does_not() {
-    let sends = || [("CreateItem", SendUp { message: 3, draft: None, mime: Some(message("zoe@example.org", "")), discard: String::new() })];
+    let sends =
+        || [("CreateItem", SendUp { message: 3, draft: None, mime: Some(message("zoe@example.org", "")), discard: String::new(), from: None })];
     let may_have_gone = |answer: HttpResponse| {
         for (operation, send) in sends() {
             let standin = StandIn::new();
@@ -981,7 +995,8 @@ fn a_word_that_may_follow_the_send_holds_it_as_maybe_sent_and_only_a_refusal_bef
 
 #[test]
 fn a_bare_503_to_a_send_is_lost_and_only_a_soap_busy_is_waited_out() {
-    let (operation, send) = ("CreateItem", SendUp { message: 3, draft: None, mime: Some(message("zoe@example.org", "")), discard: String::new() });
+    let (operation, send) =
+        ("CreateItem", SendUp { message: 3, draft: None, mime: Some(message("zoe@example.org", "")), discard: String::new(), from: None });
     let standin = StandIn::new();
     let replacing = Replacing { inner: &standin, operation, answer: HttpResponse::new(503, Vec::new()) };
     let (pieces, waits) = run_with(&replacing, &EwsMailRequest { sends: vec![send.clone()], ..base() });
@@ -1084,7 +1099,7 @@ fn a_message_sent_asks_for_a_delivery_receipt_on_the_item_that_goes() {
     let standin = StandIn::new();
     let mut going = message("zoe@example.org", "");
     going.delivery_receipt = true;
-    let send = SendUp { message: 4, draft: None, mime: Some(going), discard: String::new() };
+    let send = SendUp { message: 4, draft: None, mime: Some(going), discard: String::new(), from: None };
     let result = run(&standin, &EwsMailRequest { sends: vec![send], ..base() });
     assert_eq!(result.sent[0].outcome, SendOutcome::Sent);
     let state = standin.state();
@@ -1130,7 +1145,7 @@ fn encrypted_bcc(to: &[&str], bcc: &[&str]) -> Box<Message> {
 }
 
 fn bcc_send(message: Box<Message>) -> EwsMailRequest {
-    EwsMailRequest { sends: vec![SendUp { message: 3, draft: None, mime: Some(message), discard: String::new() }], ..base() }
+    EwsMailRequest { sends: vec![SendUp { message: 3, draft: None, mime: Some(message), discard: String::new(), from: None }], ..base() }
 }
 
 /// Answers a send that stops the run (the server busy, and nobody to wait for it) from the `after`th

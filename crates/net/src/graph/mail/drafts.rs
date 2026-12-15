@@ -561,14 +561,13 @@ fn made(graph: &Graph<'_>, asked: Result<Reply, NetError>, sent: &str, with_fiel
 }
 
 fn recipients(list: &[Address]) -> Value {
+    Value::Array(list.iter().filter(|a| !a.email.trim().is_empty()).take(MAX_RECIPIENTS).map(recipient).collect())
+}
+
+/// One address as Graph writes a recipient or a sender, without control characters.
+pub(super) fn recipient(a: &Address) -> Value {
     let clean = |text: &str| text.chars().filter(|c| !c.is_control()).take(320).collect::<String>();
-    Value::Array(
-        list.iter()
-            .filter(|a| !a.email.trim().is_empty())
-            .take(MAX_RECIPIENTS)
-            .map(|a| json!({"emailAddress": {"address": clean(a.email.trim()), "name": clean(a.name.trim())}}))
-            .collect(),
-    )
+    json!({"emailAddress": {"address": clean(a.email.trim()), "name": clean(a.name.trim())}})
 }
 
 /// What a draft made by itself answers, as the two extended properties that become its
@@ -616,6 +615,11 @@ fn fields(d: &DraftUp) -> Map<String, Value> {
     let mut out = Map::new();
     if let Some(subject) = &d.subject {
         out.insert("subject".into(), json!(subject.chars().filter(|c| !c.is_control()).collect::<String>()));
+    }
+    // Which of the account's addresses it is from (#2576): one of the mailbox's aliases, or its own
+    // address again. Microsoft sends from an alias only when the organisation lets it.
+    if let Some(from) = d.from.as_ref().filter(|a| !a.email.trim().is_empty()) {
+        out.insert("from".into(), recipient(from));
     }
     if let Some(body) = &d.body {
         out.insert("body".into(), json!({"contentType": if body.html { "html" } else { "text" }, "content": body.content}));

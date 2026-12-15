@@ -205,6 +205,12 @@ pub struct SendOptions {
     /// The zone the `Date` header is written in, in minutes east of UTC; `None` for this
     /// machine's own zone at the message's date.
     pub offset_minutes: Option<i32>,
+    /// The message is from this alias of the mailbox (#2576: one of the account's other sender
+    /// addresses). It is made a draft from its MIME and its `from` set, then sent: Microsoft names
+    /// an alias as the sender only when told so, and only when the organisation allows sending
+    /// from aliases. A Digitally signed or Encrypted message goes as its own bytes all the same,
+    /// with the alias in its `From` line.
+    pub from_alias: Option<mailcraft_model::Address>,
 }
 
 /// Send one message through Microsoft Graph, as the owner of `token` (an access token for
@@ -924,15 +930,17 @@ fn send_recording_at(base: &str, token: &str, message: &Message, options: &SendO
     }
     let graph = Graph::at(base, token)?;
     let last = parts.len().saturating_sub(1);
+    let stamp = mail::Stamp { receipt: message.delivery_receipt, from: options.from_alias.as_ref().filter(|_| !mail::sealed(message)) };
     for (at, (address, part)) in parts.iter().enumerate() {
         let body = &mime_body_with(part, options)?;
         let message_id = &part.message_id;
-        if at == last && message.delivery_receipt {
-            // A delivery receipt is not a header, so `sendMail` would drop it. The copy that is
-            // filed is made a draft, the flag set, and that draft sent. It stays in Sent Items.
+        if at == last && stamp.wanted() {
+            // A delivery receipt is not a header, so `sendMail` would drop it, and an alias's
+            // `from` is set on a draft (#2576). The copy that is filed is made a draft, given
+            // them, and that draft sent. It stays in Sent Items.
             let mut done =
                 mailcraft_model::sync::SendDone { message: message.id, outcome: mailcraft_model::sync::SendOutcome::Waits, ..Default::default() };
-            mail::send_with_receipt(&graph, message.id, part, body, "", &mut done)?;
+            mail::send_stamped(&graph, message.id, part, body, "", stamp, &mut done)?;
             match done.outcome {
                 mailcraft_model::sync::SendOutcome::Sent => {}
                 mailcraft_model::sync::SendOutcome::Held { lost: true, .. } => {

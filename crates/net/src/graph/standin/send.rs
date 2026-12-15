@@ -39,6 +39,10 @@ pub struct Sent {
     /// For one sent as MIME: the bytes it was handed, as they came (#30: a Digitally signed
     /// message goes byte for byte).
     pub mime: Vec<u8>,
+    /// The address it went from: the mailbox's own, or what its draft's `from` was set to
+    /// (#2576). (A `From` line in MIME is not read for it: Microsoft is not known to send from an
+    /// alias it is told of only that way.)
+    pub from: String,
 }
 
 impl State {
@@ -50,7 +54,8 @@ impl State {
             let [answers, _] = super::drafts::THREAD_PROPERTIES;
             m.extended.iter().find(|(id, _)| id.eq_ignore_ascii_case(answers)).map(|(_, v)| v.clone()).unwrap_or_default()
         });
-        self.sent.push(Sent { subject: m.subject.clone(), to: m.to.clone(), how: how.into(), in_reply_to, mailbox, mime: Vec::new() });
+        let from = m.from.clone();
+        self.sent.push(Sent { subject: m.subject.clone(), to: m.to.clone(), how: how.into(), in_reply_to, mailbox, mime: Vec::new(), from });
         if m.to.is_empty() && m.cc.is_empty() && m.bcc.is_empty() {
             return;
         }

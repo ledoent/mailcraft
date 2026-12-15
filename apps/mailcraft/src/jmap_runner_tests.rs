@@ -472,7 +472,7 @@ fn mail_is_uploaded_imported_into_sent_and_submitted_over_http() {
         body: Body { text: "Shall we?".into(), html: None },
         ..Default::default()
     };
-    let sends = vec![SendUp { message: 41, draft: None, mime: Some(Box::new(message)), discard: String::new() }];
+    let sends = vec![SendUp { message: 41, draft: None, mime: Some(Box::new(message)), discard: String::new(), from: None }];
     let request = JmapMailRequest { sends, ..run_request(&served.session, "ada@example.org", true) };
     let pieces = run(&request, TOKEN, &Arc::new(AtomicBool::new(false)));
 

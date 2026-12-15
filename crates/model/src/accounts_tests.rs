@@ -523,7 +523,7 @@ fn the_account_with_an_address_is_the_first_down_the_pane() {
 #[test]
 fn the_owners_addresses_are_every_accounts() {
     let mine = |mb: &Mailbox| mb.owners_addresses().map(str::to_string).collect::<Vec<_>>();
-    let (mut mb, owner, _) = with_shared();
+    let (mut mb, owner, shared) = with_shared();
     let imap = mb.add_account(account("b@example.org", AccountKind::Imap));
     mb.add_account(account("", AccountKind::Local));
     mb.add_account(account("new@example.org", AccountKind::Unknown));
@@ -531,8 +531,9 @@ fn the_owners_addresses_are_every_accounts() {
     // a file may have and which is never used.)
     let senders = ["support@example.org", "TEAM@example.org", "b@example.org", "Support@example.org", " padded@example.org "];
     mb.account_mut(imap).unwrap().sender_addresses = senders.into_iter().map(sender).collect();
-    // (A list kept for an account that doesn't use one.)
-    mb.account_mut(owner).unwrap().sender_addresses = vec![sender("unused@example.org")];
+    // (A list kept for an account that doesn't use one: a shared mailbox. A Microsoft account's
+    // own mailbox uses its list, #2576.)
+    mb.account_mut(shared).unwrap().sender_addresses = vec![sender("unused@example.org")];
     let expected = ["a@example.org", "team@example.org", "b@example.org", "support@example.org", "new@example.org"];
     assert_eq!(mine(&mb), expected);
     for address in expected {

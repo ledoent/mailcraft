@@ -17,9 +17,9 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("account.senderAddresses", "Sender Addresses", "File › Account Settings", list)
             .pure()
-            .params(r#"{"id": number} — the account's own address and its other sender addresses: {"email", "displayName", "addresses": [{"email", "displayName"?, "signature"?}], "takes": bool (whether it sends from them: an IMAP account; not a Microsoft, Exchange or JMAP account, nor a shared mailbox)}"#),
+            .params(r#"{"id": number} — the account's own address and its other sender addresses: {"email", "displayName", "addresses": [{"email", "displayName"?, "signature"?}], "takes": bool (whether it sends from them: an IMAP account, or a Microsoft account's own mailbox, its aliases; not an Exchange server or JMAP account, nor a shared mailbox)}"#),
         CommandSpec::new("account.setSenderAddresses", "Set Sender Addresses", "File › Account Settings", set).params(
-            r#"{"id": number, "addresses": [{"email": string, "displayName"?: string (default: the account's), "signature"?: string (a signature's name, for its new messages, replies and forwards; default: the account's)}]} — the other addresses an IMAP account sends from over the same sign-in (aliases its server lets it use), in place of those it had; at most 50, each an address once, never the account's own. A new message is from the account's own address unless From says otherwise; a reply or forward is from the one the original was sent to (its To, then Cc, then its X-Original-To and Delivered-To headers). Answers as account.senderAddresses"#,
+            r#"{"id": number, "addresses": [{"email": string, "displayName"?: string (default: the account's), "signature"?: string (a signature's name, for its new messages, replies and forwards; default: the account's)}]} — the other addresses an IMAP account sends from over the same sign-in (aliases its server lets it use), or a Microsoft account's aliases (Microsoft 365 sends from one when the organisation allows sending from aliases, otherwise from the mailbox's own address), in place of those it had; at most 50, each an address once, never the account's own. A new message is from the account's own address unless From says otherwise; a reply or forward is from the one the original was sent to (its To, then Cc, then its X-Original-To and Delivered-To headers). Answers as account.senderAddresses"#,
         ),
     ]
 }
@@ -66,10 +66,11 @@ fn set(s: &mut Session, v: &Value) -> CmdResult {
     // Only an account that sends from them; any may be left with none.
     if !typed.is_empty() && !a.takes_sender_addresses() {
         return Err(match a.kind {
-            AccountKind::Microsoft | AccountKind::Exchange => {
-                failed!("a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet")
+            _ if a.is_shared() => failed!("a shared mailbox sends from its own address only"),
+            AccountKind::Exchange => {
+                failed!("an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet")
             }
-            _ => failed!("only an IMAP account sends from other addresses"),
+            _ => failed!("only an IMAP or Microsoft account sends from other addresses"),
         });
     }
     let mut kept = clean_sender_addresses(&a.email, &typed).map_err(|problem| match problem {

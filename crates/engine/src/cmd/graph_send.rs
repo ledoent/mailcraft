@@ -51,6 +51,16 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
     let exchange = kind == Some(mailcraft_model::AccountKind::Exchange);
     // A JMAP account's message always goes whole: its server keeps no draft of this program's.
     let jmap = kind == Some(mailcraft_model::AccountKind::Jmap);
+    let own = mb.account(account).map(|a| a.email.clone()).unwrap_or_default();
+    // The alias of the mailbox a message is from (#2576): one of the account's other sender
+    // addresses, never an address that is only written in its From (a message moved into the
+    // Outbox from elsewhere), which Graph would be asked to send as.
+    let alias = |m: &mailcraft_model::Message| {
+        mb.account(account)
+            .filter(|a| a.kind == mailcraft_model::AccountKind::Microsoft)
+            .and_then(|a| a.sender_address(&m.from.email))
+            .map(|_| m.from.clone())
+    };
     // (Not what waits for its Send time: due is judged here, at each run, #950.)
     let now = s.now();
     let mut waiting: Vec<_> = mb.messages_in(outbox).filter(|m| m.held.is_empty() && !m.waits_until(now) && !from_server(m)).map(|m| m.id).collect();
@@ -82,18 +92,20 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
             }
             Some(decided)
         })
-        .map(|m| match m.server_draft.as_ref().and(super::graph_drafts::draft_up_whole(&m)) {
+        .map(|m| match m.server_draft.as_ref().and(super::graph_drafts::draft_up_whole(&m, &own)) {
             // A Digitally signed message goes as its own bytes (#30 R19): sending the draft the
             // server has would have Microsoft build the message again, and the signature break.
             // The draft it was saved as is taken away once it has gone.
             Some(draft) if (m.sign_with.is_some() || m.encrypt_with.is_some() || m.encrypt == Some(true)) && !exchange && !jmap => {
-                SendUp { message: m.id, draft: None, mime: Some(Box::new(m.clone())), discard: draft.id }
+                SendUp { message: m.id, draft: None, mime: Some(Box::new(m.clone())), discard: draft.id, from: None }
             }
             // An Exchange server account's message always goes as its MIME, with the server filing
             // the copy in Sent Items (not every server files one when a saved draft is sent); the
             // draft it was saved as is named so that the run takes it away once the send is clear
             // (E8).
-            Some(draft) if exchange => SendUp { message: m.id, draft: Some(draft), mime: Some(Box::new(m.clone())), discard: String::new() },
+            Some(draft) if exchange => {
+                SendUp { message: m.id, draft: Some(draft), mime: Some(Box::new(m.clone())), discard: String::new(), from: None }
+            }
             // Sent as it is here, every field and attachment written over what the server has:
             // whatever was changed on the server meanwhile is the owner's to lose (AU2-14).
             Some(draft) if !jmap => SendUp {
@@ -101,10 +113,13 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
                 draft: Some(mailcraft_model::sync::DraftUp { change_key: String::new(), ..draft }),
                 mime: None,
                 discard: String::new(),
+                // (Said in the draft, `from`, which goes up whole before it is sent.)
+                from: None,
             },
-            // No draft on the server. A delivery receipt is not a header: the network side makes
-            // this MIME into a draft, sets the flag, and sends that, instead of `sendMail`.
-            _ => SendUp { message: m.id, draft: None, mime: Some(Box::new(m.clone())), discard: String::new() },
+            // No draft on the server. A delivery receipt is not a header, and an alias is said as
+            // Graph documents it, by `from` (#2576): for either the network side makes this MIME
+            // into a draft, sets them, and sends that, instead of `sendMail`.
+            _ => SendUp { message: m.id, draft: None, from: alias(&m), mime: Some(Box::new(m.clone())), discard: String::new() },
         })
         .collect()
 }

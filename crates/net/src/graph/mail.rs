@@ -1088,13 +1088,15 @@ mod fetch;
 mod place;
 mod search;
 mod send;
-pub(in crate::graph) use send::{MAY_NOT_SEND, send_unfiled, send_with_receipt};
+pub(in crate::graph) use send::{MAY_NOT_SEND, Stamp, sealed, send_stamped, send_unfiled};
 mod threads;
 mod up;
 
 pub use fetch::fetch_messages;
 pub use search::search_messages;
 
+#[cfg(test)]
+mod alias_send_tests;
 #[cfg(test)]
 mod bcc_send_tests;
 #[cfg(test)]
