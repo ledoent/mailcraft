@@ -1768,7 +1768,7 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
         "ui.dockBadge",
         "Show the unread count on the Dock icon",
         "File › Options › General",
-        r#"{"value"?: bool (default: toggle)} — macOS: the number of unread messages in the Inboxes of your own accounts on MailCraft's icon in the Dock (on unless turned off); the switch is kept on other systems and shows nothing there. Answers the switch"#,
+        r#"{"value"?: bool (default: toggle)} — macOS: the number of unread messages in the Inboxes of your own server accounts (not shared mailboxes, online archives or local accounts) on MailCraft's icon in the Dock (on unless turned off); the switch is kept on other systems and shows nothing there. Answers the switch"#,
     ),
     (
         "ui.importPrivateKey",
