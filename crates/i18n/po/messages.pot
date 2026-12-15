@@ -4726,6 +4726,11 @@ msgid "Dismiss Reminder"
 msgstr ""
 
 #. command label
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "Dismiss Reminder on the Server"
+msgstr ""
+
+#. command label
 #: crates/ui-egui/src/lib.rs
 msgid "Dismiss Settings Notice"
 msgstr ""
@@ -13098,7 +13103,7 @@ msgid "Reminder for new appointments"
 msgstr ""
 
 #. android, interface, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ChannelSpec.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailNotices.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReminderScheduler.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsPages.kt crates/engine/src/cmd/followup.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/lib.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ChannelSpec.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailNotices.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReminderScheduler.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsPages.kt crates/engine/src/cmd/calendar_reminders.rs crates/engine/src/cmd/followup.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/lib.rs
 msgid "Reminders"
 msgstr ""
 
@@ -15836,6 +15841,11 @@ msgid "Snooze Reminder"
 msgstr ""
 
 #. command label
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "Snooze Reminder on the Server"
+msgstr ""
+
+#. command label
 #: crates/ui-egui/src/lib.rs
 msgid "Snooze Reminders"
 msgstr ""
@@ -17320,6 +17330,11 @@ msgstr ""
 msgid "The e-mail address of the person or Microsoft 365 group whose calendar you want to open"
 msgstr ""
 
+#. what a command says
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "The event doesn't start then."
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarController.kt
 msgid "The event ends before it starts."
@@ -17917,6 +17932,11 @@ msgstr ""
 msgid "The redirect port is a number from 1 to 65535, or empty for any free one"
 msgstr ""
 
+#. what a command says
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "The reminders of this event are kept on this computer only: its server isn't told when one is dismissed or snoozed."
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/server_search.rs
 msgid "The renewed sign-in could not be saved. It is kept for this session only."
@@ -18082,6 +18102,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/reading/warnings.rs
 msgid "The sender's name shows {shown}, but the message came from {real}."
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "The series has no occurrence that starts then."
 msgstr ""
 
 #. interface
@@ -22843,6 +22868,11 @@ msgstr ""
 #. what a command says
 #: crates/engine/src/cmd/contacts_move.rs crates/engine/src/cmd/contacts_remote.rs crates/engine/src/cmd/view.rs
 msgid "no contacts folder with id {id}"
+msgstr ""
+
+#. what a command says
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "no event with id {event}"
 msgstr ""
 
 #. what a command says

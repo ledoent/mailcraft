@@ -86,6 +86,7 @@ use mailcraft_model::remote::{
     EventsDownload, EventsUpload, EventsUploaded, FreeBusy, FreeBusyAsk, MAX_BUSY, MAX_CONTACTS, MAX_EVENT_OPS, MAX_EVENTS, MAX_REMOTE_CALENDARS,
     MAX_REMOTE_CATEGORIES, MAX_SCHEDULE_STRETCH, MAX_SCHEDULES, PersonSchedule, RemoteCalendar, RemoteContact, RemoteEvent, RemoteEventKind,
 };
+use mailcraft_model::remote_reminders::MAX_REMINDER_OPS;
 use mailcraft_model::sync::SharedRefusal;
 use mailcraft_model::{
     Address, Attendee, CalendarOwner, Category, Freq, Importance, Labeled, Message, OnlineMeeting, OnlineProvider, PostalAddress, Recurrence,
@@ -1508,10 +1509,33 @@ fn push_events_at(base: &str, token: &str, upload: &EventsUpload, options: &Even
         }
     }
     log::debug!("calendar: {} of {} changes answered", uploaded.outcomes.len(), upload.ops.len());
+    // Then the reminders the owner dismissed or snoozed here (#2860): once every change was
+    // answered, in the owner's own calendars alone (never a shared mailbox's).
+    let mut answered = uploaded.outcomes.len() >= upload.ops.len().min(MAX_EVENT_OPS) && !uploaded.token_refused;
+    if answered && !graph.shared() {
+        for action in upload.reminders.iter().take(MAX_REMINDER_OPS) {
+            match graph.remind(action) {
+                reminders::Reminded::Outcome(outcome, stop) => {
+                    uploaded.reminders.push(*outcome);
+                    if stop {
+                        answered = false;
+                        break;
+                    }
+                }
+                reminders::Reminded::TokenRefused => {
+                    uploaded.token_refused = true;
+                    answered = false;
+                    break;
+                }
+            }
+        }
+        if !upload.reminders.is_empty() {
+            log::debug!("calendar: {} of {} reminders answered", uploaded.reminders.len(), upload.reminders.len());
+        }
+    }
     // Then a renamed category, for the events that aren't kept here (#851): once every change was
     // answered, in the owner's own calendars alone (never a shared mailbox's, nor a calendar
     // opened by address).
-    let answered = uploaded.outcomes.len() >= upload.ops.len().min(MAX_EVENT_OPS) && !uploaded.token_refused;
     if let Some(rename) = upload.rename.as_ref().filter(|_| answered && !graph.shared()) {
         let mut lists = vec!["/v1.0/me/calendar/events".to_string()];
         let own = rename.calendars.iter().map(|id| mailcraft_model::remote::clean_key(id));
@@ -2445,6 +2469,10 @@ mod categories;
 pub use categories::push_categories;
 
 mod recategorize;
+
+mod reminders;
+#[cfg(test)]
+mod reminders_tests;
 
 mod settings;
 pub use settings::{MailboxSettings, WorkingHours, mailbox_settings};

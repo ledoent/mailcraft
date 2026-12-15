@@ -89,6 +89,7 @@ server; what has met the real Microsoft 365 service is only what the owner has u
 | A reminders window of its own, listing what is due, with Dismiss, Dismiss All and Snooze for a chosen time | Done |
 | Double-click opens the item | Done: in the item's own window; of an item that repeats, the occurrence the reminder is for, without asking |
 | Join Online on the reminder of an online meeting | Done: Join beside Dismiss, for a meeting that has a link (shown when the pointer rests on it) |
+| A reminder dismissed or snoozed in one Outlook is dismissed or snoozed in all of them (the server keeps it with the event) | Partly (#2860): Dismiss, Dismiss All and Snooze in the reminders window tell the server of a Microsoft 365 account's own calendars (`dismissReminder`, `snoozeReminder` through Microsoft Graph; one occurrence of a series is asked for first and the series is left alone), so that Outlook on the owner's other devices doesn't raise the reminder again, or raises it at the snoozed time. Noted in the mailbox file and sent with the calendar's next changes, after a failure tried again later; nothing of the event changes, and whatever the server says, the reminder stays dismissed here. Events kept on this computer only, shared and opened calendars and Exchange server accounts keep their reminders here. Not yet: a reminder dismissed or snoozed in Outlook still comes up here |
 | Sound, and a notification while the program is in the background | Later (the taskbar asks for attention) |
 
 ## Staying in step with Microsoft 365

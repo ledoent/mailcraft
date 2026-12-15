@@ -180,6 +180,14 @@ fn cases(id: &str, w: &World, which: &str) -> Vec<(Value, Then)> {
         }
         "calendar.showAs" => each(json!({"value": "free"})),
         "calendar.reminder" => each(json!({"minutes": 5})),
+        // A calendar server's reminders stay on this computer (#2860): Microsoft's server isn't
+        // told of them, though the account signs in with Microsoft; a list leaves them out.
+        "calendar.dismissReminder" | "calendar.snoozeReminder" => {
+            let minutes = |v: Value| if id == "calendar.snoozeReminder" { with(&v, json!({"minutes": 10})) } else { v };
+            let alone = [meeting, own, series].map(|event| (minutes(json!({"event": event})), Refused));
+            let list = minutes(json!({"reminders": [{"event": meeting}, {"event": own}, {"event": series}]}));
+            alone.into_iter().chain([(list, did(|s, said| said["noted"] == 0 && s.mailbox.reminder_actions.is_empty()))]).collect()
+        }
         "calendar.private" => each(json!({"value": true})),
         "calendar.categorize" => each(json!({"category": "Home", "value": true})),
         "calendar.importance" => each(json!({"value": "high"})),

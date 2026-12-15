@@ -27,6 +27,7 @@ mod auto_replies_tests;
 pub mod calendar;
 pub mod calendar_extra;
 pub mod calendar_opened;
+pub mod calendar_reminders;
 pub mod calendar_settings;
 pub mod calendar_subscribed;
 pub mod categories_remote;
@@ -321,6 +322,7 @@ pub fn registry() -> Registry {
     v.extend(calendar::specs());
     v.extend(calendar_extra::specs());
     v.extend(calendar_opened::specs());
+    v.extend(calendar_reminders::specs());
     v.extend(calendar_subscribed::specs());
     v.extend(calendar_settings::specs());
     v.extend(zones::specs());

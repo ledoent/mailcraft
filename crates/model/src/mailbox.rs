@@ -1040,6 +1040,14 @@ impl Account {
         !self.is_shared() && self.kind != AccountKind::Jmap && self.oauth.as_ref().is_some_and(|o| o.provider == OAuthProvider::Microsoft)
     }
 
+    /// Whether its server is told when a reminder of its own calendars' events is dismissed or
+    /// snoozed here (#2860): Microsoft keeps a reminder's state with its event, which is read and
+    /// written through Microsoft Graph. It signs in with Microsoft and is neither a shared
+    /// mailbox nor an Exchange server account (whose reminders are not told yet).
+    pub fn reminders_in_graph(&self) -> bool {
+        self.keeps_tasks() && self.kind != AccountKind::Exchange
+    }
+
     /// Whether its server keeps its contacts: Microsoft for its to-dos as well ([`Account::keeps_tasks`]),
     /// or an Exchange server account that is neither a shared mailbox nor an online archive — an
     /// archive has no directory of its own, and its owner's run reads the one the archive lives in.
@@ -1607,6 +1615,10 @@ pub struct Mailbox {
     /// to be told, oldest first ([`crate::remote::EventChange`]).
     #[serde(skip_serializing_if = "Vec::is_empty", deserialize_with = "crate::sync::lenient_list")]
     pub event_changes: Vec<crate::remote::EventChange>,
+    /// Reminders of a server's events that the owner dismissed or snoozed here, which that
+    /// server is yet to be told, oldest first ([`crate::remote_reminders::ReminderAction`], #2860).
+    #[serde(skip_serializing_if = "Vec::is_empty", deserialize_with = "crate::sync::lenient_list")]
+    pub reminder_actions: Vec<crate::remote_reminders::ReminderAction>,
     /// To-dos deleted here that a Microsoft account's server (To Do) is yet to be told about,
     /// oldest first ([`crate::TaskGone`]).
     #[serde(skip_serializing_if = "Vec::is_empty", deserialize_with = "crate::sync::lenient_list")]
@@ -1823,6 +1835,7 @@ impl Default for Mailbox {
             signatures: Vec::new(),
             pending: Vec::new(),
             event_changes: Vec::new(),
+            reminder_actions: Vec::new(),
             task_gone: Vec::new(),
             rule_gone: Vec::new(),
             shared_task_lists: BTreeMap::new(),
@@ -2154,6 +2167,7 @@ impl Mailbox {
         self.pending.retain(|p| !going.contains(&p.account()));
         self.event_changes.retain(|change| !going.contains(&change.account));
         self.event_checks.retain(|check| !going.contains(&check.account));
+        self.reminder_actions.retain(|action| !going.contains(&action.account));
         self.task_gone.retain(|gone| !going.contains(&gone.account));
         self.rule_gone.retain(|gone| !going.contains(&gone.account));
         // The clear copies still looked for in its Drafts: nothing looks for them now, and each

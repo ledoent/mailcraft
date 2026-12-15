@@ -461,6 +461,9 @@ pub struct State {
     /// `proposal:Title:start/end` (with a response that proposes another time) and
     /// `forward:Title:people:note`.
     pub mail: Vec<String>,
+    /// What was done with the events' reminders (#2860), by the id it was done at:
+    /// `dismiss:{id}`, `snooze:{id}:{when}` (the instant it comes up again, as `2026-10-15T16:00:00Z`).
+    pub reminders: Vec<String>,
     /// The owner's address, which is who organizes what is made here.
     pub owner: String,
     /// The folders of mail: the top of the mailbox, the special folders under it, and whatever
@@ -2567,9 +2570,43 @@ impl State {
                 self.mail.push(format!("forward:{}:{}:{comment}", subject.unwrap_or_default(), to.len()));
                 Ok((202, None))
             }
-            (_, [] | [_] | [_, "instances" | "cancel" | "accept" | "tentativelyAccept" | "decline" | "forward"]) => {
-                Err(refuse(405, "MethodNotAllowed", "The method is not allowed on this resource."))
+            // A reminder dismissed or put off (#2860), at the event or at one occurrence of a series
+            // by the id Graph gives it. `dismissReminder` takes no body; `snoozeReminder` takes the
+            // time the reminder comes up again, a dateTimeTimeZone.
+            ("POST", [id, action @ ("dismissReminder" | "snoozeReminder")]) => {
+                let body = asked.json();
+                let said = body.as_object().cloned().unwrap_or_default();
+                let allowed: &[&str] = if *action == "snoozeReminder" { &["newReminderTime"] } else { &[] };
+                if let Some(other) = said.keys().find(|key| !allowed.contains(&key.as_str())) {
+                    return Err(bad(format!("The parameter '{other}' is not one of this action's.")));
+                }
+                let until = if *action == "snoozeReminder" {
+                    let Some(time) = said.get("newReminderTime") else { return Err(bad("The parameter 'newReminderTime' is required.")) };
+                    let both: Map<String, Value> = [("start".to_string(), time.clone()), ("end".to_string(), time.clone())].into_iter().collect();
+                    Some(State::times_of(&both, None)?.0)
+                } else {
+                    None
+                };
+                let home = match self.find(calendar, id) {
+                    Ok(at) => self.events.get(at).map(|event| event.calendar.clone()),
+                    Err(why) => match self.occurrence_named(id) {
+                        Some((series, _)) => self.events.get(series).map(|series| series.calendar.clone()),
+                        None => return Err(why),
+                    },
+                };
+                self.writable(&home.unwrap_or_default())?;
+                self.reminders.push(match until {
+                    Some(until) => format!("snooze:{id}:{}", instant_text(until)),
+                    None => format!("dismiss:{id}"),
+                });
+                Ok((200, None))
             }
+            (
+                _,
+                []
+                | [_]
+                | [_, "instances" | "cancel" | "accept" | "tentativelyAccept" | "decline" | "forward" | "dismissReminder" | "snoozeReminder"],
+            ) => Err(refuse(405, "MethodNotAllowed", "The method is not allowed on this resource.")),
             (_, [_, other, ..]) => Err(refuse(400, "BadRequest", format!("Resource not found for the segment '{other}'."))),
         }
     }

@@ -5690,6 +5690,11 @@ msgid "Dismiss Reminder"
 msgstr "შეხსენების დახურვა"
 
 #. command label
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "Dismiss Reminder on the Server"
+msgstr ""
+
+#. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Dismiss Settings Notice"
@@ -15794,7 +15799,7 @@ msgid "Reminder for new appointments"
 msgstr "შეხსენება ახალი ჩანაწერებისთვის"
 
 #. android, interface, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ChannelSpec.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailNotices.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReminderScheduler.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsPages.kt crates/engine/src/cmd/followup.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/lib.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ChannelSpec.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailNotices.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReminderScheduler.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsPages.kt crates/engine/src/cmd/calendar_reminders.rs crates/engine/src/cmd/followup.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Reminders"
 msgstr "შეხსენებები"
@@ -19114,6 +19119,11 @@ msgid "Snooze Reminder"
 msgstr "შეხსენების გადადება"
 
 #. command label
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "Snooze Reminder on the Server"
+msgstr ""
+
+#. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Snooze Reminders"
@@ -20899,6 +20909,11 @@ msgstr "მონახაზი აღარ არის გახსნილ
 msgid "The e-mail address of the person or Microsoft 365 group whose calendar you want to open"
 msgstr "იმ პირის ან Microsoft 365 ჯგუფის ელფოსტის მისამართი, რომლის კალენდრის გახსნაც გსურთ"
 
+#. what a command says
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "The event doesn't start then."
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarController.kt
 #, fuzzy
@@ -21614,6 +21629,11 @@ msgstr "მიმღებები შეიცვალა, სანამ �
 msgid "The redirect port is a number from 1 to 65535, or empty for any free one"
 msgstr "გადამისამართების პორტი არის რიცხვი 1-დან 65535-მდე, ან ცარიელი ნებისმიერი თავისუფალი პორტისთვის"
 
+#. what a command says
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "The reminders of this event are kept on this computer only: its server isn't told when one is dismissed or snoozed."
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/server_search.rs
 #, fuzzy
@@ -21812,6 +21832,11 @@ msgstr "გამგზავნის სახელში წერია {br
 #, fuzzy
 msgid "The sender's name shows {shown}, but the message came from {real}."
 msgstr "გამგზავნის სახელად ჩანს {shown}, მაგრამ წერილი მოვიდა მისამართიდან {real}."
+
+#. what a command says
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "The series has no occurrence that starts then."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -27541,6 +27566,11 @@ msgstr "კონტაქტი id-ით {id} არ არსებობს"
 #, fuzzy
 msgid "no contacts folder with id {id}"
 msgstr "კონტაქტების საქაღალდე ID-ით {id} არ არსებობს"
+
+#. what a command says
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "no event with id {event}"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/calendar/selection.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/file.rs crates/engine/src/cmd/zones.rs

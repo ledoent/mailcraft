@@ -5681,6 +5681,11 @@ msgid "Dismiss Reminder"
 msgstr "Az emlékeztető eldobása"
 
 #. command label
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "Dismiss Reminder on the Server"
+msgstr ""
+
+#. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Dismiss Settings Notice"
@@ -15769,7 +15774,7 @@ msgid "Reminder for new appointments"
 msgstr "Emlékeztető új találkozókhoz"
 
 #. android, interface, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ChannelSpec.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailNotices.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReminderScheduler.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsPages.kt crates/engine/src/cmd/followup.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/lib.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ChannelSpec.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailNotices.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReminderScheduler.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsPages.kt crates/engine/src/cmd/calendar_reminders.rs crates/engine/src/cmd/followup.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Reminders"
 msgstr "Emlékeztetők"
@@ -19081,6 +19086,11 @@ msgid "Snooze Reminder"
 msgstr "Emlékeztető késleltetése"
 
 #. command label
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "Snooze Reminder on the Server"
+msgstr ""
+
+#. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
 msgid "Snooze Reminders"
@@ -20866,6 +20876,11 @@ msgstr "A piszkozat már nincs megnyitva"
 msgid "The e-mail address of the person or Microsoft 365 group whose calendar you want to open"
 msgstr "Annak a személynek vagy Microsoft 365-csoportnak az e-mail-címe, amelynek a naptárát meg szeretné nyitni"
 
+#. what a command says
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "The event doesn't start then."
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarController.kt
 #, fuzzy
@@ -21581,6 +21596,11 @@ msgstr "A címzettek megváltoztak, miközben kérdeztük: az üzenet nem lett e
 msgid "The redirect port is a number from 1 to 65535, or empty for any free one"
 msgstr "Az átirányítási port egy szám 1 és 65535 között, vagy üres bármely szabad porthoz"
 
+#. what a command says
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "The reminders of this event are kept on this computer only: its server isn't told when one is dismissed or snoozed."
+msgstr ""
+
 #. interface
 #: crates/ui-egui/src/server_search.rs
 #, fuzzy
@@ -21780,6 +21800,11 @@ msgstr "A feladó neve {brand}, de ez az üzenet innen jött: {real}, és {domai
 #, fuzzy
 msgid "The sender's name shows {shown}, but the message came from {real}."
 msgstr "A feladó neve {shown}-t mutatja, de az üzenet {real}-tól jött."
+
+#. what a command says
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "The series has no occurrence that starts then."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -27501,6 +27526,11 @@ msgstr "nincs ilyen azonosítójú névjegy: {id}"
 #, fuzzy
 msgid "no contacts folder with id {id}"
 msgstr "nincs {id} azonosítójú névjegymappa"
+
+#. what a command says
+#: crates/engine/src/cmd/calendar_reminders.rs
+msgid "no event with id {event}"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/calendar/selection.rs crates/engine/src/cmd/calendar_extra.rs crates/engine/src/cmd/file.rs crates/engine/src/cmd/zones.rs
