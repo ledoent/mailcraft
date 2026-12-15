@@ -212,6 +212,8 @@ fn cases(id: &str, w: &World, which: &str) -> Vec<(Value, Then)> {
         "calendar.invitation" => {
             vec![(json!({"message": request}), did(move |_, said| said["event"].as_u64() == Some(meeting) && said["onServer"] == false))]
         }
+        // (LEDO-INVITE: the meeting is on the server's calendar already, so there is nothing to wait for.)
+        "calendar.addInvitation" => vec![(json!({"message": request}), Refused), (json!({"message": cancel}), Refused)],
         "calendar.removeCancelled" => vec![(json!({"message": cancel}), Refused)],
         "calendar.showInvitation" => vec![(json!({"message": request}), did(move |s, _| s.sel.event == Some(meeting)))],
         // ---- new events and copies ----
@@ -771,4 +773,41 @@ fn forgetting_a_calendar_leaves_the_word_about_other_changes() {
     w.s.mailbox.event_changes.push(EventChange { event: event.id, ..moved });
     crate::cmd::remote::forget_calendars(&mut w.s.mailbox, &[event.calendar]);
     assert_eq!(w.s.mailbox.event_changes.iter().map(|c| c.kind).collect::<Vec<_>>(), [EventChangeKind::Delete]);
+}
+
+/// LEDO-INVITE: an invitation no calendar has yet. With a calendar server alone nothing is saved:
+/// the owner answers it by mail. When the account's own server (Microsoft's) keeps a calendar too,
+/// the copy that waits for it goes on this computer's calendar, never the calendar server's.
+#[test]
+fn an_invitation_is_never_added_to_a_calendar_servers_calendar() {
+    for own_server in [false, true] {
+        let mut w = world("Microsoft");
+        if own_server {
+            let download = mailcraft_model::remote::EventsDownload {
+                account: w.account,
+                email: "ada@example.org".into(),
+                from: NOW,
+                to: NOW + 30 * 86_400,
+                complete: true,
+                ..Default::default()
+            };
+            crate::cmd::remote::apply_events(&mut w.s, &download).unwrap();
+        }
+        let part = ics("METHOD:REQUEST\r\n", &MEETING.replace("UID:meeting", "UID:later"));
+        let request = Message {
+            message_id: "later@example.org".into(),
+            attachments: vec![Attachment::new("invite.ics", "text/calendar", part.into_bytes())],
+            ..w.s.mailbox.message(w.request).unwrap().clone()
+        };
+        let request = w.s.mailbox.add_message(Message { id: 0, ..request }).unwrap();
+        let before = servers(&w.s, w.calendar);
+        let said = w.s.run("calendar.addInvitation", &json!({"message": request}));
+        assert_eq!(said.is_ok(), own_server, "{said:?}");
+        if let Ok(said) = said {
+            let event = w.s.mailbox.event(said["event"].as_u64().unwrap()).unwrap();
+            assert!(event.calendar == w.here && event.origin.is_local(), "{event:?}");
+        }
+        assert_eq!(servers(&w.s, w.calendar), before);
+        assert!(w.s.mailbox.event_changes.is_empty() && outbox(&w.s).is_empty());
+    }
 }
