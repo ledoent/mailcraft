@@ -22,6 +22,7 @@ picks:
   - { pr: 2764, ref: origin/ledo-bp/2764-v0.17.1, adapted: true } # a draft from another program (Outlook) keeps its pictures in the text (v0.17.1 lacks main's #2215 reopened() rework)
   - { ref: origin/ledo-bp/2576-v0.17.1, adapted: true } # #2576: a Microsoft 365 account sends from its aliases (no PR yet: feat/2576-graph-send-from-alias, opened once tested live; v0.17.1 lacks main's #2603)
   - { pr: 2887, ref: origin/ledo-bp/2886-v0.17.1, adapted: true } # #2886: a Microsoft 365 account suggests its organisation's people while addressing (draft; the code applies to v0.17.1 as it is)
+  - { pr: 2845, ref: ledo-bp/2841-v0.17.1 } # #2841: take a person off the recipient suggestions with the x or Shift+Delete (closed upstream unmerged, the issue still open; the ref is local, its commit applies to v0.17.1 as it is)
 
 # ledo's own commits are those after the LEDO-PICKS marker of `local_from`, by default `target`,
 # so a rebuild keeps them. For a new tag, set it to the branch built last, e.g.
