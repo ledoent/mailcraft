@@ -19720,15 +19720,15 @@ msgid "Suggest Account Settings"
 msgstr "Predlagaj nastavitve računa"
 
 #. command label
-#: crates/ui-egui/src/lib.rs
-msgid "Suggest People from Your Organisation While Addressing"
-msgstr ""
-
-#. command label
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
 msgid "Suggest Again"
 msgstr "Znova predlagaj"
+
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Suggest People from Your Organisation While Addressing"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/compose.rs

@@ -193,7 +193,10 @@ pub(crate) fn recipient_line(
                 .map(|(i, who)| {
                     let insert = completed(q.is_at_start(), &who);
                     let email = who.email.clone();
-                    crate::recipient_popup::Offer { email, row: if i < local { suggestion_row(insert, who) } else { org_suggestion_row(insert, who) } }
+                    crate::recipient_popup::Offer {
+                        email,
+                        row: if i < local { suggestion_row(insert, who) } else { org_suggestion_row(insert, who) },
+                    }
                 })
                 .collect()
         },

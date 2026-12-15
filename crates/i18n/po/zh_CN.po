@@ -19611,15 +19611,15 @@ msgid "Suggest Account Settings"
 msgstr "建议账户设置"
 
 #. command label
-#: crates/ui-egui/src/lib.rs
-msgid "Suggest People from Your Organisation While Addressing"
-msgstr ""
-
-#. command label
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
 msgid "Suggest Again"
 msgstr "重新建议"
+
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Suggest People from Your Organisation While Addressing"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/compose.rs

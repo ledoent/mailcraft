@@ -136,5 +136,56 @@ fn a_files_list_is_tidied_as_it_is_read() {
     file["hiddenSuggestions"] = json!([{"email": "Ada@Example.org", "at": 1}, {"email": "", "at": 2}, {"email": "ada@example.org", "at": 3}, "junk"]);
     small = serde_json::from_value(file).unwrap();
     small.repair();
-    assert_eq!(small.hidden_suggestions, vec![mailcraft_model::HiddenSuggestion { email: "ada@example.org".into(), at: 3 }]);
+    assert_eq!(small.hidden_suggestions, vec![mailcraft_model::HiddenSuggestion { email: "ada@example.org".into(), at: 3, shown: false }]);
+}
+
+/// A whole domain goes at once, from mail and from the contacts, and no other domain with it; mail
+/// sent to somebody there later brings that one back alone.
+#[test]
+fn a_whole_domain_is_hidden_at_once() {
+    let mut s = session();
+    sent_to(&mut s, "dext@old.example", now() - 60);
+    sent_to(&mut s, "dext@sub.old.example", now() - 60);
+    sent_to(&mut s, "dext@notold.example", now() - 60);
+    s.mailbox.add_contact(Contact { display_name: "Dext Two".into(), emails: vec![Labeled::new("work", "two@old.example")], ..Default::default() });
+    s.mailbox_changed();
+    assert_eq!(emails(&s, "dext").len(), 4);
+    assert_eq!(s.run("compose.hideSuggestion", &json!({"email": " @Old.example "})).unwrap()["hidden"], "@old.example");
+    let mut left = emails(&s, "dext");
+    left.sort();
+    assert_eq!(left, ["dext@notold.example", "dext@sub.old.example"]);
+    s.clock.now = Some(now() + 60);
+    sent_to(&mut s, "dext@old.example", now() + 60);
+    assert!(emails(&s, "dext").contains(&"dext@old.example".to_string()), "written to again");
+    assert!(!emails(&s, "dext").contains(&"two@old.example".to_string()), "the others stay off");
+    for bad in ["@", "@@old.example", "old.example"] {
+        assert!(s.run("compose.hideSuggestion", &json!({"email": bad})).is_err(), "{bad}");
+    }
+}
+
+/// Somebody can be kept on although their domain is off; that outlives a save, and goes with the
+/// domain's entry.
+#[test]
+fn one_person_of_a_hidden_domain_is_kept_on() {
+    let mut s = session();
+    sent_to(&mut s, "dext@old.example", now() - 60);
+    sent_to(&mut s, "pat.dext@old.example", now() - 60);
+    s.run("compose.hideSuggestion", &json!({"email": "@old.example"})).unwrap();
+    assert!(emails(&s, "dext").is_empty());
+    s.run("compose.showSuggestion", &json!({"email": "Dext@old.example"})).unwrap();
+    assert_eq!(emails(&s, "dext"), ["dext@old.example"]);
+    let listed = s.run("compose.hiddenSuggestions", &json!({})).unwrap();
+    assert_eq!(listed, json!({"hidden": [{"email": "@old.example", "at": now()}], "shown": ["dext@old.example"]}));
+
+    let mut again: Mailbox = serde_json::from_value(serde_json::to_value(&s.mailbox).unwrap()).unwrap();
+    again.repair();
+    assert_eq!(again.hidden_suggestions, s.mailbox.hidden_suggestions);
+
+    // Taken off by itself, it goes like any other.
+    s.run("compose.hideSuggestion", &json!({"email": "dext@old.example"})).unwrap();
+    assert!(emails(&s, "dext").is_empty());
+    s.run("compose.showSuggestion", &json!({"email": "dext@old.example"})).unwrap();
+    s.run("compose.showSuggestion", &json!({"email": "@old.example"})).unwrap();
+    assert!(s.mailbox.hidden_suggestions.is_empty());
+    assert_eq!(emails(&s, "dext").len(), 2);
 }

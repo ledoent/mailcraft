@@ -19682,15 +19682,15 @@ msgid "Suggest Account Settings"
 msgstr "Sugerare setări cont"
 
 #. command label
-#: crates/ui-egui/src/lib.rs
-msgid "Suggest People from Your Organisation While Addressing"
-msgstr ""
-
-#. command label
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
 msgid "Suggest Again"
 msgstr "Sugerează din nou"
+
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Suggest People from Your Organisation While Addressing"
+msgstr ""
 
 #. command label
 #: crates/engine/src/cmd/compose.rs

@@ -16296,13 +16296,13 @@ msgid "Suggest Account Settings"
 msgstr ""
 
 #. command label
-#: crates/ui-egui/src/lib.rs
-msgid "Suggest People from Your Organisation While Addressing"
+#: crates/engine/src/cmd/compose.rs
+msgid "Suggest Again"
 msgstr ""
 
 #. command label
-#: crates/engine/src/cmd/compose.rs
-msgid "Suggest Again"
+#: crates/ui-egui/src/lib.rs
+msgid "Suggest People from Your Organisation While Addressing"
 msgstr ""
 
 #. command label

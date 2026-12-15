@@ -89,13 +89,13 @@ pub fn specs() -> Vec<CommandSpec> {
             .pure()
             .params(r#"{"query": string, "limit"?: 1-20} — answers who the start of a name or address could be, those written to most often first (Sent Items and the Outbox; an incoming From is not a send), then favourites and other contacts before anyone only seen in mail. The owner's own addresses are included. Junk E-mail and Drafts are left out, and a date after now counts as now"#),
         CommandSpec::new("compose.hideSuggestion", "Remove from Suggestions", "Message › Names", hide_suggestion).params(
-            r#"{"email": string} — takes the address off the recipient suggestions (the window: the × on a suggestion, or Shift+Delete or Shift+Backspace on the one chosen), as Outlook's Remove From Auto-Complete List: whether it came from mail or from the contacts, it isn't suggested again until mail dated after now is sent to it. Nothing is deleted, the contacts and the search box's suggestions are as they were, and Undo puts it back. Answers {"hidden": the address in lower case}"#,
+            r#"{"email": string, or a whole domain as "@example.org"} — takes the address, or everybody at the domain, off the recipient suggestions (the window: the × on a suggestion, or Shift+Delete or Shift+Backspace on the one chosen), as Outlook's Remove From Auto-Complete List: whether it came from mail or from the contacts, it isn't suggested again until mail dated after now is sent to it. Nothing is deleted, the contacts and the search box's suggestions are as they were, and Undo puts it back. Answers {"hidden": the address in lower case}"#,
         ),
         CommandSpec::new("compose.showSuggestion", "Suggest Again", "Message › Names", show_suggestion)
-            .params(r#"{"email": string} — suggests an address taken off with `compose.hideSuggestion` again. Answers {"shown": the address in lower case}"#),
+            .params(r#"{"email": string, or a domain as "@example.org"} — suggests an address or a domain taken off with `compose.hideSuggestion` again; an address whose domain is taken off is suggested although the rest of the domain isn't. Answers {"shown": the address in lower case}"#),
         CommandSpec::new("compose.hiddenSuggestions", "Addresses Not Suggested", "Message › Names", hidden_suggestions)
             .reads()
-            .params(r#"{} — answers {"hidden": [{"email", "at"}]}: the addresses taken off the recipient suggestions, oldest first, and when"#),
+            .params(r#"{} — answers {"hidden": [{"email", "at"}], "shown": [address]}: the addresses and domains taken off the recipient suggestions, oldest first, and when; and who is suggested although their domain is taken off"#),
         CommandSpec::new("compose.replyTo", "Direct Replies To", "Options › More Options", reply_to)
             .pure()
             .params(r#"{"value": string} — the addresses replies to the message being written go to (its `Reply-To` line), separated by `;` or `,`, at most 20; "" sends replies to the sender again. Each must be an e-mail address"#)
@@ -3370,8 +3370,10 @@ fn note_fit(
 
 fn hide_suggestion(s: &mut Session, v: &Value) -> CmdResult {
     let email = p::req_str(v, "email")?.trim();
-    if !is_valid_email(email) {
-        return Err(bad("`email` is an e-mail address"));
+    // (A whole domain is written "@example.org".)
+    let whole = if email.starts_with('@') { format!("all{email}") } else { email.to_string() };
+    if !is_valid_email(&whole) || whole.starts_with("all@@") {
+        return Err(bad("`email` is an e-mail address, or a domain such as @example.org"));
     }
     let now = s.now();
     let hidden = s.mailbox.hide_suggestion(email, now);
@@ -3387,8 +3389,10 @@ fn show_suggestion(s: &mut Session, v: &Value) -> CmdResult {
 }
 
 fn hidden_suggestions(s: &mut Session, _: &Value) -> CmdResult {
-    let hidden: Vec<Value> = s.mailbox.hidden_suggestions.iter().map(|h| json!({"email": h.email, "at": h.at})).collect();
-    Ok(json!({"hidden": hidden}))
+    let (shown, hidden): (Vec<_>, Vec<_>) = s.mailbox.hidden_suggestions.iter().partition(|h| h.shown);
+    let hidden: Vec<Value> = hidden.into_iter().map(|h| json!({"email": h.email, "at": h.at})).collect();
+    let shown: Vec<&str> = shown.into_iter().map(|h| h.email.as_str()).collect();
+    Ok(json!({"hidden": hidden, "shown": shown}))
 }
 
 fn suggest_command(s: &mut Session, v: &Value) -> CmdResult {

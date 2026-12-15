@@ -306,3 +306,39 @@ fn the_list_grows_to_show_the_organisations_people_when_they_come() {
     let four = height(&h);
     assert!(four > one * 3.0, "four rows have room: {one} then {four}");
 }
+
+/// Somebody taken off the suggestions, alone or with their whole domain, doesn't come back as one
+/// of the organisation's people.
+#[test]
+fn somebody_taken_off_the_suggestions_isnt_offered_from_the_organisation() {
+    use egui_kittest::{Harness, kittest::Queryable as _};
+    let (mut app, a, _, _) = app();
+    app.services.graph_people = Some(Box::new(|job: PeopleLookup| {
+        let (tx, rx) = mpsc::channel();
+        let found = people(&[("Adebayo Lawal", "adebayo@example.org"), ("Adela Ruiz", "adela@example.org"), ("Ade Desk", "ade@old.example")]);
+        let _ = tx.send(PeopleFound { account: job.account, typed: job.typed, people: Ok(found), renewal: Renewal::default() });
+        rx
+    }));
+    app.autosave = false;
+    app.execute("ui.suggestOrganisation", json!({"value": true})).unwrap();
+    app.execute("compose.hideSuggestion", json!({"email": "Adela@example.org"})).unwrap();
+    app.execute("compose.hideSuggestion", json!({"email": "@old.example"})).unwrap();
+    app.execute("mail.new", json!({"account": a})).unwrap();
+    let mut h = Harness::builder().with_accessibility_check(false).allow_missing_glyphs().with_size(egui::vec2(1280.0, 800.0)).build_ui_state(
+        |ui, app: &mut MailApp| {
+            let ctx = ui.ctx().clone();
+            app.logic(&ctx);
+            app.ui(ui);
+        },
+        app,
+    );
+    h.run_steps(6);
+    h.event(egui::Event::Text("ade".into()));
+    h.run_steps(4);
+    std::thread::sleep(std::time::Duration::from_millis((PAUSE_MS + 50.0) as u64));
+    h.run_steps(10);
+    assert_eq!(h.state().org_people.found_for(a, "ade").len(), 3, "the organisation answered with all three");
+    assert_eq!(h.query_all_by_label_contains("adebayo@example.org").count(), 1);
+    assert_eq!(h.query_all_by_label_contains("adela@example.org").count(), 0);
+    assert_eq!(h.query_all_by_label_contains("ade@old.example").count(), 0);
+}

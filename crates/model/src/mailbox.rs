@@ -251,11 +251,17 @@ impl Default for SearchFavorite {
 /// List"): in lower case, with when. Mail sent to it after `at` brings it back, as a new entry in
 /// Outlook's list would; until then it isn't suggested, from mail or from the contacts. The search
 /// box still offers it, so its mail can be found.
+///
+/// `email` can be a whole domain, written `@example.org`: everybody there, the same way. One
+/// person of it is suggested all the same with an entry of their own that is `shown`.
 #[derive(Clone, Debug, PartialEq, Eq, Default, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct HiddenSuggestion {
     pub email: String,
     pub at: i64,
+    /// Suggested although their domain is taken off.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub shown: bool,
 }
 
 /// Whether a list of category names has `name`.
@@ -6199,10 +6205,10 @@ impl Mailbox {
         let mut kept: Vec<HiddenSuggestion> = Vec::new();
         for h in self.hidden_suggestions.drain(..).rev() {
             let email = h.email.trim().to_lowercase();
-            if email.is_empty() || email.len() > crate::MAX_ADDRESS || !seen.insert(email.clone()) {
+            if email.is_empty() || email == "@" || email.len() > crate::MAX_ADDRESS || !seen.insert(email.clone()) {
                 continue;
             }
-            kept.push(HiddenSuggestion { email, at: h.at });
+            kept.push(HiddenSuggestion { email, at: h.at, shown: h.shown });
         }
         kept.truncate(MAX_HIDDEN_SUGGESTIONS);
         kept.reverse();
@@ -6210,29 +6216,46 @@ impl Mailbox {
         self.hidden_suggestions != before
     }
 
-    /// Takes `email` off the recipient suggestions from `at` on ([`HiddenSuggestion`]); one taken
+    /// Takes `email`, or a whole domain (`@example.org`), off the recipient suggestions from `at`
+    /// on ([`HiddenSuggestion`]); one taken
     /// off before moves to the end with the new time. The oldest goes past
     /// [`MAX_HIDDEN_SUGGESTIONS`]. Returns the address as kept, in lower case.
     pub fn hide_suggestion(&mut self, email: &str, at: i64) -> String {
         let email = email.trim().to_lowercase();
         self.hidden_suggestions.retain(|h| h.email != email);
-        self.hidden_suggestions.push(HiddenSuggestion { email: email.clone(), at });
+        self.hidden_suggestions.push(HiddenSuggestion { email: email.clone(), at, shown: false });
         let over = self.hidden_suggestions.len().saturating_sub(MAX_HIDDEN_SUGGESTIONS);
         self.hidden_suggestions.drain(..over);
         email
     }
 
-    /// Suggests `email` again. Whether it had been taken off.
+    /// Suggests `email` again, or a whole domain (`@example.org`) with everybody in it but those
+    /// taken off by themselves. Somebody whose domain is taken off is suggested all the same from
+    /// then on. Whether it had been taken off.
     pub fn show_suggestion(&mut self, email: &str) -> bool {
         let email = email.trim().to_lowercase();
-        let before = self.hidden_suggestions.len();
+        if self.suggestion_hidden_at(&email).is_none() {
+            return false;
+        }
         self.hidden_suggestions.retain(|h| h.email != email);
-        self.hidden_suggestions.len() != before
+        if email.starts_with('@') {
+            self.hidden_suggestions.retain(|h| !(h.shown && h.email.ends_with(&email)));
+        } else if let Some(at) = self.suggestion_hidden_at(&email) {
+            self.hidden_suggestions.push(HiddenSuggestion { email, at, shown: true });
+            let over = self.hidden_suggestions.len().saturating_sub(MAX_HIDDEN_SUGGESTIONS);
+            self.hidden_suggestions.drain(..over);
+        }
+        true
     }
 
-    /// When the address `key` (in lower case) was taken off the suggestions, if it was.
+    /// When the address `key` (in lower case) was taken off the suggestions, if it was: by
+    /// itself, else with its domain.
     pub fn suggestion_hidden_at(&self, key: &str) -> Option<i64> {
-        self.hidden_suggestions.iter().find(|h| h.email == key).map(|h| h.at)
+        if let Some(own) = self.hidden_suggestions.iter().find(|h| h.email == key) {
+            return (!own.shown).then_some(own.at);
+        }
+        let domain = &key[key.rfind('@')?..];
+        self.hidden_suggestions.iter().find(|h| h.email == domain).map(|h| h.at)
     }
 
     /// Drop the clear-copy markers a file shouldn't hold (#2432): one of an account that isn't
