@@ -78,6 +78,11 @@ pub enum Object {
 /// command an agent may be asked about is here (a test holds every one to it).
 pub fn object(id: &str) -> Option<Object> {
     use Object::*;
+    // An event's reminder, dismissed or snoozed on its server (#2860): never an agent's, so never
+    // asked about.
+    if matches!(id, "calendar.dismissReminder" | "calendar.snoozeReminder") {
+        return None;
+    }
     Some(match id {
         // Messages named, selected or focused.
         "mail.delete"

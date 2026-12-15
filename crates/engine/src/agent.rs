@@ -509,8 +509,6 @@ const SAFE: &[&str] = &[
     "ui.copyAdminConsentLink",
     "ui.approvalHelp",
     "ui.copyAdminMessage",
-    "ui.dismissReminder",
-    "ui.snoozeReminders",
     "ui.toggleFolder",
     "ui.openWindow",
     "ui.eventWindow",
@@ -712,6 +710,12 @@ const NEVER: &[&str] = &[
     // for the owner.
     "mail.dismissReminder",
     "mail.postponeReminder",
+    // Nor of an event's reminder (#2860): the window's Dismiss and Snooze, and telling the
+    // server that keeps the event, which Outlook on the owner's other devices follows.
+    "ui.dismissReminder",
+    "ui.snoozeReminders",
+    "calendar.dismissReminder",
+    "calendar.snoozeReminder",
     // The host's side of a synchronisation: what came from a server is the host's to say.
     "sync.request",
     "sync.apply",
@@ -4335,6 +4339,8 @@ mod tests {
             ("rules.add", Access::Owner(Class::Settings)),
             ("rules.list", Access::Owner(Class::Settings)),
             ("sync.apply", Access::Never),
+            ("calendar.dismissReminder", Access::Never),
+            ("ui.snoozeReminders", Access::Never),
             ("mail.flag", Access::Safe),
             ("nope.nothing", Access::Never),
         ] {

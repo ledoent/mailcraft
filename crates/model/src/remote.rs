@@ -960,6 +960,11 @@ pub struct EventsUpload {
     /// a shared mailbox's calendars.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rename: Option<CategoryRename>,
+    /// Reminders the owner dismissed or snoozed here (#2860), after the changes, for a server
+    /// that keeps a reminder's state with its event ([`crate::remote_reminders`]); at most
+    /// [`crate::remote_reminders::MAX_REMINDER_OPS`].
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub reminders: Vec<crate::remote_reminders::ReminderAction>,
 }
 
 /// What a server made of one [`EventOp`].
@@ -1062,6 +1067,10 @@ pub struct EventsUploaded {
     /// What the server made of the upload's rename of a category ([`EventsUpload::rename`], #851).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub renamed: Option<CategoryRenamed>,
+    /// What became of each reminder action that was tried ([`EventsUpload::reminders`], #2860), in
+    /// order; one without an answer was not tried, and waits as before.
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    pub reminders: Vec<crate::remote_reminders::ReminderOutcome>,
 }
 
 impl EventsUpload {

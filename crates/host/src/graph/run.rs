@@ -600,8 +600,11 @@ fn graph_sending_reserving(mut request: GraphRequest, zone: &str, renew: Renew<'
     }
     // What was made, moved, changed or deleted in the calendar here goes up before the calendar
     // comes down: what comes down then is what the server has after it.
-    if let Some(changes) = request.changes.as_ref().filter(|changes| (!changes.ops.is_empty() || changes.rename.is_some()) && !refused) {
-        log::info!("calendar: {} changes go to the server", changes.ops.len());
+    // (So do the reminders the owner dismissed or snoozed here, #2860.)
+    if let Some(changes) =
+        request.changes.as_ref().filter(|changes| (!changes.ops.is_empty() || changes.rename.is_some() || !changes.reminders.is_empty()) && !refused)
+    {
+        log::info!("calendar: {} changes and {} reminders go to the server", changes.ops.len(), changes.reminders.len());
         let uploaded =
             graph::push_events(&access, changes, &graph::EventOptions { zone: zone.to_string(), shared: shared_address.clone().unwrap_or_default() });
         // What the server made of each change, for the log: the kind of change, what was sent
@@ -611,6 +614,10 @@ fn graph_sending_reserving(mut request: GraphRequest, zone: &str, renew: Renew<'
         }
         if uploaded.outcomes.len() < changes.ops.len() {
             log::warn!("calendar: {} of {} changes were answered; the rest wait", uploaded.outcomes.len(), changes.ops.len());
+        }
+        // What became of each reminder, by what was done and the answer alone: never the event.
+        for outcome in &uploaded.reminders {
+            log::info!("calendar: reminder {:?}: {:?} {}", outcome.action.action, outcome.result, outcome.status);
         }
         refused = uploaded.token_refused;
         out.uploaded = Some(uploaded);

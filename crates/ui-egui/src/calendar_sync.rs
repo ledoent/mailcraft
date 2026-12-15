@@ -879,7 +879,18 @@ pub(crate) mod testing {
             }
             if let Some(changes) = &request.changes {
                 let outcomes = changes.ops.iter().map(|op| self.change(op)).collect();
-                out.uploaded = Some(EventsUploaded { account: changes.account, email: changes.email.clone(), outcomes, ..Default::default() });
+                // (A reminder dismissed or snoozed is taken, #2860.)
+                let reminders = changes
+                    .reminders
+                    .iter()
+                    .map(|action| mailcraft_model::remote_reminders::ReminderOutcome {
+                        action: action.clone(),
+                        result: mailcraft_model::remote::EventResult::Done,
+                        ..Default::default()
+                    })
+                    .collect();
+                out.uploaded =
+                    Some(EventsUploaded { account: changes.account, email: changes.email.clone(), outcomes, reminders, ..Default::default() });
             }
             // After the changes: what comes down is what there is now.
             let stretch = if request.directory { Some((0, i64::MAX / 4)) } else { request.calendar };
