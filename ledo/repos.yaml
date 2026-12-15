@@ -3,8 +3,8 @@
 #
 # What ledo/assemble.sh builds (LEDO.md › Assembling a build): a reviewed upstream release tag,
 # then the upstream changes still in flight, then ledo's own commits.
-base: v0.17.1 # an upstream tag, reviewed as LEDO.md says
-target: ledo/v0.17.1 # the branch ledo/build.sh builds
+base: v0.18.0 # an upstream tag, reviewed as LEDO.md says
+target: ledo/v0.18.0 # the branch ledo/build.sh builds
 upstream: upstream/main # where in-flight branches leave upstream
 upstream_repo: UCSLabs/mailcraft
 
@@ -16,14 +16,14 @@ picks:
   - { pr: 2647, ref: origin/fix/macos-dock-window-list } # macOS Window and Dock menus list the open windows
   - { pr: 2654, ref: origin/fix/compose-follow-link } # links open in a message being written; a typed address becomes one
   - { pr: 2671, ref: origin/feat/after-removal-heading } # after a delete, go on the way the arrow keys were going
-  - { pr: 2809, ref: origin/ledo-bp/2809-v0.17.1, adapted: true } # a Google invitation already on the Microsoft 365 calendar is recognised (v0.17.1 lacks main's calendar-server code)
+  - { pr: 2809, ref: origin/fix/meeting-exchange-uid } # a Google invitation already on the Microsoft 365 calendar is recognised
   - { pr: 2861, ref: origin/feat/2859-dock-unread-badge } # macOS: the Dock icon shows the unread count of the Inboxes
-  - { pr: 2863, ref: origin/ledo-bp/2860-v0.17.1, adapted: true } # Dismiss and Snooze of a Microsoft 365 event's reminder reach its server (draft; v0.17.1 lacks main's from_dav/at_address)
-  - { pr: 2764, ref: origin/ledo-bp/2764-v0.17.1, adapted: true } # a draft from another program (Outlook) keeps its pictures in the text (v0.17.1 lacks main's #2215 reopened() rework)
-  - { ref: origin/ledo-bp/2576-v0.17.1, adapted: true } # #2576: a Microsoft 365 account sends from its aliases (no PR yet: feat/2576-graph-send-from-alias, opened once tested live; v0.17.1 lacks main's #2603)
-  - { pr: 2887, ref: origin/ledo-bp/2886-v0.17.1, adapted: true } # #2886: a Microsoft 365 account suggests its organisation's people while addressing (draft; the code applies to v0.17.1 as it is)
-  - { pr: 2845, ref: ledo-bp/2841-v0.17.1 } # #2841: take a person off the recipient suggestions with the x or Shift+Delete (closed upstream unmerged, the issue still open; the ref is local, its commit applies to v0.17.1 as it is)
+  - { pr: 2863, ref: origin/feat/2860-reminder-dismiss-up } # Dismiss and Snooze of a Microsoft 365 event's reminder reach its server (draft)
+  - { pr: 2764, ref: ledo-bp/2764-v0.18.0, adapted: true } # a draft from another program (Outlook) keeps its pictures in the text (the PR's commits as one: its merge of main resolves a conflict with #2215)
+  - { ref: feat/2576-graph-send-from-alias } # #2576: a Microsoft 365 account sends from its aliases (no PR yet: opened once tested live; the ref is local)
+  - { pr: 2887, ref: origin/feat/2886-graph-people-suggestions } # #2886: a Microsoft 365 account suggests its organisation's people while addressing (draft)
+  - { pr: 2845, ref: ledo-bp/2841-v0.17.1 } # #2841: take a person off the recipient suggestions with the x or Shift+Delete (closed upstream unmerged, the issue still open; the ref is local, its commit applies to v0.18.0 as it is)
 
 # ledo's own commits are those after the LEDO-PICKS marker of `local_from`, by default `target`,
 # so a rebuild keeps them. For a new tag, set it to the branch built last, e.g.
-# local_from: ledo/v0.17.1
+# local_from: ledo/v0.18.0

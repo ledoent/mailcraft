@@ -91,6 +91,7 @@ a copy of itself in `.git/ledo-assemble/`, and `--continue` and `--abort` run fr
 - The script builds into `ledo-assemble/<target>`. It keeps an earlier target as
   `<target>-before-<time>`, and never pushes.
 - It turns on `rerere`, so a conflict resolved once is replayed on the next assembly.
+  A replay can carry an outdated line along: compare each pick that stopped with its PR.
 - Translation catalogues that are regenerated without a conflict (`cargo xtask i18n`) are not
   replayed: run it again when the script stops at a catalogue.
 - For each pull request, it reports when the PR is merged or closed, and when the ref named
@@ -99,6 +100,56 @@ a copy of itself in `.git/ledo-assemble/`, and `--continue` and `--abort` run fr
   of its own on the tag, `ledo-bp/<pr>-<tag>`, holding it adapted (`adapted: true`). rerere
   replays only the conflicting hunks, so a fix elsewhere in the file would be lost on the next
   assembly.
+
+## Review of v0.18.0 (2026-12-15)
+
+Static review of upstream commit `b7136c823` (294 commits after v0.17.1), from
+`ledo/review-upgrade.sh v0.17.1 v0.18.0` and a reading of the flagged diffs. Nothing malicious
+found, and nothing that needs a new ledo patch. Every in-flight change still applies. All but
+#2764 and #2841 now come straight from their own branches instead of v0.17.1 backports.
+
+**What we patch out**
+
+- The files the updater and report-relay patch touches are unchanged upstream, apart from
+  unrelated lines of `main.rs`. No new call sites, no new command-line arguments.
+- The agent gate, the control channel and the MCP server are unchanged upstream, and there is no
+  new agent command.
+
+**Supply chain**
+
+- No new git dependencies; `winit` is still `UCSLabs/winit@1477b12`. Bans, licences and sources OK.
+- New in-tree crate `mailcraft-keylock` (post-quantum mailbox keys, upstream #2336). Only its fuzz
+  target uses it: it isn't in the app yet. Through it come `ml-dsa`, `ml-kem`, `slh-dsa` and `kem`
+  (pre-1.0) from crates.io.
+
+**Advisories**
+
+- The known ones stand: `rsa`, `crypto-bigint`, `curve25519-dalek`, `rustix`.
+- New: RUSTSEC-2025-0144 and two GHSA notices, all `ml-dsa` 0.0.4, reached only through keylock.
+  Look again when keylock is wired into the app.
+- `ecdsa` 0.17.0 (RUSTSEC-2026-0675, P-521 signing), already in v0.17.1: MailCraft only verifies
+  with it, on P-256 and P-384.
+
+**Network, apart from your own mail servers**
+
+- Calendar servers (CalDAV) are now on as a read-only preview, where v0.17.1 needed
+  `MAILCRAFT_DAV=1`. Nothing is asked until one is set up for an account; `MAILCRAFT_DAV=0` turns
+  it off. The password goes only to the origin that challenged for it, over TLS.
+- A personal Microsoft account (Outlook.com) sends through `smtp-mail.outlook.com:587` with a
+  token for `SMTP.Send` alone; STARTTLS is required. Work and school accounts still send through
+  Graph.
+- A JMAP server that stores mail encrypted may fetch remote pictures for the reader. A failure
+  leaves the placeholder; the picture is never fetched directly instead.
+
+**Local**
+
+- `unsafe_code = "forbid"` still holds, with no new `unsafe` and no new programs run.
+- The mailbox format versions are those of v0.17.1.
+
+**Residual risk**
+
+- As before, the review targeted the paths above, not all 44k added lines. Not read: the
+  internals of sync, EWS and JMAP, keylock's cryptography, Android, iOS and the web app.
 
 ## Review of v0.17.1 (2026-12-13)
 
