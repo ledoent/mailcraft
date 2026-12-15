@@ -11274,6 +11274,11 @@ msgstr "A Microsoft 365 mail Microsoft-fiókként kerül hozzáadásra: beiratko
 msgid "Microsoft 365 or Outlook.com (built in)"
 msgstr "Microsoft 365 vagy Outlook.com (beépített)"
 
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
+msgstr ""
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -26017,12 +26022,6 @@ msgstr "a .pst fájlt csak a számítógépen található mappába importálják
 msgid "a JMAP account's server and address can't be changed once its mail is here: remove it and add the other one"
 msgstr "a JMAP-fiók szervere és címe nem módosítható, ha a posta itt van: távolítsa el és adja hozzá a másikat"
 
-#. what a command says
-#: crates/engine/src/cmd/senders.rs
-#, fuzzy
-msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr "A Microsoft- vagy Exchange-fiók csak annyi más címről küldhet, amennyit a szervere megenged, amit a MailCraft még nem kérdez le"
-
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
@@ -26300,6 +26299,11 @@ msgid "a shared mailbox keeps as much mail offline as the account it is opened t
 msgstr "a megosztott postafiók a megnyitásához használt fiók beállítása szerint tárol leveleket kapcsolat nélküli használatra. Adja meg azt a fiókot."
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+msgid "a shared mailbox sends from its own address only"
+msgstr ""
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a shared mailbox stays under the account it is opened through: move that account"
@@ -26412,6 +26416,11 @@ msgstr "legalább egy címzett hozzáadása"
 #, fuzzy
 msgid "an Encrypted message is open in the window: its text isn't shown to agents, so there is no screenshot until it is closed"
 msgstr "egy titkosított levél van megnyitva az ablakban: a szövege nem jelenik meg az ügynököknek, ezért nincs képernyőkép, amíg be nem zárják"
+
+#. what a command says
+#: crates/engine/src/cmd/senders.rs
+msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27812,9 +27821,8 @@ msgstr "itt csak Exchange-kiszolgálófióknak van online archívuma"
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
-#, fuzzy
-msgid "only an IMAP account sends from other addresses"
-msgstr "csak az IMAP-fiók küldhet más címekről"
+msgid "only an IMAP or Microsoft account sends from other addresses"
+msgstr ""
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs
@@ -32787,6 +32795,14 @@ msgstr "−Bin"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Sorok"
+
+#, fuzzy
+#~ msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
+#~ msgstr "A Microsoft- vagy Exchange-fiók csak annyi más címről küldhet, amennyit a szervere megenged, amit a MailCraft még nem kérdez le"
+
+#, fuzzy
+#~ msgid "only an IMAP account sends from other addresses"
+#~ msgstr "csak az IMAP-fiók küldhet más címekről"
 
 #, fuzzy
 #~ msgid "Saving sends nothing itself. MailCraft then reads the servers on its own. Giving an account other servers can't be undone, and nor can anything done before it."

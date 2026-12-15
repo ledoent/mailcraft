@@ -47,8 +47,13 @@ fn each_account_is_followed_by_its_other_addresses_in_the_folder_panes_order() {
         vec![sender("jorgen@product.example", ""), sender("support@product.example", "Product Support")],
     ));
     let second = mb.add_account(imap("jorgen@home.example", Vec::new()));
-    // A Microsoft account's list is never offered: it sends only from its own address.
+    // A Microsoft account's aliases are offered too (#2576); a shared mailbox's list never is.
     let graph = mb.add_account(Account { kind: AccountKind::Microsoft, ..imap("jorgen@contoso.example", vec![sender("sales@contoso.example", "")]) });
+    let shared = mb.add_account(Account {
+        kind: AccountKind::Microsoft,
+        shared_of: Some(graph),
+        ..imap("team@contoso.example", vec![sender("help@contoso.example", "")])
+    });
     mb.move_account(second, Some(first)).unwrap();
     assert_eq!(
         choices(&mb),
@@ -58,6 +63,8 @@ fn each_account_is_followed_by_its_other_addresses_in_the_folder_panes_order() {
             choice(first, "jorgen@product.example", "Jorgen <jorgen@product.example>"),
             choice(first, "support@product.example", "Product Support <support@product.example>"),
             choice(graph, "", "Jorgen <jorgen@contoso.example>"),
+            choice(graph, "sales@contoso.example", "Jorgen <sales@contoso.example>"),
+            choice(shared, "", "Jorgen <team@contoso.example>"),
         ]
     );
     let list = choices(&mb);

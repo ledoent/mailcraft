@@ -1,0 +1,148 @@
+// SPDX-FileCopyrightText: MailCraft contributors
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! A Microsoft account sends from its mailbox's aliases (#2576): they are its other sender
+//! addresses (#797), offered as From; a draft from one names it to Graph (`from`) once, and again
+//! only when it changes; a message never saved as a draft says it to the send. A shared mailbox and
+//! an Exchange server account take none.
+
+use mailcraft_model::sync::{DraftState, ServerDraft, ServerMessage};
+use mailcraft_model::{Account, AccountKind, Address, FolderKind, Id, Message};
+use serde_json::json;
+
+use crate::Session;
+
+const OWN: &str = "ada@contoso.example";
+const ALIAS: &str = "sales@contoso.example";
+
+/// A Microsoft account that sends from `ALIAS`; its id.
+fn session() -> (Session, Id) {
+    let mut s = Session::empty();
+    let id = s.run("account.add", &json!({"email": OWN, "displayName": "Ada", "kind": "microsoft"})).unwrap()["id"].as_u64().unwrap();
+    s.run("account.setSenderAddresses", &json!({"id": id, "addresses": [{"email": ALIAS, "displayName": "Ada at Sales"}]})).unwrap();
+    (s, id)
+}
+
+#[test]
+fn a_microsoft_account_takes_its_aliases_and_offers_them_as_from() {
+    let (mut s, id) = session();
+    let shown = s.run("account.senderAddresses", &json!({"id": id})).unwrap();
+    assert_eq!(shown["takes"], true);
+    assert_eq!(shown["addresses"], json!([{"email": ALIAS, "displayName": "Ada at Sales"}]));
+    s.run("mail.new", &json!({"account": id, "from": "Sales@Contoso.example"})).unwrap();
+    assert_eq!(s.compose.as_ref().unwrap().from, ALIAS, "as the account keeps it");
+    assert!(s.run("compose.set", &json!({"from": "boss@contoso.example"})).is_err(), "not one of the account's");
+}
+
+#[test]
+fn a_shared_mailbox_and_an_exchange_server_account_take_none() {
+    let mut s = Session::empty();
+    let owner = s.run("account.add", &json!({"email": OWN, "kind": "microsoft"})).unwrap()["id"].as_u64().unwrap();
+    s.mailbox.accounts.push(Account {
+        id: 900,
+        email: "team@contoso.example".into(),
+        kind: AccountKind::Microsoft,
+        shared_of: Some(owner),
+        ..Default::default()
+    });
+    let why = s.run("account.setSenderAddresses", &json!({"id": 900, "addresses": [{"email": ALIAS}]})).unwrap_err().to_string();
+    assert!(why.contains("shared mailbox"), "{why}");
+    assert_eq!(s.run("account.senderAddresses", &json!({"id": 900})).unwrap()["takes"], false);
+    let ews = json!({"email": "ada@example.org", "kind": "exchange", "ews": {"url": "https://mail.example.org/EWS/Exchange.asmx"}});
+    let exchange = s.run("account.add", &ews).unwrap()["id"].as_u64().unwrap();
+    let why = s.run("account.setSenderAddresses", &json!({"id": exchange, "addresses": [{"email": "sales@example.org"}]})).unwrap_err().to_string();
+    assert!(why.contains("Exchange"), "{why}");
+    // (An empty list is never refused.)
+    s.run("account.setSenderAddresses", &json!({"id": exchange, "addresses": []})).unwrap();
+}
+
+/// A draft of `account` from `from`, saved here; what the server last had of it, `synced`.
+fn draft(account: Id, from: &str, synced: Option<DraftState>) -> Message {
+    Message {
+        id: 7,
+        account,
+        draft: true,
+        from: Address::new("Ada", from),
+        to: vec![Address::new("Kit", "kit@example.net")],
+        subject: "Quote".into(),
+        server: synced.is_some().then(|| ServerMessage { id: "AAkD7".into(), ..Default::default() }),
+        server_draft: Some(ServerDraft { marker: "mc-7".into(), synced, pending: true, saves: 1, ..Default::default() }),
+        ..Default::default()
+    }
+}
+
+#[test]
+fn a_draft_names_who_it_is_from_only_for_an_alias_or_a_change() {
+    let up = |m: &Message| super::graph_drafts::draft_up(m, OWN).unwrap().from.map(|a| a.email);
+    // New, from the account's own address: Graph's own default, never named.
+    assert_eq!(up(&draft(1, OWN, None)), None);
+    // New, from the alias: named.
+    assert_eq!(up(&draft(1, ALIAS, None)).as_deref(), Some(ALIAS));
+    // The server has it from the alias already: not named again.
+    let from_alias = DraftState::of(&draft(1, ALIAS, None));
+    assert_eq!(up(&draft(1, ALIAS, Some(from_alias.clone()))), None);
+    assert_eq!(up(&draft(1, "SALES@contoso.example", Some(from_alias.clone()))), None, "in any letter case");
+    // Changed back to the account's own address: named, so the server's draft says so too.
+    assert_eq!(up(&draft(1, OWN, Some(from_alias))).as_deref(), Some(OWN));
+    // Kept before the From was written down: taken for the account's own.
+    let before = DraftState { from: String::new(), ..DraftState::of(&draft(1, OWN, None)) };
+    assert_eq!(up(&draft(1, OWN, Some(before.clone()))), None);
+    assert_eq!(up(&draft(1, ALIAS, Some(before))).as_deref(), Some(ALIAS));
+    // Sent, a draft goes up whole: an alias is named whatever the server had.
+    let whole = |m: &Message| super::graph_drafts::draft_up_whole(m, OWN).unwrap().from.map(|a| a.email);
+    assert_eq!(whole(&draft(1, ALIAS, Some(DraftState::of(&draft(1, ALIAS, None))))).as_deref(), Some(ALIAS));
+    assert_eq!(whole(&draft(1, OWN, Some(DraftState::of(&draft(1, OWN, None))))), None);
+}
+
+#[test]
+fn a_message_from_an_alias_tells_the_send_so() {
+    let (mut s, a) = session();
+    for from in [ALIAS, OWN] {
+        s.run("mail.new", &json!({"account": a, "from": from, "to": "kit@example.net", "subject": from, "body": "Hello."})).unwrap();
+        s.run("compose.send", &json!({})).unwrap();
+    }
+    let outbox = s.mailbox.folder_of_kind(a, FolderKind::Outbox).unwrap();
+    assert_eq!(s.mailbox.messages_in(outbox).count(), 2);
+    let sends = crate::cmd::graph_send::sends(&s, a);
+    let from_of = |subject: &str| {
+        let up = sends.iter().find(|u| u.mime.as_ref().is_some_and(|m| m.subject == subject)).unwrap();
+        up.from.as_ref().map(|f| (f.name.clone(), f.email.clone()))
+    };
+    assert_eq!(from_of(ALIAS), Some(("Ada at Sales".to_string(), ALIAS.to_string())));
+    assert_eq!(from_of(OWN), None, "the mailbox's own address goes as it always has");
+}
+
+#[test]
+fn an_address_that_is_only_written_in_from_is_never_named_to_microsoft() {
+    let (mut s, a) = session();
+    let outbox = s.mailbox.folder_of_kind(a, FolderKind::Outbox).unwrap();
+    // A message put in the Outbox from elsewhere, from somebody else's address.
+    let m = Message {
+        account: a,
+        folder: outbox,
+        from: Address::new("Boss", "boss@contoso.example"),
+        to: vec![Address::new("Kit", "kit@example.net")],
+        subject: "Planted".into(),
+        ..Default::default()
+    };
+    s.mailbox.add_message(m).unwrap();
+    let sends = crate::cmd::graph_send::sends(&s, a);
+    assert!(sends.iter().all(|u| u.from.is_none()), "{sends:?}");
+}
+
+#[test]
+fn a_reply_to_mail_sent_to_the_alias_is_from_the_alias() {
+    let (mut s, a) = session();
+    let inbox = s.mailbox.folder_of_kind(a, FolderKind::Inbox).unwrap();
+    let m = Message {
+        account: a,
+        folder: inbox,
+        from: Address::new("Kit", "kit@example.net"),
+        to: vec![Address::new("", ALIAS)],
+        subject: "Prices".into(),
+        message_id: "2576.1@example.net".into(),
+        ..Default::default()
+    };
+    let id = s.mailbox.add_message(m).unwrap();
+    s.run("mail.reply", &json!({"id": id})).unwrap();
+    assert_eq!(s.compose.as_ref().unwrap().from, ALIAS);
+}

@@ -327,7 +327,7 @@ fn the_outbox_send_keeps_the_zone_it_was_asked_for() {
     message.id = 9;
     let local = mailcraft_time::local_offset_minutes(message.date);
     let offset = if local == 330 { -330 } else { 330 };
-    let options = crate::graph::SendOptions { offset_minutes: Some(offset) };
+    let options = crate::graph::SendOptions { offset_minutes: Some(offset), ..Default::default() };
     crate::graph::send_recording_at(&server.url(), TOKEN, &message, &options, &mut Vec::new()).unwrap();
     let state = server.state();
     let post = state

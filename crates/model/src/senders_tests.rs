@@ -88,13 +88,21 @@ fn only_an_imap_account_uses_them_and_only_those_that_are_addresses() {
     // One a file wrote that isn't an address is never used.
     a.sender_addresses.push(sender("bad\r\n@example.org", ""));
     assert_eq!(a.sender_addresses().count(), 2);
-    for kind in [AccountKind::Local, AccountKind::Microsoft, AccountKind::Jmap, AccountKind::Exchange, AccountKind::Unknown] {
+    // A Microsoft account's mailbox has its aliases (#2576).
+    let microsoft = Account { kind: AccountKind::Microsoft, ..ada() };
+    assert!(microsoft.takes_sender_addresses());
+    assert_eq!(microsoft.sender_addresses().count(), 2);
+    assert_eq!(microsoft.from_address("support@product.example"), Address::new("Product Support", "Support@Product.example"));
+    for kind in [AccountKind::Local, AccountKind::Jmap, AccountKind::Exchange, AccountKind::Unknown] {
         let other = Account { kind, ..ada() };
         assert_eq!(other.sender_addresses().count(), 0, "{kind:?}");
         assert_eq!(other.from_address("support@product.example"), other.address());
     }
-    let shared = Account { shared_of: Some(9), ..ada() };
-    assert!(!shared.takes_sender_addresses());
+    for kind in [AccountKind::Imap, AccountKind::Microsoft] {
+        let shared = Account { kind, shared_of: Some(9), ..ada() };
+        assert!(!shared.takes_sender_addresses(), "{kind:?}");
+        assert_eq!(shared.sender_addresses().count(), 0, "{kind:?}");
+    }
 }
 
 #[test]

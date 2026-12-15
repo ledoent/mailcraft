@@ -11293,6 +11293,11 @@ msgstr "Microsoft 365-ის ფოსტა Microsoft-ის ანგარი
 msgid "Microsoft 365 or Outlook.com (built in)"
 msgstr "Microsoft 365 ან Outlook.com (ჩაშენებული)"
 
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
+msgstr ""
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -26057,12 +26062,6 @@ msgstr ".pst ფაილი შემოდის მხოლოდ ამ კ
 msgid "a JMAP account's server and address can't be changed once its mail is here: remove it and add the other one"
 msgstr "JMAP ანგარიშის სერვერისა და მისამართის შეცვლა შეუძლებელია, როცა მისი ფოსტა უკვე აქაა: წაშალეთ ეს ანგარიში და დაამატეთ ახალი"
 
-#. what a command says
-#: crates/engine/src/cmd/senders.rs
-#, fuzzy
-msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr "Microsoft-ის ან Exchange-ის ანგარიში სხვა მისამართებიდან მხოლოდ სერვერის ნებართვით აგზავნის, რომელსაც MailCraft ჯერ არ ითხოვს"
-
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
@@ -26340,6 +26339,11 @@ msgid "a shared mailbox keeps as much mail offline as the account it is opened t
 msgstr "საერთო საფოსტო ყუთი ოფლაინ იმდენ ფოსტას ინახავს, რამდენსაც ანგარიში, რომლითაც ის არის გახსნილი: მიუთითეთ ის ანგარიში"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+msgid "a shared mailbox sends from its own address only"
+msgstr ""
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a shared mailbox stays under the account it is opened through: move that account"
@@ -26452,6 +26456,11 @@ msgstr "დაამატეთ ერთი მიმღები მაინ
 #, fuzzy
 msgid "an Encrypted message is open in the window: its text isn't shown to agents, so there is no screenshot until it is closed"
 msgstr "ფანჯარაში ღიაა დაშიფრული წერილი: მისი ტექსტი აგენტებს არ ეჩვენებათ, ამიტომ ეკრანის ანაბეჭდი არ არსებობს, სანამ ის არ დაიხურება"
+
+#. what a command says
+#: crates/engine/src/cmd/senders.rs
+msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27852,9 +27861,8 @@ msgstr "აქ ონლაინ არქივი მხოლოდ Exchange
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
-#, fuzzy
-msgid "only an IMAP account sends from other addresses"
-msgstr "სხვა მისამართებიდან მხოლოდ IMAP ანგარიში აგზავნის"
+msgid "only an IMAP or Microsoft account sends from other addresses"
+msgstr ""
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs
@@ -32827,6 +32835,14 @@ msgstr "−Bin"
 #, fuzzy
 msgid "−Lines"
 msgstr "−სტრ."
+
+#, fuzzy
+#~ msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
+#~ msgstr "Microsoft-ის ან Exchange-ის ანგარიში სხვა მისამართებიდან მხოლოდ სერვერის ნებართვით აგზავნის, რომელსაც MailCraft ჯერ არ ითხოვს"
+
+#, fuzzy
+#~ msgid "only an IMAP account sends from other addresses"
+#~ msgstr "სხვა მისამართებიდან მხოლოდ IMAP ანგარიში აგზავნის"
 
 #, fuzzy
 #~ msgid "Saving sends nothing itself. MailCraft then reads the servers on its own. Giving an account other servers can't be undone, and nor can anything done before it."

@@ -11296,6 +11296,11 @@ msgstr "Microsoft 365 postası bir Microsoft hesabı olarak eklenir: tarayıcın
 msgid "Microsoft 365 or Outlook.com (built in)"
 msgstr "Microsoft 365 veya Outlook.com (yerleşik)"
 
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
+msgstr ""
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -26059,12 +26064,6 @@ msgstr "bir .pst dosyası yalnızca bu bilgisayardaki bir klasöre içe aktarıl
 msgid "a JMAP account's server and address can't be changed once its mail is here: remove it and add the other one"
 msgstr "bir JMAP hesabının postaları buraya geldikten sonra sunucusu ve adresi değiştirilemez: hesabı kaldırıp diğerini ekleyin"
 
-#. what a command says
-#: crates/engine/src/cmd/senders.rs
-#, fuzzy
-msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr "bir Microsoft veya Exchange hesabı, yalnızca sunucusunun izin verdiği ölçüde başka adreslerden gönderim yapar; MailCraft bunu henüz istemiyor"
-
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
@@ -26342,6 +26341,11 @@ msgid "a shared mailbox keeps as much mail offline as the account it is opened t
 msgstr "paylaşılan bir posta kutusu, kendisini açan hesap kadar postayı çevrimdışı tutar: o hesabı belirtin"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+msgid "a shared mailbox sends from its own address only"
+msgstr ""
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a shared mailbox stays under the account it is opened through: move that account"
@@ -26454,6 +26458,11 @@ msgstr "en az bir alıcı ekleyin"
 #, fuzzy
 msgid "an Encrypted message is open in the window: its text isn't shown to agents, so there is no screenshot until it is closed"
 msgstr "pencerede Şifreli bir ileti açık: metni aracılara gösterilmez, bu yüzden o kapatılana kadar ekran görüntüsü yok"
+
+#. what a command says
+#: crates/engine/src/cmd/senders.rs
+msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27853,9 +27862,8 @@ msgstr "burada yalnızca Exchange sunucusu hesabının çevrimiçi arşivi olabi
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
-#, fuzzy
-msgid "only an IMAP account sends from other addresses"
-msgstr "yalnızca bir IMAP hesabı başka adreslerden gönderim yapabilir"
+msgid "only an IMAP or Microsoft account sends from other addresses"
+msgstr ""
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs
@@ -32827,6 +32835,14 @@ msgstr "−İkili"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Satır"
+
+#, fuzzy
+#~ msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
+#~ msgstr "bir Microsoft veya Exchange hesabı, yalnızca sunucusunun izin verdiği ölçüde başka adreslerden gönderim yapar; MailCraft bunu henüz istemiyor"
+
+#, fuzzy
+#~ msgid "only an IMAP account sends from other addresses"
+#~ msgstr "yalnızca bir IMAP hesabı başka adreslerden gönderim yapabilir"
 
 #, fuzzy
 #~ msgid "Saving sends nothing itself. MailCraft then reads the servers on its own. Giving an account other servers can't be undone, and nor can anything done before it."

@@ -581,7 +581,9 @@ fn graph_sending_reserving(
             continue;
         }
         let mut went = Vec::new();
-        let sent = graph::send_recorded(&access, message, &graph::SendOptions::default(), &mut went);
+        // (From one of the mailbox's aliases, #2576: Graph is told so.)
+        let from_alias = request.account.sender_address(&message.from.email).map(|_| message.from.clone());
+        let sent = graph::send_recorded(&access, message, &graph::SendOptions { from_alias, ..Default::default() }, &mut went);
         // Those Bcc recipients who had their message are remembered, and a retry gives them no more.
         let went_already = sent.is_err() && !went.is_empty();
         if went_already {
