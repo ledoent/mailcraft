@@ -97,6 +97,8 @@ mod folder_properties_tests;
 pub mod followup;
 #[cfg(test)]
 mod followup_tests;
+#[cfg(test)]
+mod foreign_picture_cid_tests;
 pub mod format;
 #[cfg(test)]
 mod format_tests;
