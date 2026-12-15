@@ -112,7 +112,7 @@ fn assert_no_token(error: &NetError) {
 #[test]
 fn a_message_goes_to_graph_in_base64() {
     let server = FakeHttp::answering(ACCEPTED.to_vec());
-    send_at(&server.url(""), TOKEN, &message(), &SendOptions { offset_minutes: Some(120) }).unwrap();
+    send_at(&server.url(""), TOKEN, &message(), &SendOptions { offset_minutes: Some(120), ..Default::default() }).unwrap();
     assert_eq!(server.asked(), 1);
     let request = server.request(0);
     assert!(request.starts_with("POST /v1.0/me/sendMail HTTP/1.1\r\n"), "{request}");

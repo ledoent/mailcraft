@@ -23,7 +23,7 @@ fn answer() -> Message {
 #[test]
 fn a_draft_the_server_hasnt_got_says_what_it_answers() {
     let m = answer();
-    for up in [draft_up(&m).unwrap(), draft_up_whole(&m).unwrap()] {
+    for up in [draft_up(&m, &m.from.email).unwrap(), draft_up_whole(&m, &m.from.email).unwrap()] {
         assert!(up.id.is_empty());
         assert_eq!(up.in_reply_to, "agenda-2@example.org");
         assert_eq!(up.references, ["agenda-1@example.org", "agenda-2@example.org"]);
@@ -33,7 +33,7 @@ fn a_draft_the_server_hasnt_got_says_what_it_answers() {
 #[test]
 fn a_draft_the_server_has_says_nothing_of_it_again() {
     let m = Message { server: Some(ServerMessage { id: "AAkA-draft".into(), ..Default::default() }), ..answer() };
-    for up in [draft_up(&m).unwrap(), draft_up_whole(&m).unwrap()] {
+    for up in [draft_up(&m, &m.from.email).unwrap(), draft_up_whole(&m, &m.from.email).unwrap()] {
         assert_eq!(up.id, "AAkA-draft");
         assert!(up.in_reply_to.is_empty() && up.references.is_empty());
     }

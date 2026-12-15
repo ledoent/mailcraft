@@ -18,9 +18,9 @@ pub fn specs() -> Vec<CommandSpec> {
     vec![
         CommandSpec::new("account.senderAddresses", "Sender Addresses", "File › Account Settings", list)
             .pure()
-            .params(r#"{"id": number} — the account's own address and its other sender addresses: {"email", "displayName", "addresses": [{"email", "displayName"?, "signature"?, "kind": "alias" | "sendAs"}], "takes": bool (whether it sends from them: an IMAP account; not a Microsoft, Exchange or JMAP account, nor a shared mailbox), "fromServer": bool (whether they are the identities its server lists, read on Send/Receive, each an alias: a JMAP account), "told": [string] (other addresses its calendar server says are the owner's: left out of a Reply All too, never sent from)}"#),
+            .params(r#"{"id": number} — the account's own address and its other sender addresses: {"email", "displayName", "addresses": [{"email", "displayName"?, "signature"?, "kind": "alias" | "sendAs"}], "takes": bool (whether it sends from them: an IMAP account, or a Microsoft account's own mailbox; not an Exchange server or JMAP account, nor a shared mailbox), "fromServer": bool (whether they are the identities its server lists, read on Send/Receive, each an alias: a JMAP account), "told": [string] (other addresses its calendar server says are the owner's: left out of a Reply All too, never sent from)}"#),
         CommandSpec::new("account.setSenderAddresses", "Set Sender Addresses", "File › Account Settings", set).params(
-            r#"{"id": number, "addresses": [{"email": string, "displayName"?: string (default: the account's), "signature"?: string (a signature's name, for its new messages, replies and forwards; default: the account's), "kind"?: "alias" | "sendAs" (default: "alias")}]} — the other addresses an IMAP account sends from over the same sign-in, in place of those it had; at most 50, each an address once, never the account's own. An alias is another address of the owner's own mailbox and counts as the owner's own (left out of a Reply All, as the account's own address is); a send-as address belongs to others (a distribution list, a group, another person's mailbox) and is only offered in From. A new message is from the account's own address unless From says otherwise; a reply or forward is from the alias the original was sent to (its To, then Cc, then its X-Original-To and Delivered-To headers), and from the account's own address when it was sent to a send-as address. Answers as account.senderAddresses, without `told`"#,
+            r#"{"id": number, "addresses": [{"email": string, "displayName"?: string (default: the account's), "signature"?: string (a signature's name, for its new messages, replies and forwards; default: the account's), "kind"?: "alias" | "sendAs" (default: "alias")}]} — the other addresses an IMAP account sends from over the same sign-in, or a Microsoft account's (Microsoft 365 sends from an alias when the organisation allows sending from aliases, otherwise from the mailbox's own address, and as a send-as address only when the mailbox has permission to send as it), in place of those it had; at most 50, each an address once, never the account's own. An alias is another address of the owner's own mailbox and counts as the owner's own (left out of a Reply All, as the account's own address is); a send-as address belongs to others (a distribution list, a group, another person's mailbox) and is only offered in From. A new message is from the account's own address unless From says otherwise; a reply or forward is from the alias the original was sent to (its To, then Cc, then its X-Original-To and Delivered-To headers), and from the account's own address when it was sent to a send-as address. Answers as account.senderAddresses, without `told`"#,
         ),
     ]
 }
@@ -85,11 +85,12 @@ fn set(s: &mut Session, v: &Value) -> CmdResult {
     // server keeps (#2377).
     if (!typed.is_empty() && !a.takes_sender_addresses()) || a.sender_addresses_from_server() {
         return Err(match a.kind {
-            AccountKind::Microsoft | AccountKind::Exchange => {
-                failed!("a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet")
+            _ if a.is_shared() => failed!("a shared mailbox sends from its own address only"),
+            AccountKind::Exchange => {
+                failed!("an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet")
             }
             AccountKind::Jmap => failed!("a JMAP account sends from the addresses its server lists, which come with Send/Receive"),
-            _ => failed!("only an IMAP account sends from other addresses"),
+            _ => failed!("only an IMAP or Microsoft account sends from other addresses"),
         });
     }
     let mut kept = clean_sender_addresses(&a.email, &typed).map_err(|problem| match problem {

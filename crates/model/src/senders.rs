@@ -11,11 +11,14 @@
 //!   a spoofer too, may send mail from it, and a reply to mail sent to it is from the account's
 //!   own address.
 //!
-//! An account kept in step by IMAP and sending through SMTP has them as the owner types them
-//! ([`Account::takes_sender_addresses`]), and a JMAP account as its server lists them, its
-//! identities (RFC 8621 §6, [`Account::sender_addresses_from_server`], #2377), each an alias. A Microsoft account
-//! sends as another address only with a permission its server gives, which this does not ask
-//! for. Another account's list is kept in its file as it is and never used.
+//! An account kept in step by IMAP and sending through SMTP has them as the owner types them, and
+//! so does a Microsoft account (#2576): the aliases of its mailbox, which Microsoft 365 sends from
+//! when the organisation allows sending from aliases (otherwise it sends from the mailbox's own
+//! address), and an address the mailbox may send as, such as a distribution list (#1313)
+//! ([`Account::takes_sender_addresses`]). A JMAP account has them as its server lists them, its
+//! identities (RFC 8621 §6, [`Account::sender_addresses_from_server`], #2377), each an alias. Not a
+//! shared mailbox nor an Exchange server account: another account's list is kept in its file as it
+//! is and never used.
 
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Deserializer, Serialize};
@@ -149,9 +152,10 @@ impl Account {
     }
 
     /// Whether the account sends from other addresses of its own: one kept in step by IMAP that
-    /// sends through SMTP.
+    /// sends through SMTP, or a Microsoft account's own mailbox (its aliases, #2576). Never a
+    /// shared mailbox.
     pub fn takes_sender_addresses(&self) -> bool {
-        self.kind == AccountKind::Imap && !self.is_shared()
+        matches!(self.kind, AccountKind::Imap | AccountKind::Microsoft) && !self.is_shared()
     }
 
     /// Whether the account's other sender addresses are the server's: a JMAP account sends as the

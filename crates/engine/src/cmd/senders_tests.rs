@@ -87,12 +87,12 @@ fn the_list_is_kept_checked_and_answered() {
 }
 
 #[test]
-fn a_microsoft_account_takes_none() {
+fn a_microsoft_account_takes_its_aliases() {
     let mut s = Session::empty();
     let id = s.run("account.add", &json!({"email": "ada@contoso.example", "kind": "microsoft"})).unwrap()["id"].as_u64().unwrap();
-    let why = s.run("account.setSenderAddresses", &json!({"id": id, "addresses": [{"email": "sales@contoso.example"}]})).unwrap_err().to_string();
-    assert!(why.contains("Microsoft"), "{why}");
-    assert_eq!(s.run("account.senderAddresses", &json!({"id": id})).unwrap()["takes"], false);
+    // (#2576: the mailbox's aliases. More in `graph_alias_tests`.)
+    s.run("account.setSenderAddresses", &json!({"id": id, "addresses": [{"email": "sales@contoso.example"}]})).unwrap();
+    assert_eq!(s.run("account.senderAddresses", &json!({"id": id})).unwrap()["takes"], true);
     s.run("account.setSenderAddresses", &json!({"id": id, "addresses": []})).unwrap();
 }
 

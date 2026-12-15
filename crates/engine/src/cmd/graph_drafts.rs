@@ -9,7 +9,9 @@
 //! taken in by the draft's id here and its marker: the server's id, what went up, its change key.
 //! A draft saved again while its run was under way stays pending for the next one.
 
-use mailcraft_model::sync::{AttachmentUp, AttachmentsUp, DraftBody, DraftDone, DraftState, DraftUp, ServerDraft, ServerMessage, fingerprint};
+use mailcraft_model::sync::{
+    AttachmentUp, AttachmentsUp, DraftBody, DraftDone, DraftState, DraftUp, ServerDraft, ServerMessage, fingerprint, from_differs,
+};
 use mailcraft_model::{FolderKind, Id, Mailbox, Message, Queued};
 
 use crate::Session;
@@ -19,6 +21,7 @@ pub fn draft_changes(s: &Session, account: Id, limit: usize) -> (Vec<DraftUp>, u
     let mut waiting: Vec<&Message> = waiting(&s.mailbox, account).map(|(m, _)| m).collect();
     waiting.sort_by_key(|m| m.id);
     let count = waiting.len();
+    let own = s.mailbox.account(account).map(|a| a.email.clone()).unwrap_or_default();
     // Compared and sent whole: a draft's body and files kept on disk (R6.1) are read for it, so
     // that it neither looks changed nor goes up empty. One that can't be read waits for the next
     // run: what it says in place of its text never goes over what the server has.
@@ -27,7 +30,7 @@ pub fn draft_changes(s: &Session, account: Id, limit: usize) -> (Vec<DraftUp>, u
         .into_iter()
         .filter_map(|m| s.loaded_to_send(m.id).inspect_err(|e| log::warn!("draft {} waits to go up: {e}", m.id)).ok())
         .take(limit)
-        .filter_map(|m| draft_up(&m))
+        .filter_map(|m| draft_up(&m, &own))
         .collect();
     (ups, count)
 }
@@ -61,8 +64,9 @@ fn to_be_encrypted(m: &Message) -> bool {
     m.encrypt == Some(true) || m.encrypt_with.is_some()
 }
 
-/// What of `m` goes up: what differs from what the server last had.
-pub fn draft_up(m: &Message) -> Option<DraftUp> {
+/// What of `m` goes up: what differs from what the server last had. `own` is the address of the
+/// account's mailbox: a draft from it never names its From (#2576).
+pub fn draft_up(m: &Message, own: &str) -> Option<DraftUp> {
     let sd = m.server_draft.as_ref()?;
     let id = m.server.as_ref().filter(|s| !s.gone).map(|s| s.id.clone()).unwrap_or_default();
     // A draft already on the server can be turned off before its baseline is stored. One the
@@ -92,6 +96,8 @@ pub fn draft_up(m: &Message) -> Option<DraftUp> {
         change_key: m.server.as_ref().filter(|s| !s.gone).map(|s| s.change_key.clone()).unwrap_or_default(),
         saves: sd.saves,
         subject: differs(&|was| was.subject == now.subject).then(|| m.subject.clone()),
+        // (One the server never had says who it is from only when that is an alias.)
+        from: from_up(m, synced.map(|was| was.from.as_str()), own),
         body: differs(&|was| was.body == now.body).then(|| DraftBody::of(m)),
         to: differs(&|was| was.to == now.to).then(|| m.to.clone()),
         cc: differs(&|was| was.cc == now.cc).then(|| m.cc.clone()),
@@ -116,11 +122,13 @@ pub fn draft_up(m: &Message) -> Option<DraftUp> {
 /// whole set of attachments, whatever the server last had. What was changed on the server since
 /// (a Bcc, the body, an attachment added) is written over before the draft is sent, never sent
 /// (AU2-14). `None` when `m` is no draft of the server's.
-pub fn draft_up_whole(m: &Message) -> Option<DraftUp> {
-    let up = draft_up(m)?;
+pub fn draft_up_whole(m: &Message, own: &str) -> Option<DraftUp> {
+    let up = draft_up(m, own)?;
     let synced = m.server_draft.as_ref().and_then(|sd| sd.synced.as_ref()).map(|was| was.attachments.clone()).unwrap_or_default();
     Some(DraftUp {
         subject: Some(m.subject.clone()),
+        // (Who it is from goes whole too, unless it is the account's own and always was.)
+        from: from_up(m, Some(""), own).or(up.from),
         body: Some(DraftBody::of(m)),
         to: Some(m.to.clone()),
         cc: Some(m.cc.clone()),
@@ -132,6 +140,14 @@ pub fn draft_up_whole(m: &Message) -> Option<DraftUp> {
         attachments: Some(up.attachments.unwrap_or_else(|| AttachmentsUp { here: m.attachments.iter().map(AttachmentUp::of).collect(), synced })),
         ..up
     })
+}
+
+/// Who `m` is from, for the server, when that says something to it (#2576): an alias of the
+/// mailbox that `was` (what the server last had; `None` for a draft it never had) doesn't say,
+/// or the mailbox's own address `own` again after an alias.
+fn from_up(m: &Message, was: Option<&str>, own: &str) -> Option<mailcraft_model::Address> {
+    let now = m.from.email.as_str();
+    from_differs(was.unwrap_or(""), now, own).then(|| m.from.clone())
 }
 
 /// A marker for a draft: a value used once, of the mailbox's own tag ([`Mailbox::draft_tag`]),
@@ -556,7 +572,7 @@ mod tests {
         assert_eq!(again.message_id, first.message_id);
         let sd2 = again.server_draft.clone().unwrap();
         assert_eq!((sd2.marker.as_str(), sd2.saves, sd2.pending), (sd.marker.as_str(), 2, true));
-        let up = super::draft_up(again).unwrap();
+        let up = super::draft_up(again, &again.from.email).unwrap();
         assert_eq!((up.id.as_str(), up.subject.as_deref()), ("AAkA-draft", Some("Two")));
     }
 }

@@ -671,7 +671,7 @@ fn a_microsoft_account_sends_the_picture_up_as_an_inline_attachment() {
     // Saved as a draft: it goes up as a draft of the server's, the picture an inline attachment.
     run(&mut s, "compose.saveDraft", json!({}));
     let saved = compose(&s).draft.expect("saved");
-    let draft = super::graph_drafts::draft_up_whole(s.mailbox.message(saved).unwrap()).expect("a draft goes up whole");
+    let draft = s.mailbox.message(saved).and_then(|m| super::graph_drafts::draft_up_whole(m, &m.from.email)).expect("a draft goes up whole");
     let here = draft.attachments.clone().expect("with its attachments").here;
     let pic = here.iter().find(|a| a.inline).expect("the picture is an inline attachment");
     assert!(pic.content_id.starts_with("pic-") && pic.mime == "image/png" && pic.name == "chart.png" && pic.data.starts_with(b"\x89PNG"), "{pic:?}");

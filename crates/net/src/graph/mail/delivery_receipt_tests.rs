@@ -73,7 +73,7 @@ fn a_refused_receipt_draft_keeps_its_mime_out_of_the_error() {
         }
     });
     let graph = crate::graph::Graph::at(&server.url(""), TOKEN).unwrap();
-    let error = super::send_with_receipt(&graph, 9, &message, &body, "", &mut Default::default()).unwrap_err();
+    let error = super::send_stamped(&graph, 9, &message, &body, "", super::Stamp { receipt: true, from: None }, &mut Default::default()).unwrap_err();
     let request = server.request(server.asked() - 1);
     assert!(request.starts_with("POST /v1.0/me/messages "), "{request}");
     assert_eq!(request.split_once("\r\n\r\n").unwrap().1, body);
@@ -350,7 +350,7 @@ fn the_outbox_send_keeps_the_zone_it_was_asked_for() {
     message.id = 9;
     let local = mailcraft_time::local_offset_minutes(message.date);
     let offset = if local == 330 { -330 } else { 330 };
-    let options = crate::graph::SendOptions { offset_minutes: Some(offset) };
+    let options = crate::graph::SendOptions { offset_minutes: Some(offset), ..Default::default() };
     crate::graph::send_recording_at(&server.url(), TOKEN, &message, &options, &mut Vec::new()).unwrap();
     let state = server.state();
     let post = state

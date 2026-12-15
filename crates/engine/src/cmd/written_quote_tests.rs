@@ -224,7 +224,7 @@ fn a_microsoft_account_takes_the_pictures_up_as_inline_attachments() {
     // Saved as a draft: the server's draft gets the picture as an inline attachment of its own.
     run(&mut s, "compose.saveDraft", json!({}));
     let saved = compose(&s).draft.expect("saved");
-    let draft = super::graph_drafts::draft_up_whole(s.mailbox.message(saved).unwrap()).expect("a draft goes up whole");
+    let draft = s.mailbox.message(saved).and_then(|m| super::graph_drafts::draft_up_whole(m, &m.from.email)).expect("a draft goes up whole");
     let here = draft.attachments.clone().expect("with its attachments").here;
     let up = here.iter().find(|a| a.content_id == pic.content_id).expect("the picture goes up");
     assert!(up.inline && up.mime == "image/png" && up.data.as_slice() == pic.data.as_slice(), "{up:?}");
