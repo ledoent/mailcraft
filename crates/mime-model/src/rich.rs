@@ -461,6 +461,11 @@ pub fn from_quote_with_pictures(html: &str, claim: &mut dyn FnMut(&ImgRef) -> Op
 /// ([`Reader::paragraph`]). No more pictures are taken than a text can hold
 /// ([`mailcraft_model::rich::MAX_CHARS`], one each); a picture past them is left out, as one
 /// `claim` does not take.
+///
+/// Only an `<img>` tag the reading after this finds is looked at ([`next_img`]), and it ends where
+/// that reading ends it. One in an HTML comment, in another tag's quoted value or in a `<style>`
+/// shows nothing, and `claim` is never asked about it: a picture taken for it would carry that
+/// tag's `alt` and `width` to an `<img>` the text shows later under the same Content-ID (#2579).
 fn mark_pictures(html: &str, claim: &mut dyn FnMut(&ImgRef) -> Option<u32>) -> (String, Claimed) {
     // No more than the reading after this looks at.
     let html = cut(html, mailcraft_html::MAX_INPUT_WITH_PICTURES).replace(OBJECT, "");
@@ -468,24 +473,15 @@ fn mark_pictures(html: &str, claim: &mut dyn FnMut(&ImgRef) -> Option<u32>) -> (
     let (mut out, mut at) = (String::with_capacity(html.len()), 0usize);
     let mut claimed = Claimed::new();
     let mut taken = 0usize;
-    while let Some(start) = lower.get(at..).and_then(|rest| rest.find("<img")).map(|rel| at + rel) {
+    while let Some(start) = next_img(&lower, at) {
         let after = start + 4;
-        let boundary = html.as_bytes().get(after).is_some_and(|b| b.is_ascii_whitespace() || matches!(b, b'/' | b'>'));
-        let end = if boundary { tag_end(&html, after, MAX_TAG) } else { Err(after) };
-        let end = match end {
-            Ok(end) => end,
-            Err(looked) => {
-                // Not a tag of its own (`<imgx>`) or not closed in time: kept as it is, with what
-                // was looked through for its end, which isn't looked through again.
-                let mut skip = looked.max(after);
-                while !html.is_char_boundary(skip) {
-                    skip = skip.saturating_sub(1);
-                }
-                out.push_str(html.get(at..skip).unwrap_or(""));
-                at = skip;
-                continue;
-            }
-        };
+        let (_, end, closed) = start_tag(lower.as_bytes(), start);
+        if !closed || end.saturating_sub(after) > MAX_TAG {
+            // Never closed, or too long to read for a picture: kept as it is.
+            out.push_str(html.get(at..end).unwrap_or(""));
+            at = end;
+            continue;
+        }
         out.push_str(html.get(at..start).unwrap_or(""));
         let tag = html.get(after..end).unwrap_or("");
         match img_ref(tag).filter(|_| taken < mailcraft_model::rich::MAX_CHARS).and_then(|img| claim(&img)) {
@@ -502,7 +498,132 @@ fn mark_pictures(html: &str, claim: &mut dyn FnMut(&ImgRef) -> Option<u32>) -> (
     (out, claimed)
 }
 
-/// Longest `<img>` tag looked through for its end, in bytes; a longer one is kept as it is.
+/// Where the next `<img>` tag that `mailcraft_html`'s reading of the text finds starts in `lower`
+/// (the HTML in lower case), at or after `from`, where that reading is between two tokens. All
+/// else that starts with `<` is stepped over as its tokenizer (`crates/html/src/tokenizer.rs`)
+/// steps over it: a comment, doctype or processing instruction ([`declaration_end`]); an end tag,
+/// to its first `>`; any other start tag ([`start_tag`]), a quoted value whole, so that
+/// `<div title="<!--">` opens no comment; and the content of an element whose content is not
+/// markup ([`NOT_MARKUP`]), to its end tag. A `<` that starts none of them is text.
+fn next_img(lower: &str, from: usize) -> Option<usize> {
+    let b = lower.as_bytes();
+    let mut at = from;
+    loop {
+        let lt = find_byte(b, at, b'<')?;
+        at = match b.get(lt + 1) {
+            Some(c) if c.is_ascii_alphabetic() => {
+                let (name, end, _) = start_tag(b, lt);
+                if name == b"img" {
+                    return Some(lt);
+                }
+                match NOT_MARKUP.iter().find(|n| n.as_bytes() == name) {
+                    Some(n) => end_tag_at(b, end, n).unwrap_or(b.len()),
+                    None => end,
+                }
+            }
+            Some(b'!' | b'?') => declaration_end(b, lt),
+            Some(b'/') if b.get(lt + 2).is_some_and(|c| c.is_ascii_alphabetic() || *c == b'>') => {
+                find_byte(b, lt + 2, b'>').map_or(b.len(), |i| i + 1)
+            }
+            _ => lt + 1,
+        };
+    }
+}
+
+/// Elements whose content the tokenizer reads as text, not markup, to their end tag: its
+/// `DROPPED` and `RAW_TEXT` (`crates/html/src/tokenizer.rs`).
+const NOT_MARKUP: [&str; 8] = ["script", "style", "title", "iframe", "noembed", "noframes", "textarea", "xmp"];
+
+/// The name of the start tag whose `<` is at `lt` in `b` (the HTML in lower case), just past its
+/// end, and whether a `>` ended it (else it runs to the end of the HTML), read as the tokenizer
+/// reads one (`open_tag` in `crates/html/src/tokenizer.rs`): a value in quotes runs to the same
+/// quote, any other value to white space or `>`.
+fn start_tag(b: &[u8], lt: usize) -> (&[u8], usize, bool) {
+    let space = |i: usize| b.get(i).is_some_and(u8::is_ascii_whitespace);
+    let mut i = lt + 1;
+    while b.get(i).is_some_and(|c| !c.is_ascii_whitespace() && !matches!(c, b'/' | b'>')) {
+        i += 1;
+    }
+    let name = b.get(lt + 1..i).unwrap_or_default();
+    loop {
+        while space(i) || b.get(i) == Some(&b'/') {
+            i += 1;
+        }
+        match b.get(i) {
+            None => return (name, b.len(), false),
+            Some(b'>') => return (name, i + 1, true),
+            Some(_) => {}
+        }
+        // An attribute's name runs to white space, `/`, `>` or `=`; a leading `=` is part of it.
+        i += 1;
+        while b.get(i).is_some_and(|c| !c.is_ascii_whitespace() && !matches!(c, b'/' | b'>' | b'=')) {
+            i += 1;
+        }
+        let mut j = i;
+        while space(j) {
+            j += 1;
+        }
+        if b.get(j) != Some(&b'=') {
+            i = j;
+            continue;
+        }
+        j += 1;
+        while space(j) {
+            j += 1;
+        }
+        i = match b.get(j) {
+            Some(&quote @ (b'"' | b'\'')) => find_byte(b, j + 1, quote).map_or(b.len(), |end| end + 1),
+            _ => {
+                while b.get(j).is_some_and(|c| !c.is_ascii_whitespace() && *c != b'>') {
+                    j += 1;
+                }
+                j
+            }
+        };
+    }
+}
+
+/// Just past the comment, doctype or processing instruction whose `<` is at `lt` in `b`, ended as
+/// the tokenizer ends one (`skip_declaration` in `crates/html/src/tokenizer.rs`): `<!-->` and
+/// `<!--->` where they start, any other comment at the next `-->` (a `--!>` does not end it),
+/// anything else at the next `>`; one never ended runs to the end of the HTML.
+fn declaration_end(b: &[u8], lt: usize) -> usize {
+    let rest = b.get(lt..).unwrap_or_default();
+    if !rest.starts_with(b"<!--") {
+        return find_byte(b, lt, b'>').map_or(b.len(), |i| i + 1);
+    }
+    let body = lt + 4;
+    if rest.get(4) == Some(&b'>') {
+        body + 1
+    } else if rest.get(4..6) == Some(b"->".as_slice()) {
+        body + 2
+    } else {
+        rest.get(4..).and_then(|r| r.windows(3).position(|w| w == b"-->")).map_or(b.len(), |i| body + i + 3)
+    }
+}
+
+/// Where `</name` starts in `b` (the HTML in lower case), at or after `from`, followed by white
+/// space, `/`, `>` or the end: the end of the content of a [`NOT_MARKUP`] element `name`
+/// (`find_end_tag` in `crates/html/src/tokenizer.rs`).
+fn end_tag_at(b: &[u8], from: usize, name: &str) -> Option<usize> {
+    let mut at = from;
+    loop {
+        let lt = find_byte(b, at, b'<')?;
+        let after = lt + 2 + name.len();
+        let named = b.get(lt + 1) == Some(&b'/') && b.get(lt + 2..after) == Some(name.as_bytes());
+        if named && b.get(after).is_none_or(|c| c.is_ascii_whitespace() || matches!(c, b'/' | b'>')) {
+            return Some(lt);
+        }
+        at = lt + 1;
+    }
+}
+
+/// Where the first `byte` in `b` at or after `from` is.
+fn find_byte(b: &[u8], from: usize, byte: u8) -> Option<usize> {
+    b.get(from..)?.iter().position(|c| *c == byte).map(|i| from + i)
+}
+
+/// Longest `<img>` tag read for a picture, in bytes, past `<img`; a longer one is kept as it is.
 const MAX_TAG: usize = 64 * 1024;
 
 /// Longest `<img>` tag looked through when it may hold a `data:` picture: the biggest picture kept,
@@ -1092,6 +1213,8 @@ fn cut(text: &str, max: usize) -> &str {
     text.get(..end).unwrap_or("")
 }
 
+#[cfg(test)]
+mod commented_picture_tests;
 #[cfg(test)]
 mod line_break_tests;
 #[cfg(test)]
