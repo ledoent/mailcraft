@@ -20,6 +20,7 @@ picks:
   - { pr: 2861, ref: origin/feat/2859-dock-unread-badge } # macOS: the Dock icon shows the unread count of the Inboxes
   - { pr: 2863, ref: origin/ledo-bp/2860-v0.17.1, adapted: true } # Dismiss and Snooze of a Microsoft 365 event's reminder reach its server (draft; v0.17.1 lacks main's from_dav/at_address)
   - { pr: 2764, ref: origin/ledo-bp/2764-v0.17.1, adapted: true } # a draft from another program (Outlook) keeps its pictures in the text (v0.17.1 lacks main's #2215 reopened() rework)
+  - { ref: origin/ledo-bp/2576-v0.17.1, adapted: true } # #2576: a Microsoft 365 account sends from its aliases (no PR yet: feat/2576-graph-send-from-alias, opened once tested live; v0.17.1 lacks main's #2603)
 
 # ledo's own commits are those after the LEDO-PICKS marker of `local_from`, by default `target`,
 # so a rebuild keeps them. For a new tag, set it to the branch built last, e.g.
