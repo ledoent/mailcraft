@@ -68,7 +68,7 @@ fn draw(ui: &mut egui::Ui, rig: &mut Rig) {
         Kind::Recipients => {
             let edit = TextEdit::singleline(&mut rig.text).id(id()).desired_width(300.0);
             if menu {
-                crate::compose::recipient_line(ui, &rig.session, id(), edit, false);
+                crate::compose::recipient_line(ui, &rig.session, id(), edit, false, None);
             } else {
                 egui::CompletionPopup::new(id()).show(ui, edit, |_| Vec::new());
             }

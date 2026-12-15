@@ -1737,6 +1737,16 @@ msgstr "他のユーザーの予定表の読み取りを許可"
 msgid "Allow Sending from Shared Mailboxes"
 msgstr "共有メールボックスからの送信を許可"
 
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Allow Suggestions from Your Organisation"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "Allow for {account}"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Accounts.kt
 #, fuzzy
@@ -7249,6 +7259,11 @@ msgstr "フォント サイズ"
 #, fuzzy
 msgid "For IMAP accounts. Microsoft and Exchange server accounts keep mail by Mail to keep offline, in File › Info."
 msgstr "IMAP アカウント用です。Microsoft および Exchange サーバーのアカウントでは、ファイル › 情報 の「オフラインで保持するメール」でメールを保持します。"
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "For a Microsoft 365 work or school account: as you type a name in To, Cc or Bcc, what you have typed is looked up in your organisation's directory through Microsoft Graph, after the suggestions from this computer. Nothing is looked up while this is off."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
@@ -12800,6 +12815,11 @@ msgid "No window shows a message file"
 msgstr "メッセージ ファイルを表示しているウィンドウはありません"
 
 #. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "No work or school account signs in with Microsoft"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 #, fuzzy
 msgid "Nobody has proposed another time."
@@ -14269,7 +14289,7 @@ msgid "Orange category"
 msgstr "オレンジの分類"
 
 #. interface
-#: crates/ui-egui/src/signatures.rs
+#: crates/ui-egui/src/compose.rs crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "Organisation"
 msgstr "組織"
@@ -14651,6 +14671,11 @@ msgstr "開発予定"
 #, fuzzy
 msgid "People"
 msgstr "連絡先"
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "People from your organisation will be suggested while you address a message."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt
@@ -18599,6 +18624,11 @@ msgid "Sign in with Microsoft"
 msgstr "Microsoft でサインイン"
 
 #. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "Sign in with Microsoft once more to let MailCraft look up people in your organisation. Nothing else changes."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/favorites_sync.rs crates/ui-egui/src/nav.rs
 #, fuzzy
 msgid "Sign in with Microsoft once more to let MailCraft read the folders you keep under Favorites in Outlook. They are only read, never changed, and everything else stays as it is."
@@ -19361,10 +19391,20 @@ msgid "Suggest Account Settings"
 msgstr "アカウント設定を提案"
 
 #. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Suggest People from Your Organisation While Addressing"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
 msgid "Suggest Recipients"
 msgstr "受信者を提案"
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "Suggest people from your organisation while addressing"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/spelling_dialog.rs
@@ -22468,7 +22508,7 @@ msgid "This account doesn't send mail from MailCraft, so it can't unsubscribe by
 msgstr "このアカウントは MailCraft からメールを送信しないため、メールで配信停止できません。"
 
 #. interface
-#: crates/ui-egui/src/approval.rs crates/ui-egui/src/calendar_sync.rs crates/ui-egui/src/favorites_sync.rs crates/ui-egui/src/lib.rs
+#: crates/ui-egui/src/approval.rs crates/ui-egui/src/calendar_sync.rs crates/ui-egui/src/favorites_sync.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/org_people.rs
 #, fuzzy
 msgid "This account doesn't sign in with Microsoft"
 msgstr "このアカウントは Microsoft でサインインしません"
@@ -23750,6 +23790,11 @@ msgstr ""
 #, fuzzy
 msgid "To sign in with your own identity provider, first change the incoming and outgoing servers to your own: a sign-in from it is never sent to {provider}'s servers."
 msgstr "独自の ID プロバイダーでサインインするには、まず受信サーバーと送信サーバーを独自のものに変更してください。そのサインインは {provider} のサーバーには送信されません。"
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "To suggest people from your organisation, allow it in File › Options › Mail."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs

@@ -1252,6 +1252,8 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
     });
     // (Whose Favorites the folder pane shows, for an account that signs in with Microsoft.)
     crate::favorites_sync::options(app, ui, t);
+    // (Who of the organisation is suggested while addressing, #2886.)
+    crate::org_people::options(app, ui);
     section(ui, tl!("Spelling"), t);
     spelling_options(app, ui, t);
     // Where the system can show them (not in the browser).

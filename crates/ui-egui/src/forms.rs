@@ -1535,7 +1535,7 @@ mod event {
         if reading {
             edit = edit.layouter(&mut as_names);
         }
-        let resp = crate::compose::recipient_line(ui, s, id, edit, typed).text_edit.response;
+        let resp = crate::compose::recipient_line(ui, s, id, edit, typed, None).text_edit.response;
         pass.field(&resp);
         // (What was typed is kept until the line is left: its menu may have the keyboard meanwhile.)
         let typed = was_typed || resp.changed();

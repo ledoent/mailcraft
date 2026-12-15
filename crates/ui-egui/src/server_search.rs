@@ -107,7 +107,7 @@ impl MailApp {
             .map(|t| t.access.clone())
     }
 
-    fn search_refresh(&self, account: Id) -> Option<String> {
+    pub(crate) fn search_refresh(&self, account: Id) -> Option<String> {
         if self.offline() || self.data_removed || self.unconfirmed {
             return None;
         }

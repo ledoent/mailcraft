@@ -591,6 +591,7 @@ fn add_shared_mailbox_waits_for_a_sign_in_being_renewed() {
     app.signing_in = Some(crate::SigningIn {
         graph: false,
         favorites: false,
+        people: false,
         quiet: true,
         account: owner,
         snapshot,

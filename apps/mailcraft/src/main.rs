@@ -857,6 +857,13 @@ fn sign_in_with(request: SignInRequest, open_page: &dyn Fn(&str) -> bool) -> Res
         let asked = mailcraft_net::oauth::sign_in_for_favorites(&request.oauth, &request.email, &open, &request.cancel);
         return asked.map_err(|refusal| unopened(favorites_refusal(refusal)));
     }
+    // "Suggest people from your organisation" (#2886): the owner turned it on and asked, so the
+    // page comes up for the one permission it takes, and for nothing else; a no is said as the
+    // Favorites' is.
+    if request.graph && request.people {
+        let asked = mailcraft_net::oauth::sign_in_for_people(&request.oauth, &request.email, &open, &request.cancel);
+        return asked.map_err(|refusal| unopened(favorites_refusal(refusal)));
+    }
     // The one page for an older sign-in: something found the sign-in doesn't cover what a
     // sign-in's page asks for today (the to-dos, the rules, the automatic replies and the
     // categories kept in step, #661; the shared mailboxes and the calendars shared with the owner,
@@ -1438,6 +1445,12 @@ fn services(
         graph_mail_access: Some(Box::new({
             let ctx = search_ctx.clone();
             move |access| background(&ctx, "mail search authorization", move || mailcraft_host::fetch::with_access(access, |_| ()).1)
+        })),
+        // Who a name being typed could be among the organisation's people (#2886), when the owner
+        // turned that on.
+        graph_people: Some(Box::new({
+            let ctx = search_ctx.clone();
+            move |job| background(&ctx, "people lookup", move || mailcraft_host::people_lookup::run(job))
         })),
         // A Microsoft mailbox searched on its server, a page at a time, on the owner's click (R6.2).
         graph_search: Some(Box::new(move |job: mailcraft_ui_egui::server_search::GraphSearchJob| {

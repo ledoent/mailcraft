@@ -1739,6 +1739,16 @@ msgstr "התרת קריאת יומנים של אנשים אחרים"
 msgid "Allow Sending from Shared Mailboxes"
 msgstr "התרת שליחה מתיבות דואר משותפות"
 
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Allow Suggestions from Your Organisation"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "Allow for {account}"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Accounts.kt
 #, fuzzy
@@ -7264,6 +7274,11 @@ msgstr "גודל גופן"
 #, fuzzy
 msgid "For IMAP accounts. Microsoft and Exchange server accounts keep mail by Mail to keep offline, in File › Info."
 msgstr "עבור חשבונות IMAP. חשבונות Microsoft ושרת Exchange שומרים דואר לפי ההגדרה ״דואר לשמירה במצב לא מקוון״ תחת קובץ › מידע."
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "For a Microsoft 365 work or school account: as you type a name in To, Cc or Bcc, what you have typed is looked up in your organisation's directory through Microsoft Graph, after the suggestions from this computer. Nothing is looked up while this is off."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
@@ -12824,6 +12839,11 @@ msgid "No window shows a message file"
 msgstr "אין חלון שמציג קובץ הודעה"
 
 #. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "No work or school account signs in with Microsoft"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/meeting_dialogs.rs
 #, fuzzy
 msgid "Nobody has proposed another time."
@@ -14294,7 +14314,7 @@ msgid "Orange category"
 msgstr "קטגוריה כתומה"
 
 #. interface
-#: crates/ui-egui/src/signatures.rs
+#: crates/ui-egui/src/compose.rs crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "Organisation"
 msgstr "ארגון"
@@ -14676,6 +14696,11 @@ msgstr "בפיתוח"
 #, fuzzy
 msgid "People"
 msgstr "אנשי קשר"
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "People from your organisation will be suggested while you address a message."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt
@@ -18630,6 +18655,11 @@ msgid "Sign in with Microsoft"
 msgstr "כניסה באמצעות Microsoft"
 
 #. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "Sign in with Microsoft once more to let MailCraft look up people in your organisation. Nothing else changes."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/favorites_sync.rs crates/ui-egui/src/nav.rs
 #, fuzzy
 msgid "Sign in with Microsoft once more to let MailCraft read the folders you keep under Favorites in Outlook. They are only read, never changed, and everything else stays as it is."
@@ -19392,10 +19422,20 @@ msgid "Suggest Account Settings"
 msgstr "הצע הגדרות חשבון"
 
 #. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Suggest People from Your Organisation While Addressing"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
 msgid "Suggest Recipients"
 msgstr "הצע נמענים"
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "Suggest people from your organisation while addressing"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/spelling_dialog.rs
@@ -22510,7 +22550,7 @@ msgid "This account doesn't send mail from MailCraft, so it can't unsubscribe by
 msgstr "חשבון זה אינו שולח דואר מתוך MailCraft, ולכן אינו יכול לבטל מנוי בדוא״ל."
 
 #. interface
-#: crates/ui-egui/src/approval.rs crates/ui-egui/src/calendar_sync.rs crates/ui-egui/src/favorites_sync.rs crates/ui-egui/src/lib.rs
+#: crates/ui-egui/src/approval.rs crates/ui-egui/src/calendar_sync.rs crates/ui-egui/src/favorites_sync.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/org_people.rs
 #, fuzzy
 msgid "This account doesn't sign in with Microsoft"
 msgstr "חשבון זה אינו מתחבר באמצעות Microsoft"
@@ -23802,6 +23842,11 @@ msgstr ""
 #, fuzzy
 msgid "To sign in with your own identity provider, first change the incoming and outgoing servers to your own: a sign-in from it is never sent to {provider}'s servers."
 msgstr "כדי להיכנס באמצעות ספק זהויות משלך, יש לשנות תחילה את השרתים הנכנס והיוצא לשרתים שלך: כניסה ממנו לעולם אינה נשלחת לשרתים של {provider}."
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "To suggest people from your organisation, allow it in File › Options › Mail."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs
