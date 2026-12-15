@@ -111,6 +111,7 @@ crates/net/src/graph.rs 10  # a Graph request's or reply's body (JSON), not a me
 crates/net/src/graph/auto_replies.rs 1  # a Graph request's or reply's body (JSON), not a message's
 crates/net/src/graph/categories.rs 1  # a Graph request's or reply's body (JSON), not a message's
 crates/net/src/graph/check.rs 2  # a Graph request's or reply's body (JSON), not a message's
+crates/net/src/graph/directory.rs 1  # a Graph request's or reply's body (JSON), not a message's
 crates/net/src/graph/favorites.rs 3  # a Graph request's or reply's body (JSON), not a message's
 crates/net/src/graph/mail.rs 8  # a Graph request's or reply's body (JSON), not a message's
 crates/net/src/graph/mail/down.rs 4  # a Graph request's or reply's body (JSON), not a message's

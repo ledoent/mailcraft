@@ -1444,6 +1444,16 @@ msgstr ""
 msgid "Allow Sending from Shared Mailboxes"
 msgstr ""
 
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Allow Suggestions from Your Organisation"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "Allow for {account}"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Accounts.kt
 msgid "Allowed"
@@ -6071,6 +6081,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/backstage.rs
 msgid "For IMAP accounts. Microsoft and Exchange server accounts keep mail by Mail to keep offline, in File › Info."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "For a Microsoft 365 work or school account: as you type a name in To, Cc or Bcc, what you have typed is looked up in your organisation's directory through Microsoft Graph, after the suggestions from this computer. Nothing is looked up while this is off."
 msgstr ""
 
 #. interface
@@ -10759,6 +10774,11 @@ msgid "No window shows a message file"
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "No work or school account signs in with Microsoft"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/server_sync.rs
 msgid "No, Don't Ask Again"
 msgstr ""
@@ -11993,7 +12013,7 @@ msgid "Orange category"
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/signatures.rs
+#: crates/ui-egui/src/compose.rs crates/ui-egui/src/signatures.rs
 msgid "Organisation"
 msgstr ""
 
@@ -12310,6 +12330,11 @@ msgstr ""
 #. android, command label, interface, name, ribbon location
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Navigation.kt crates/engine/src/cmd/people.rs crates/engine/src/cmd/people_merge.rs crates/engine/src/cmd/view.rs crates/engine/src/session.rs crates/ui-egui/src/people_view.rs
 msgid "People"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "People from your organisation will be suggested while you address a message."
 msgstr ""
 
 #. android
@@ -15596,6 +15621,11 @@ msgid "Sign in with Microsoft"
 msgstr ""
 
 #. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "Sign in with Microsoft once more to let MailCraft look up people in your organisation. Nothing else changes."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/favorites_sync.rs crates/ui-egui/src/nav.rs
 msgid "Sign in with Microsoft once more to let MailCraft read the folders you keep under Favorites in Outlook. They are only read, never changed, and everything else stays as it is."
 msgstr ""
@@ -16236,8 +16266,18 @@ msgid "Suggest Account Settings"
 msgstr ""
 
 #. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Suggest People from Your Organisation While Addressing"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/compose.rs
 msgid "Suggest Recipients"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "Suggest people from your organisation while addressing"
 msgstr ""
 
 #. interface
@@ -18884,7 +18924,7 @@ msgid "This account doesn't send mail from MailCraft, so it can't unsubscribe by
 msgstr ""
 
 #. interface
-#: crates/ui-egui/src/approval.rs crates/ui-egui/src/calendar_sync.rs crates/ui-egui/src/favorites_sync.rs crates/ui-egui/src/lib.rs
+#: crates/ui-egui/src/approval.rs crates/ui-egui/src/calendar_sync.rs crates/ui-egui/src/favorites_sync.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/org_people.rs
 msgid "This account doesn't sign in with Microsoft"
 msgstr ""
 
@@ -19966,6 +20006,11 @@ msgstr ""
 #. interface
 #: crates/ui-egui/src/account_setup/oauth_settings.rs
 msgid "To sign in with your own identity provider, first change the incoming and outgoing servers to your own: a sign-in from it is never sent to {provider}'s servers."
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "To suggest people from your organisation, allow it in File › Options › Mail."
 msgstr ""
 
 #. interface

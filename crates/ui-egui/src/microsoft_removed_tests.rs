@@ -402,6 +402,7 @@ fn pending(w: &mut Window, account: u64, client: &str) -> std::sync::mpsc::Sende
     app.signing_in = Some(crate::SigningIn {
         graph: false,
         favorites: false,
+        people: false,
         quiet: true,
         account,
         snapshot,

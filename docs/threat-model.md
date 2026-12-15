@@ -471,6 +471,22 @@ Answers IMAP, SMTP or Microsoft Graph with whatever it likes.
   64 MB for the whole list, never in what an agent is given and never trusted for being there. The card reads them with the same certificate reader as a contact's card; Add to
   Contacts puts on the contact's card only those `keys.import` would take (for mail, not an
   authority's).
+- **The organisation's people suggested while addressing are a server's answer** (#2886). Only
+  while the owner has turned on File › Options › Mail › Suggest people from your organisation while
+  addressing, a name typed in To, Cc or Bcc of a message from a Microsoft 365 work or school account
+  is looked up through Microsoft Graph's People API (`crates/net/src/graph/directory.rs`): at least
+  three characters and a pause, one lookup at a time, at most 64 characters of it sent, one line,
+  without the quotation marks and backslashes that would end or escape the search's own quotes, and
+  none of it, nor anybody found, in a log line, an error or a `Debug` output. The answer is read as
+  hostile: at most 256 KB, 100 entries and 16 addresses each looked at, 25 people kept; a name is one
+  line without control or format characters, at most 128 characters; an address is a mailbox's own
+  (`mailcraft_model::mailbox_address`: plain `local@domain`, nothing that could end a header or carry
+  it elsewhere), and a person without one is not suggested. Who comes back is only offered, after
+  this computer's suggestions and marked as the organisation's, each address once; nothing is put in
+  a line unless the owner takes it, and the owner sees the address first. It takes `People.Read`,
+  asked for on a page of its own when the owner turns the choice on, and its token is kept in memory
+  for the lookups alone: the account's refresh token is never replaced by one. An agent can't turn
+  the choice on, or open the page, without the owner (`settings`, `accounts`).
 - A compromised server can still read and change the mail it holds. That is the server's job, not
   something a client can prevent; end-to-end encryption would be (see Known limits).
 

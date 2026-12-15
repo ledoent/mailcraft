@@ -216,6 +216,13 @@ const MICROSOFT_GRAPH_SHARED_CONTACTS: &str = "https://graph.microsoft.com/Conta
 /// with it by itself ([`refresh_graph_group_calendars`]), and nothing of the group is read without
 /// one. Never written with it.
 const MICROSOFT_GRAPH_GROUPS: &str = "https://graph.microsoft.com/Group.Read.All";
+/// What suggesting the people of the owner's organisation while a name is typed takes (#2886):
+/// reading the people relevant to the owner (`People.Read`), a permission the owner gives without
+/// an administrator. The choice for it is off until the owner turns it on, so it is **not** on the
+/// page of a sign-in: it is asked for by itself when the owner turns the choice on
+/// ([`sign_in_for_people`]), and a lookup asks for a token with it and nothing else
+/// ([`refresh_graph_people`]). Only read with it.
+const MICROSOFT_GRAPH_PEOPLE: &str = "https://graph.microsoft.com/People.Read";
 /// Whether the page of an ordinary sign-in also puts the Favorites' permissions to the owner,
 /// so that one page settles everything. **Off**: Microsoft's permissions reference lists
 /// `MailboxConfigItem.Read` as one that takes an administrator's consent in an organisation
@@ -666,6 +673,7 @@ fn admin_scope() -> String {
         MICROSOFT_GRAPH_CONTACTS,
         MICROSOFT_GRAPH_SHARED_CONTACTS,
         MICROSOFT_GRAPH_GROUPS,
+        MICROSOFT_GRAPH_PEOPLE,
         SIGN_IN_SCOPE,
     ]);
     all.collect::<Vec<_>>().join(" ")
@@ -850,6 +858,20 @@ pub fn sign_in_for_favorites(oauth: &OAuth, login_hint: &str, open: &dyn Fn(&str
     sign_in_for_favorites_within(&endpoints, oauth, login_hint, open, cancel, SIGN_IN_TIMEOUT)
 }
 
+/// Ask the owner, on the provider's page, to let this program read the people relevant to them
+/// (`People.Read`), for the suggestions from their organisation while a name is typed (#2886).
+/// Asked for by itself, when the owner turns that choice on, and never with an ordinary sign-in.
+/// The tokens that come back are for that alone: their access token is for the lookups, and the
+/// refresh token is the account's newest.
+///
+/// Nothing is tried a second time: a no is the answer, and it says whose it is, as for the
+/// Favorites ([`FavoritesRefusal`]).
+pub fn sign_in_for_people(oauth: &OAuth, login_hint: &str, open: &dyn Fn(&str), cancel: &AtomicBool) -> Result<Tokens, FavoritesRefusal> {
+    let plain = Endpoints::for_resource(oauth, Resource::Graph);
+    let endpoints = Endpoints { scope: people_scope(), consent: String::new(), fewer: String::new(), lesser: String::new(), ..plain };
+    sign_in_for_favorites_within(&endpoints, oauth, login_hint, open, cancel, SIGN_IN_TIMEOUT)
+}
+
 /// [`sign_in_for_favorites`] at `endpoints`, waiting no longer than `patience` for the owner.
 fn sign_in_for_favorites_within(
     endpoints: &Endpoints,
@@ -1016,6 +1038,28 @@ pub fn refresh_graph_group_calendars_at(endpoints: &Endpoints, oauth: &OAuth, re
     let endpoints = Endpoints { scope: group_calendars_scope(), ..endpoints.clone() };
     let tokens = refresh_for_at(&endpoints, oauth, refresh_token, Resource::Graph)?;
     let tokens = granted(tokens, MICROSOFT_GRAPH_GROUPS)?;
+    Ok(GraphTokens { tokens, extras_missing: true, covers_favorites: false })
+}
+
+/// What the tokens for suggesting the people of the owner's organisation are asked for (#2886):
+/// reading the people relevant to the owner, and who signs in. Nothing else.
+fn people_scope() -> String {
+    format!("{MICROSOFT_GRAPH_PEOPLE} {SIGN_IN_SCOPE}")
+}
+
+/// A token for asking Microsoft Graph which people of the owner's organisation a name being typed
+/// could be (#2886): asked for with `People.Read`, and for nothing more. A sign-in that doesn't
+/// cover it (the owner hasn't said yes on the page of [`sign_in_for_people`]) gets
+/// [`NetError::ConsentNeeded`], and nothing is asked of Graph.
+pub fn refresh_graph_people(oauth: &OAuth, refresh_token: &str) -> Result<GraphTokens, NetError> {
+    refresh_graph_people_at(&Endpoints::for_resource(oauth, Resource::Graph), oauth, refresh_token)
+}
+
+/// [`refresh_graph_people`] at endpoints other than the provider's usual ones.
+pub fn refresh_graph_people_at(endpoints: &Endpoints, oauth: &OAuth, refresh_token: &str) -> Result<GraphTokens, NetError> {
+    let endpoints = Endpoints { scope: people_scope(), ..endpoints.clone() };
+    let tokens = refresh_for_at(&endpoints, oauth, refresh_token, Resource::Graph)?;
+    let tokens = granted(tokens, MICROSOFT_GRAPH_PEOPLE)?;
     Ok(GraphTokens { tokens, extras_missing: true, covers_favorites: false })
 }
 

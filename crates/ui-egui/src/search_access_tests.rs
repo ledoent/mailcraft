@@ -288,6 +288,7 @@ fn a_blocked_first_account_does_not_hold_an_eligible_waiter() {
     app.signing_in = Some(crate::SigningIn {
         graph: false,
         favorites: false,
+        people: false,
         quiet: true,
         account: a,
         snapshot: app.session.mailbox.account(a).cloned(),

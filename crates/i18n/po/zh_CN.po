@@ -1735,6 +1735,16 @@ msgstr "允许读取他人的日历"
 msgid "Allow Sending from Shared Mailboxes"
 msgstr "允许从共享邮箱发送邮件"
 
+#. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Allow Suggestions from Your Organisation"
+msgstr ""
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "Allow for {account}"
+msgstr ""
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/Accounts.kt
 #, fuzzy
@@ -7298,6 +7308,11 @@ msgstr "字体大小"
 #, fuzzy
 msgid "For IMAP accounts. Microsoft and Exchange server accounts keep mail by Mail to keep offline, in File › Info."
 msgstr "适用于 IMAP 账户。Microsoft 和 Exchange 服务器账户通过“文件 › 信息”中的“要脱机保留的邮件”设置保留邮件。"
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "For a Microsoft 365 work or school account: as you type a name in To, Cc or Bcc, what you have typed is looked up in your organisation's directory through Microsoft Graph, after the suggestions from this computer. Nothing is looked up while this is off."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
@@ -12948,6 +12963,11 @@ msgid "No window shows a message file"
 msgstr "没有窗口显示邮件文件"
 
 #. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "No work or school account signs in with Microsoft"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/server_sync.rs
 #, fuzzy
 msgid "No, Don't Ask Again"
@@ -14429,7 +14449,7 @@ msgid "Orange category"
 msgstr "橙色类别"
 
 #. interface
-#: crates/ui-egui/src/signatures.rs
+#: crates/ui-egui/src/compose.rs crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "Organisation"
 msgstr "组织"
@@ -14811,6 +14831,11 @@ msgstr "待开发"
 #, fuzzy
 msgid "People"
 msgstr "联系人"
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "People from your organisation will be suggested while you address a message."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt
@@ -18781,6 +18806,11 @@ msgid "Sign in with Microsoft"
 msgstr "使用 Microsoft 登录"
 
 #. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "Sign in with Microsoft once more to let MailCraft look up people in your organisation. Nothing else changes."
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/favorites_sync.rs crates/ui-egui/src/nav.rs
 #, fuzzy
 msgid "Sign in with Microsoft once more to let MailCraft read the folders you keep under Favorites in Outlook. They are only read, never changed, and everything else stays as it is."
@@ -19548,10 +19578,20 @@ msgid "Suggest Account Settings"
 msgstr "建议账户设置"
 
 #. command label
+#: crates/ui-egui/src/lib.rs
+msgid "Suggest People from Your Organisation While Addressing"
+msgstr ""
+
+#. command label
 #: crates/engine/src/cmd/compose.rs
 #, fuzzy
 msgid "Suggest Recipients"
 msgstr "建议收件人"
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "Suggest people from your organisation while addressing"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/spelling_dialog.rs
@@ -22711,7 +22751,7 @@ msgid "This account doesn't send mail from MailCraft, so it can't unsubscribe by
 msgstr "此账户不从 MailCraft 发送邮件，因此无法通过邮件退订。"
 
 #. interface
-#: crates/ui-egui/src/approval.rs crates/ui-egui/src/calendar_sync.rs crates/ui-egui/src/favorites_sync.rs crates/ui-egui/src/lib.rs
+#: crates/ui-egui/src/approval.rs crates/ui-egui/src/calendar_sync.rs crates/ui-egui/src/favorites_sync.rs crates/ui-egui/src/lib.rs crates/ui-egui/src/org_people.rs
 #, fuzzy
 msgid "This account doesn't sign in with Microsoft"
 msgstr "此账户不使用 Microsoft 登录"
@@ -24017,6 +24057,11 @@ msgstr ""
 #, fuzzy
 msgid "To sign in with your own identity provider, first change the incoming and outgoing servers to your own: a sign-in from it is never sent to {provider}'s servers."
 msgstr "要使用你自己的身份提供方登录，请先把接收和发送服务器改成你自己的：来自它的登录绝不会发送到 {provider} 的服务器。"
+
+#. interface
+#: crates/ui-egui/src/org_people.rs
+msgid "To suggest people from your organisation, allow it in File › Options › Mail."
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs

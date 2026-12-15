@@ -52,6 +52,11 @@
 //! default, as a host lists them; a job sent to one is taken and goes nowhere.
 //! `{"host": {"pictures": true}}` lets pictures on the web be downloaded, each a drawn stand-in
 //! (nothing is fetched), so that the pictures bar offers what it does in the app.
+//! `{"host": {"people": true}}` has every Microsoft account be a work account whose organisation
+//! has three made-up people (at `example.org`), suggested while a name is typed in To, Cc or Bcc
+//! once File › Options › Mail › Suggest people from your organisation is on (#2886; nothing is
+//! asked of anybody); `{"host": {"people": "consent"}}`, an organisation whose people the
+//! account's sign-in may not look up yet, so that the Options offer Allow.
 //! `{"host": {"tasksWork": true}}` has every Microsoft account's To Do work, so that the window
 //! asks whether the tasks that exist only here are to be sent to it (#248).
 //! `{"host": {"syncQuestion": "question"}}` puts the question of keeping a Microsoft account in step with
@@ -941,6 +946,40 @@ fn main() {
                 harness.state_mut().services.pictures = Some(Box::new(|address: String, _keep: bool| {
                     let (tx, rx) = channel();
                     let _ = tx.send(Ok(stand_in_picture(&address)));
+                    rx
+                }));
+            }
+            // Every Microsoft account is a work account whose organisation has three made-up
+            // people, who start with what is typed (#2886).
+            if let Some(how) = said.get("people") {
+                let consent = how.as_str() == Some("consent");
+                let app = harness.state_mut();
+                let microsoft: Vec<u64> =
+                    app.session.mailbox.accounts.iter().filter(|a| a.kind == mailcraft_model::AccountKind::Microsoft).map(|a| a.id).collect();
+                for account in microsoft {
+                    let tenant = "0b3e7a52-1c2d-4e5f-8a9b-0c1d2e3f4a5b".to_string();
+                    app.seed_graph_token(account, Tokens { refresh: "stand-in".into(), tenant, ..Default::default() });
+                }
+                app.services.graph_people = Some(Box::new(move |job: mailcraft_host::people_lookup::PeopleLookup| {
+                    let (tx, rx) = channel();
+                    let typed = job.typed.trim().to_lowercase();
+                    let everyone = [
+                        ("Adebayo Lawal", "adebayo.lawal@example.org"),
+                        ("Adela Ruiz", "adela.ruiz@example.org"),
+                        ("Ade Support Desk", "ade.desk@example.org"),
+                    ];
+                    let people = everyone
+                        .iter()
+                        .filter(|(name, email)| name.to_lowercase().starts_with(&typed) || email.starts_with(&typed))
+                        .map(|(name, email)| mailcraft_model::Address::new(*name, *email))
+                        .collect();
+                    let found = mailcraft_host::people_lookup::PeopleFound {
+                        account: job.account,
+                        typed: job.typed,
+                        people: if consent { Err("no token".into()) } else { Ok(people) },
+                        renewal: mailcraft_host::fetch::Renewal { consent_needed: consent, ..Default::default() },
+                    };
+                    let _ = tx.send(found);
                     rx
                 }));
             }

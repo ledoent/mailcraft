@@ -25,6 +25,9 @@ mod job_sign_in_tests;
 pub mod jobs;
 #[cfg(test)]
 mod mail_scope_tests;
+pub mod people_lookup;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod people_lookup_tests;
 pub mod platform;
 pub mod secrets;
 #[cfg(test)]

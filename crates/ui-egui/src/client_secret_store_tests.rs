@@ -213,6 +213,7 @@ fn a_cancelled_renewal_after_a_refused_token_may_be_tried_again() {
     a.signing_in = Some(crate::SigningIn {
         graph: false,
         favorites: false,
+        people: false,
         quiet: true,
         account: id,
         snapshot: a.session.mailbox.account(id).cloned(),
@@ -244,6 +245,7 @@ fn a_renewal_that_cant_start_leaves_another_accounts_retry_alone() {
     a.signing_in = Some(crate::SigningIn {
         graph: false,
         favorites: false,
+        people: false,
         quiet: true,
         account: first,
         snapshot: a.session.mailbox.account(first).cloned(),

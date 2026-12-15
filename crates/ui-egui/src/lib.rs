@@ -269,6 +269,9 @@ mod opened_message;
 #[cfg(test)]
 mod opened_message_tests;
 pub mod opening;
+mod org_people;
+#[cfg(test)]
+mod org_people_tests;
 pub mod out_of_sight;
 #[cfg(test)]
 mod out_of_sight_tests;
@@ -523,6 +526,10 @@ pub struct Services {
     pub graph_search: Option<Box<dyn Fn(server_search::GraphSearchJob) -> Receiver<mailcraft_model::sync::GraphSearchResult>>>,
     /// Obtain a Graph mail token without downloading mail, for an explicit server read.
     pub graph_mail_access: Option<Box<dyn Fn(mailcraft_host::fetch::Access) -> Receiver<mailcraft_host::fetch::Renewal>>>,
+    /// Desktop: look up who a name being typed could be among the people of the owner's
+    /// organisation, on a background thread (#2886; [`org_people`]). Absent in the browser: only
+    /// this computer's suggestions are shown there.
+    pub graph_people: Option<Box<dyn Fn(mailcraft_host::people_lookup::PeopleLookup) -> Receiver<mailcraft_host::people_lookup::PeopleFound>>>,
     /// Keep a Microsoft account's tasks in step with Microsoft To Do (#248; [`task_sync`]).
     pub graph_tasks: Option<Box<dyn Fn(task_sync::TasksJob) -> Receiver<task_sync::TasksResult>>>,
     /// Keep a Microsoft account's rules on its server (#566; [`rule_sync`]).
@@ -1083,6 +1090,10 @@ pub struct SignInRequest {
     /// [`favorites_sync::NEEDS_APPROVAL`], [`favorites_sync::REFUSED_BY_ORGANISATION`] or
     /// [`favorites_sync::REFUSED_FOR_ACCOUNT`].
     pub favorites: bool,
+    /// With `graph`: ask for looking up the people of the owner's organisation (`People.Read`) and
+    /// for nothing else (#2886; [`org_people`]): the owner turned the suggestions from the
+    /// organisation on. A no that is not the owner's to change is answered as for the Favorites.
+    pub people: bool,
     /// With `graph`: ask also for reading and changing mail (`Mail.ReadWrite`), for an account kept
     /// in step through Microsoft Graph (R3).
     pub mail_write: bool,
@@ -1107,6 +1118,8 @@ struct SigningIn {
     graph: bool,
     /// And for the Favorites of Outlook with it ([`favorites_sync`]).
     favorites: bool,
+    /// For looking up the people of the owner's organisation alone ([`org_people`]).
+    people: bool,
     /// Nobody asked for it (a Send/Receive that started by itself).
     quiet: bool,
     account: Id,
@@ -1166,6 +1179,11 @@ pub struct UiState {
     /// The owner has seen where the window goes on its first close to the tray (#544).
     #[serde(deserialize_with = "theme::lenient_bool")]
     pub close_to_tray_notice_seen: bool,
+    /// File › Options › Mail: suggest people from the organisation of a Microsoft 365 work or
+    /// school account while a name is typed in To, Cc or Bcc (#2886; [`org_people`]). Off until the
+    /// owner turns it on: what is typed is then looked up through Microsoft Graph.
+    #[serde(deserialize_with = "theme::lenient_bool")]
+    pub suggest_organisation: bool,
     /// The accent colour of the window.
     pub accent: theme::Accent,
     /// The colour of the custom accent (`accent` = `custom`), as "#rrggbb"; anything else reads
@@ -1352,6 +1370,7 @@ impl Default for UiState {
             animations: motion::Motion::default(),
             close_to_tray: false,
             close_to_tray_notice_seen: false,
+            suggest_organisation: false,
             accent: theme::Accent::default(),
             custom_accent: None,
             dark_style: theme::DarkStyle::default(),
@@ -1776,6 +1795,18 @@ pub const UI_COMMANDS: &[(&str, &str, &str, &str)] = &[
         r#"{"value"?: bool (default: toggle)} — macOS: the number of unread messages in the Inboxes of your own server accounts (not shared mailboxes, online archives or local accounts) on MailCraft's icon in the Dock (on unless turned off); the switch is kept on other systems and shows nothing there. Answers the switch"#,
     ),
     (
+        "ui.suggestOrganisation",
+        "Suggest People from Your Organisation While Addressing",
+        "File › Options › Mail",
+        r#"{"value"?: bool (default: toggle)} — while it is on, a name typed in To, Cc or Bcc of a message from a Microsoft 365 work or school account is looked up in the organisation's directory through Microsoft Graph (People API), after a pause and three characters at least, and who is found is suggested after this computer's suggestions. Turned on, each such account's sign-in is tried for it (nothing typed is sent). Answers {"value": bool, "consentNeeded": [account ids whose sign-in doesn't allow it yet: `ui.connectPeople`]}"#,
+    ),
+    (
+        "ui.connectPeople",
+        "Allow Suggestions from Your Organisation",
+        "File › Options › Mail",
+        r#"{"account"?: number} — signs in on Microsoft's page for the one permission that looking people up takes (People.Read); nothing is written with it, ever. Answers {"pending": "signIn", "account"}"#,
+    ),
+    (
         "ui.importPrivateKey",
         "Import Your Certificate or Key",
         "File › Options › Security",
@@ -2196,6 +2227,10 @@ pub struct MailApp {
     ews_calendar: ews_calendar::EwsCalendar,
     /// The next sign-in for Microsoft Graph also asks for the Favorites' permissions.
     favorites_next: bool,
+    /// The next sign-in for Microsoft Graph asks for looking people up alone ([`org_people`]).
+    people_next: bool,
+    /// The people of the organisation looked up while a name is typed ([`org_people`]).
+    org_people: org_people::OrgPeople,
     /// With `sync_next`: the shared mailbox that is read once the page is answered
     /// ([`shared_mailboxes`], #70).
     shared_next: Option<Id>,
@@ -2631,6 +2666,8 @@ impl MailApp {
             calendar: Default::default(),
             ews_calendar: Default::default(),
             favorites_next: false,
+            people_next: false,
+            org_people: Default::default(),
             shared_next: None,
             sync_next: false,
             sync_asking: Default::default(),
@@ -4062,6 +4099,7 @@ impl MailApp {
                     .or_else(|| calendar_view::ui_command(self, id, p))
                     .or_else(|| meeting_dialogs::ui_command(self, id, p))
                     .or_else(|| favorites_sync::ui_command(self, id, p))
+                    .or_else(|| org_people::ui_command(self, id, p))
                     .or_else(|| approval::ui_command(self, id, p))
                     .or_else(|| graph_switch::ui_command(self, id, p))
                     .or_else(|| updates::ui_command(self, id, p))
@@ -4665,6 +4703,7 @@ impl MailApp {
     ) -> Result<(), String> {
         let mail_only = std::mem::take(&mut self.mail_only_next);
         let favorites = std::mem::take(&mut self.favorites_next) && graph;
+        let people = std::mem::take(&mut self.people_next) && graph;
         let sync = std::mem::take(&mut self.sync_next) && graph;
         let shared = self.shared_next.take().filter(|_| sync);
         if self.signing_in.is_some() || self.approving() {
@@ -4718,6 +4757,7 @@ impl MailApp {
             graph,
             mail_only,
             favorites,
+            people,
             // An account kept in step through Graph needs its mail read and changed there too.
             mail_write: graph
                 && (account == 0 || self.session.mailbox.account(account).is_some_and(|a| a.kind == mailcraft_model::AccountKind::Microsoft)),
@@ -4727,7 +4767,7 @@ impl MailApp {
         let client = request.oauth.client_id.clone();
         let rx = sign_in(request);
         let opening = self.session.openings();
-        self.signing_in = Some(SigningIn { graph, favorites, quiet, account, snapshot, shared, sync, browser, opening, client, rx, cancel });
+        self.signing_in = Some(SigningIn { graph, favorites, people, quiet, account, snapshot, shared, sync, browser, opening, client, rx, cancel });
         self.session.sync_status = waiting.to_string();
         Ok(())
     }
@@ -5815,7 +5855,7 @@ impl MailApp {
             Err(std::sync::mpsc::TryRecvError::Empty) => return,
             Err(std::sync::mpsc::TryRecvError::Disconnected) => Err(tl!("Signing in stopped unexpectedly").to_string()),
         };
-        let (account, for_graph, for_favorites) = (waiting.account, waiting.graph, waiting.favorites);
+        let (account, for_graph, for_favorites, for_people) = (waiting.account, waiting.graph, waiting.favorites, waiting.people);
         let snapshot = waiting.snapshot.clone();
         let asked_for = !waiting.quiet;
         let (for_shared, for_sync) = (waiting.shared, waiting.sync);
@@ -5852,6 +5892,11 @@ impl MailApp {
         if !same_identity {
             self.session.sync_status.clear();
             return;
+        }
+        // The page for looking people up: its token is for that alone, and nothing else of the
+        // account is any different for it ([`org_people`]).
+        if for_people {
+            return self.people_signed_in(account, answer);
         }
         // Signed in on the page: what it now covers may let the automatic replies be read.
         if on_the_page && answer.is_ok() {
@@ -6718,6 +6763,7 @@ impl MailApp {
         self.poll_calendar_check();
         self.poll_free_busy();
         self.poll_resolving();
+        self.drive_org_people(ctx);
         self.poll_address_book(ctx);
         self.poll_sync();
         // (Before any other run can start: a shared mailbox being added goes first.)

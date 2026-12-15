@@ -280,6 +280,7 @@ fn pending(a: &mut MailApp, account: Id) -> (mpsc::Sender<Result<Tokens, String>
     a.signing_in = Some(crate::SigningIn {
         graph: false,
         favorites: false,
+        people: false,
         quiet: false,
         account,
         snapshot,
