@@ -11324,6 +11324,11 @@ msgstr "E-mailul Microsoft 365 se adaugă drept cont Microsoft: vă conectați p
 msgid "Microsoft 365 or Outlook.com (built in)"
 msgstr "Microsoft 365 sau Outlook.com (încorporat)"
 
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
+msgstr ""
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -26157,12 +26162,6 @@ msgstr "un fișier .pst se importă doar într-un dosar de pe acest computer, ni
 msgid "a JMAP account's server and address can't be changed once its mail is here: remove it and add the other one"
 msgstr "serverul și adresa unui cont JMAP nu pot fi schimbate după ce i-au venit e-mailurile aici: eliminați-l și adăugați-l pe celălalt"
 
-#. what a command says
-#: crates/engine/src/cmd/senders.rs
-#, fuzzy
-msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr "Un cont Microsoft sau Exchange trimite de la alte adrese doar cât permite serverul său, lucru pe care MailCraft nu îl solicită încă"
-
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
@@ -26440,6 +26439,11 @@ msgid "a shared mailbox keeps as much mail offline as the account it is opened t
 msgstr "o cutie poștală partajată păstrează offline tot atâtea e-mailuri cât contul prin care este deschisă: numiți acel cont"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+msgid "a shared mailbox sends from its own address only"
+msgstr ""
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a shared mailbox stays under the account it is opened through: move that account"
@@ -26552,6 +26556,11 @@ msgstr "adăugați cel puțin un destinatar"
 #, fuzzy
 msgid "an Encrypted message is open in the window: its text isn't shown to agents, so there is no screenshot until it is closed"
 msgstr "un mesaj criptat este deschis în fereastră: textul său nu este afișat agenților, deci nu există captură de ecran până nu este închis"
+
+#. what a command says
+#: crates/engine/src/cmd/senders.rs
+msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27960,9 +27969,8 @@ msgstr "aici doar un cont de server Exchange are arhivă online"
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
-#, fuzzy
-msgid "only an IMAP account sends from other addresses"
-msgstr "doar un cont IMAP trimite de la alte adrese"
+msgid "only an IMAP or Microsoft account sends from other addresses"
+msgstr ""
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs
@@ -33088,6 +33096,14 @@ msgstr "−Bin"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Linii"
+
+#, fuzzy
+#~ msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
+#~ msgstr "Un cont Microsoft sau Exchange trimite de la alte adrese doar cât permite serverul său, lucru pe care MailCraft nu îl solicită încă"
+
+#, fuzzy
+#~ msgid "only an IMAP account sends from other addresses"
+#~ msgstr "doar un cont IMAP trimite de la alte adrese"
 
 #, fuzzy
 #~ msgid "Saving sends nothing itself. MailCraft then reads the servers on its own. Giving an account other servers can't be undone, and nor can anything done before it."

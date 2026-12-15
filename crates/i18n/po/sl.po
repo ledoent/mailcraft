@@ -11353,6 +11353,11 @@ msgstr "Pošta Microsoft 365 se doda kot Microsoftov račun: prijavite se na Mic
 msgid "Microsoft 365 or Outlook.com (built in)"
 msgstr "Microsoft 365 ali Outlook.com (vgrajeno)"
 
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
+msgstr ""
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -26222,12 +26227,6 @@ msgstr "datoteka .pst se uvozi samo v mapo v tem računalniku, nikoli v račun n
 msgid "a JMAP account's server and address can't be changed once its mail is here: remove it and add the other one"
 msgstr "strežnika in naslova računa JMAP ni mogoče spremeniti, ko je njegova pošta že tukaj: odstranite ga in dodajte drugega"
 
-#. what a command says
-#: crates/engine/src/cmd/senders.rs
-#, fuzzy
-msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr "račun Microsoft ali Exchange pošilja z drugih naslovov samo tako, kot dovoli njegov strežnik, česar MailCraft še ne zahteva"
-
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
@@ -26505,6 +26504,11 @@ msgid "a shared mailbox keeps as much mail offline as the account it is opened t
 msgstr "skupni poštni predal hrani brez povezave toliko pošte kot račun, prek katerega je odprt: navedite ta račun"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+msgid "a shared mailbox sends from its own address only"
+msgstr ""
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a shared mailbox stays under the account it is opened through: move that account"
@@ -26617,6 +26621,11 @@ msgstr "dodajte vsaj enega prejemnika"
 #, fuzzy
 msgid "an Encrypted message is open in the window: its text isn't shown to agents, so there is no screenshot until it is closed"
 msgstr "v oknu je odprto šifrirano sporočilo: njegovo besedilo se agentom ne prikaže, zato posnetka zaslona ni, dokler se ne zapre"
+
+#. what a command says
+#: crates/engine/src/cmd/senders.rs
+msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -28029,9 +28038,8 @@ msgstr "tukaj ima spletni arhiv samo račun strežnika Exchange"
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
-#, fuzzy
-msgid "only an IMAP account sends from other addresses"
-msgstr "z drugih naslovov pošilja samo račun IMAP"
+msgid "only an IMAP or Microsoft account sends from other addresses"
+msgstr ""
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs
@@ -33306,6 +33314,14 @@ msgstr "−Bin"
 #, fuzzy
 msgid "−Lines"
 msgstr "−Vrstice"
+
+#, fuzzy
+#~ msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
+#~ msgstr "račun Microsoft ali Exchange pošilja z drugih naslovov samo tako, kot dovoli njegov strežnik, česar MailCraft še ne zahteva"
+
+#, fuzzy
+#~ msgid "only an IMAP account sends from other addresses"
+#~ msgstr "z drugih naslovov pošilja samo račun IMAP"
 
 #, fuzzy
 #~ msgid "Saving sends nothing itself. MailCraft then reads the servers on its own. Giving an account other servers can't be undone, and nor can anything done before it."

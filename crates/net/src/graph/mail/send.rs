@@ -12,6 +12,12 @@
 //!   set (`isDeliveryReceiptRequested` is not a header, so `sendMail` would drop it), and that
 //!   draft is sent. A draft left from an earlier attempt is removed and made again from the
 //!   message as it is now, so a corrected send is not the earlier copy.
+//! - **A message from one of the mailbox's aliases** (#2576: one of the account's other sender
+//!   addresses) goes the same way as one with a delivery receipt, its `from` set on the draft:
+//!   Microsoft names the alias as the sender only when it is told so, and only when the
+//!   organisation allows sending from aliases (otherwise it sends from the mailbox's own
+//!   address). A Digitally signed or Encrypted message from an alias goes as its own bytes, the
+//!   alias in its `From` line, for Microsoft to keep or not.
 //!
 //! A shared mailbox's (#70) goes the same way at its own address (`/users/{address}/sendMail`,
 //! `/users/{address}/messages/{id}/send`): the copy is in **its** Sent Items, and Exchange says
@@ -28,7 +34,7 @@
 //! log line.
 
 use mailcraft_model::sync::{DraftDone, MAX_SENDS, SEND_AS_DENIED, SendDone, SendOutcome, SendUp};
-use mailcraft_model::{Id, Message};
+use mailcraft_model::{Address, Id, Message};
 use serde_json::{Value, json};
 
 use super::super::pace::Kind;
@@ -142,11 +148,13 @@ fn one(graph: &Graph<'_>, send: &SendUp, done: &mut SendDone) -> Result<(), NetE
                 // alone, the last of theirs does); the copies of the others are not filed.
                 // A delivery receipt is not a header. The copy that is filed is made a draft so the
                 // flag can be set; an Encrypted message's Bcc copies stay their own messages, each
-                // with the flag, and never one body that names them.
+                // with the flag, and never one body that names them. One from an alias is made a
+                // draft too, so that its `from` can be set (#2576).
                 let filed = at == last;
                 done.outcome = SendOutcome::Waits;
-                if filed && message.delivery_receipt {
-                    send_with_receipt(graph, send.message, part, body, &send.discard, done)?;
+                let stamp = Stamp { receipt: message.delivery_receipt, from: send.from.as_ref().filter(|_| !sealed(message)) };
+                if filed && stamp.wanted() {
+                    send_stamped(graph, send.message, part, body, &send.discard, stamp, done)?;
                 } else if filed {
                     let asked = graph.call(
                         Kind::Once,
@@ -195,12 +203,44 @@ fn one(graph: &Graph<'_>, send: &SendUp, done: &mut SendDone) -> Result<(), NetE
     settle(graph, asked, done)
 }
 
-pub(in crate::graph) fn send_with_receipt(
+/// What a message made a draft from its own MIME is given before that draft is sent: neither is
+/// something `sendMail` takes from the MIME.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub(in crate::graph) struct Stamp<'a> {
+    /// A delivery receipt is asked for (`isDeliveryReceiptRequested` is not a header).
+    pub receipt: bool,
+    /// The alias it is from (#2576): one of the account's other sender addresses.
+    pub from: Option<&'a Address>,
+}
+
+impl Stamp<'_> {
+    /// Whether the message needs a draft to be stamped at all.
+    pub(in crate::graph) fn wanted(&self) -> bool {
+        self.receipt || self.from.is_some()
+    }
+
+    /// What couldn't be done when the stamp was refused, for the log.
+    fn refused(&self) -> &'static str {
+        if self.receipt { "a delivery receipt could not be set" } else { "the address a message is from could not be set" }
+    }
+}
+
+/// Whether `message` goes only as its own bytes: Digitally signed or Encrypted (#30). Nothing of
+/// it is changed on the server, the address it is from included.
+pub(in crate::graph) fn sealed(message: &Message) -> bool {
+    message.sign_with.is_some() || message.encrypt_with.is_some() || message.encrypt == Some(true)
+}
+
+/// Send the MIME `body` of `message` as a draft made from it and given `stamp`, so that what
+/// `sendMail` can't say (a delivery receipt, an alias's `from`) goes with it. The draft stays in
+/// Sent Items once sent.
+pub(in crate::graph) fn send_stamped(
     graph: &Graph<'_>,
     local: Id,
     message: &Message,
     body: &str,
     keep: &str,
+    stamp: Stamp<'_>,
     done: &mut SendDone,
 ) -> Result<(), NetError> {
     // `body` is the MIME already written for this send, in the zone the caller asked for.
@@ -226,9 +266,9 @@ pub(in crate::graph) fn send_with_receipt(
         Some(id) => id,
         None => return Ok(()),
     };
-    let stamped = stamp_receipt(graph, &id, &marker, done);
+    let stamped = stamp_draft(graph, &id, &marker, stamp, done);
     if !matches!(stamped, Ok(true)) {
-        // The flag and the marker are written together. A draft that never got them would stay in
+        // The stamp and the marker are written together. A draft that never got them would stay in
         // Drafts, and the next run would make another. Remove this one; the message was not sent.
         drop_unmarked(graph, &id);
         return stamped.map(|_| ());
@@ -242,7 +282,7 @@ pub(in crate::graph) fn send_with_receipt(
     settle(graph, asked, done)
 }
 
-/// The marker written on the draft a delivery receipt makes, so the next try of this send finds
+/// The marker written on the draft a stamped send makes, so the next try of this send finds
 /// that draft and no other. A hash of the Message-ID: the id a mailbox file assigns is its own,
 /// and two files on one account can give it to different messages. The same message, tried again,
 /// hashes the same. One with no Message-ID falls back to its id here, which is all a retry can
@@ -334,7 +374,7 @@ fn make_mime_draft(graph: &Graph<'_>, body: &str, done: &mut SendDone) -> Result
         }
         401 | 429 | 503 => Err(graph.refusal(Doing::Sending, &reply, "")),
         400 | 403 | 404 | 413 | 415 => {
-            hold_refused_reply(graph, &reply, done, "a draft for a delivery receipt was refused");
+            hold_refused_reply(graph, &reply, done, "a draft to send was refused");
             Ok(None)
         }
         // Not a send. An answer that doesn't say a draft was made leaves the message to be tried
@@ -351,18 +391,21 @@ fn flag_not_set_yet() -> NetError {
     NetError::Busy { text: "Microsoft Graph is busy; try again later".into(), retry_after: None }
 }
 
-/// Set the delivery-receipt flag and the marker on the draft `id`. False when that was refused
-/// and `done` says so: the message is not sent without the flag.
-fn stamp_receipt(graph: &Graph<'_>, id: &str, marker: &str, done: &mut SendDone) -> Result<bool, NetError> {
+/// Set `stamp` (the delivery-receipt flag, the alias it is from) and the marker on the draft `id`.
+/// False when that was refused and `done` says so: the message is not sent without them.
+fn stamp_draft(graph: &Graph<'_>, id: &str, marker: &str, stamp: Stamp<'_>, done: &mut SendDone) -> Result<bool, NetError> {
     let Some(id) = id_of(id).map(|id| http::encode(&id)) else {
         done.outcome = SendOutcome::Held { lost: false, why: "Microsoft wouldn't take the message".to_string() };
         return Ok(false);
     };
-    let body = json!({
-        "isDeliveryReceiptRequested": true,
-        "singleValueExtendedProperties": [{"id": super::up::MARKER, "value": marker}],
-    })
-    .to_string();
+    let mut body = json!({"singleValueExtendedProperties": [{"id": super::up::MARKER, "value": marker}]});
+    if stamp.receipt {
+        body["isDeliveryReceiptRequested"] = Value::Bool(true);
+    }
+    if let Some(from) = stamp.from {
+        body["from"] = super::drafts::recipient(from);
+    }
+    let body = body.to_string();
     let reply = graph.call(
         Kind::Same,
         &graph.url(&graph.mail_path(&format!("/messages/{id}"))),
@@ -381,20 +424,20 @@ fn stamp_receipt(graph: &Graph<'_>, id: &str, marker: &str, done: &mut SendDone)
         408 | 500..=599 => Err(flag_not_set_yet()),
         // Another answer, a 4xx included, is a refusal. The message is held with the reason.
         _ => {
-            hold_refused_reply(graph, &reply, done, "a delivery receipt could not be set");
+            hold_refused_reply(graph, &reply, done, stamp.refused());
             Ok(false)
         }
     }
 }
 
-/// Remove a draft made for the flag that never received it. Best effort: the message is already
+/// Remove a draft made for a stamp that never received it. Best effort: the message is already
 /// not going out, and a draft that cannot be removed is left.
 fn drop_unmarked(graph: &Graph<'_>, id: &str) {
     let Some(id) = id_of(id).map(|id| http::encode(&id)) else { return };
     match graph.call(Kind::Once, &graph.url(&graph.mail_path(&format!("/messages/{id}"))), "DELETE", &[], None, WRITE_TIMEOUT, MAX_PAGE) {
         Ok(reply) if (200..300).contains(&reply.status) || reply.status == 404 => {}
-        Ok(reply) => log::info!("graph sending: a draft made for a delivery receipt was left (status {})", reply.status),
-        Err(_) => log::info!("graph sending: a draft made for a delivery receipt could not be removed"),
+        Ok(reply) => log::info!("graph sending: a draft made to send a message was left (status {})", reply.status),
+        Err(_) => log::info!("graph sending: a draft made to send a message could not be removed"),
     }
 }
 

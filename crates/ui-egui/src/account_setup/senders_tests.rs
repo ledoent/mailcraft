@@ -1,7 +1,8 @@
 // SPDX-FileCopyrightText: MailCraft contributors
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Account Settings › Other addresses you send from (#797): shown for an IMAP account only,
-//! saved through `account.setSenderAddresses`, and an address that isn't one keeps the page open.
+//! Account Settings › Other addresses you send from (#797): shown for an IMAP account and a
+//! Microsoft account's aliases (#2576), saved through `account.setSenderAddresses`, and an address
+//! that isn't one keeps the page open.
 use mailcraft_engine::Session;
 
 use super::senders::Row;
@@ -31,8 +32,7 @@ fn row(email: &str, name: &str) -> Row {
 
 #[test]
 fn an_imap_accounts_other_addresses_are_shown_and_saved() {
-    let (mut a, imap, graph) = app();
-    assert!(AccountSetup::open(&a, &json!({"id": graph})).unwrap().senders.is_none());
+    let (mut a, imap, _) = app();
     let mut w = AccountSetup::open(&a, &json!({"id": imap})).unwrap();
     assert_eq!(w.senders.as_ref().map(|x| x.rows.len()), Some(0));
     // Nothing changed: nothing is run for them.
@@ -97,4 +97,24 @@ fn a_refused_sender_address_leaves_the_server_settings_unsaved() {
     assert!(w.act(&mut a, Action::Go));
     assert_eq!(host(&a), "imap.other.example");
     assert_eq!(a.session.mailbox.account(imap).unwrap().sender_addresses.len(), 1);
+}
+
+#[test]
+fn a_microsoft_accounts_aliases_are_shown_and_saved() {
+    let (mut a, _, graph) = app();
+    let mut w = AccountSetup::open(&a, &json!({"id": graph})).unwrap();
+    assert_eq!(w.senders.as_ref().map(|x| x.rows.len()), Some(0), "the section is there");
+    w.senders.as_mut().unwrap().rows = vec![row("sales@contoso.example", "Jorgen at Sales")];
+    assert!(w.act(&mut a, Action::Go), "{}", w.error);
+    let account = a.session.mailbox.account(graph).unwrap();
+    assert_eq!(account.sender_addresses().map(|x| x.email.as_str()).collect::<Vec<_>>(), ["sales@contoso.example"]);
+    // A shared mailbox opened through it has none.
+    a.session.mailbox.accounts.push(mailcraft_model::Account {
+        id: 900,
+        email: "team@contoso.example".into(),
+        kind: mailcraft_model::AccountKind::Microsoft,
+        shared_of: Some(graph),
+        ..Default::default()
+    });
+    assert!(AccountSetup::open(&a, &json!({"id": 900})).is_none_or(|w| w.senders.is_none()));
 }
