@@ -49,6 +49,14 @@ const MAX_SPACE: u8 = 3;
 /// The largest picture size a message can ask for, in CSS pixels.
 const MAX_IMAGE_PX: f32 = 8192.0;
 
+/// What a picture of the composer's text is read as where it stands ([`Record::Composer`]): the
+/// character its mark there starts with (`mailcraft_model::rich::OBJECT`).
+const STAND_IN: char = '\u{FFFC}';
+
+/// The shortest mark a picture of the composer's text has where it stands: [`STAND_IN`], one digit
+/// of its id, and [`STAND_IN`] again.
+const MIN_MARK: usize = 2 * STAND_IN.len_utf8() + 1;
+
 /// The original limit for text imported into the composer.
 const MAX_PASTE_FONT_PX: u8 = 32;
 
@@ -112,6 +120,19 @@ pub fn parse_text(html: &str) -> Vec<Block> {
     build(html, false, &Env::default(), false).blocks
 }
 
+/// A text read in place of an `<img>` tag ([`parse_text_in_place`]): the tag's byte range in the
+/// HTML, as [`crate::text_imgs`] gives it, and the text.
+pub type InPlace = (std::ops::Range<usize>, String);
+
+/// [`parse_text`], each `<img>` tag of `in_place` (in the order of the HTML) read as its text, in
+/// its place, wherever the read draws it or leaves it out for its size alone: never where it is
+/// hidden itself or inside what is hidden, in a `<template>` or in text too small to read. The
+/// tags stay in the HTML, so the message's style sheet matches as it does without this (#2579).
+/// The read goes as far as it would in the HTML with each such tag replaced by its text.
+pub fn parse_text_in_place(html: &str, in_place: &[InPlace]) -> Vec<Block> {
+    build_in_place(html, false, &Env::default(), false, None, ComposeTables::Off, Record::No, in_place).blocks
+}
+
 /// [`parse_in`] without decoding the pictures written into the message (a `data:` picture's
 /// block has no data), with the pane's own caps and counts: for when only what it shows is asked.
 pub(crate) fn counted(html: &str, env: &Env) -> Vec<Block> {
@@ -150,6 +171,12 @@ pub(crate) struct Seen {
     /// the pictures written into a message that are decoded (always, for one on the web or
     /// attached), and the bytes it decoded of it, when it decoded.
     pub drawn: Vec<(usize, Drew)>,
+    /// In the composer's read of a text whose pictures it takes ([`Record::Composer`]), the
+    /// `<img>` tokens a picture of that text may stand for (`imgs.rs`), in order: each one drawn,
+    /// and each one left out for its size alone (two pixels or less, as a tracker is), with
+    /// whether it was; neither where text is too small to read (text there, as a picture's mark
+    /// in the composer's text is, is left out). Empty in any other read.
+    pub imgs: Vec<(usize, bool)>,
     /// For each token read: whether reading it put something into the blocks (a character that
     /// isn't white space, a picture's description, a picture, a rule).
     pub put: Vec<bool>,
@@ -222,7 +249,7 @@ pub(crate) fn seen_everywhere(html: &str, envs: &[Env], decode: bool) -> Option<
         let drawn = drawn_in_both(short.drawn, &long.drawn);
         let stopped = short.stopped || long.stopped;
         // (Only the composer's table read compares them.)
-        out = Seen { shown, cut, after, drawn, put, stopped, links: Vec::new(), looks: Vec::new(), unshown_cell: false };
+        out = Seen { shown, cut, after, drawn, put, stopped, links: Vec::new(), looks: Vec::new(), unshown_cell: false, imgs: Vec::new() };
     }
     Some(out)
 }
@@ -256,6 +283,13 @@ pub(crate) fn both(a: Vec<(usize, String)>, b: &[(usize, String)]) -> Vec<(usize
     out
 }
 
+/// [`Seen`] of `html` read as the composer reads it ([`parse_text_own`], the reading pane's read
+/// of [`parse_text_with_tables`]) once the pictures it takes stand in its text as marks
+/// ([`Record::Composer`]): what the composer's text may hold of its pictures (`imgs.rs`).
+pub(crate) fn seen_by_composer(html: &str) -> Seen {
+    build_with(html, false, &Env::default(), false, None, ComposeTables::Off, Record::Composer).seen.unwrap_or_default()
+}
+
 /// [`parse_text`] for HTML the owner wrote (a draft of this program's): a link's address is
 /// judged by `accept` (which gives the address to keep, or `None` for no link) instead of the
 /// reading rule ([`is_safe_url`]). Never for received mail.
@@ -270,11 +304,17 @@ pub fn parse_text_own(html: &str, accept: fn(&str) -> Option<String>) -> Vec<Blo
 /// alike, and the grid is given only when it shows nothing the pane's read doesn't
 /// ([`shows_no_more`]); else the pane's read ([`parse_text`], or [`parse_text_own`] for a draft).
 pub fn parse_text_with_tables(html: &str, own_link: Option<fn(&str) -> Option<String>>) -> Vec<Block> {
+    parse_text_with_tables_in_place(html, own_link, &[])
+}
+
+/// [`parse_text_with_tables`], each `<img>` tag of `in_place` read as its text, in its place, as
+/// [`parse_text_in_place`] reads it (in both reads).
+pub fn parse_text_with_tables_in_place(html: &str, own_link: Option<fn(&str) -> Option<String>>, in_place: &[InPlace]) -> Vec<Block> {
     let tables = if own_link.is_some() { ComposeTables::Marked } else { ComposeTables::All };
-    let read = |tables| build_with(html, false, &Env::default(), false, own_link, tables, Record::Looks);
+    let read = |tables| build_in_place(html, false, &Env::default(), false, own_link, tables, Record::Looks, in_place);
     let pane = read(ComposeTables::Off);
     // (Without a table the two reads are one; longer than is read, the pane's is given.)
-    if !has_table(html) || html.len() > crate::MAX_INPUT {
+    if !has_table(html) || in_place_len(html.len(), in_place) > crate::MAX_INPUT {
         return pane.blocks;
     }
     let grid = read(tables);
@@ -438,6 +478,10 @@ enum Record {
     /// For a read whose blocks are given as well: the read itself unchanged, and the looks of
     /// what it puts ([`Seen::looks`]).
     Looks,
+    /// The composer's read of a text whose pictures it takes ([`seen_by_composer`]): as
+    /// [`Record::No`] reads, with what is shown noted, and a picture drawn from a `cid:` address
+    /// read as the mark the composer's text puts in its place, which is text.
+    Composer,
 }
 
 #[derive(Clone, Copy)]
@@ -456,15 +500,39 @@ fn build_with(
     compose_tables: ComposeTables,
     record: Record,
 ) -> Built {
+    build_in_place(html, decode, env, keep_hidden, own_link, compose_tables, record, &[])
+}
+
+/// How long HTML `len` bytes long is with each tag of `in_place` replaced by its text.
+fn in_place_len<'a>(len: usize, in_place: impl IntoIterator<Item = &'a InPlace>) -> usize {
+    in_place.into_iter().fold(len, |len, (tag, text)| len.saturating_sub(tag.len()).saturating_add(text.len()))
+}
+
+fn build_in_place(
+    html: &str,
+    decode: bool,
+    env: &Env,
+    keep_hidden: bool,
+    own_link: Option<fn(&str) -> Option<String>>,
+    compose_tables: ComposeTables,
+    record: Record,
+    in_place: &[InPlace],
+) -> Built {
     let mut builder = Builder::new(decode);
     builder.seen = (!matches!(record, Record::No)).then(Seen::default);
     builder.count_only = matches!(record, Record::Seen) && !decode;
     builder.looks = matches!(record, Record::Looks);
+    builder.stand_in = matches!(record, Record::Composer);
     builder.own_link = own_link;
     builder.compose_tables = compose_tables;
     builder.unseen = keep_hidden.then(String::new);
     let html = truncate(html, crate::MAX_INPUT_WITH_PICTURES);
-    builder.copies = html.len().saturating_mul(COPY_ALLOWANCE).saturating_add(COPY_FLOOR);
+    // (A tag read as a text of its own counts as that text, as if the HTML held it instead.)
+    let in_place: Vec<&InPlace> = in_place.iter().filter(|(tag, _)| tag.end <= html.len()).collect();
+    builder.copies = in_place_len(html.len(), in_place.iter().copied()).saturating_mul(COPY_ALLOWANCE).saturating_add(COPY_FLOOR);
+    let mut in_place = in_place.into_iter().peekable();
+    // What the texts read in place of tags add to the input past the tags themselves.
+    let mut longer = 0usize;
     // The message's style sheets, read once for the whole message; the nth start tag below is
     // the nth element of the tree they were matched against.
     let mut look = Look::new(html, env);
@@ -488,7 +556,27 @@ fn build_with(
         {
             pictures = pictures.saturating_add(src.len());
         }
-        let over = tokens.pos().saturating_sub(pictures).saturating_sub(MAX_INPUT);
+        // (In the composer's text an `<img>` of a `cid:` picture is a mark, as short as
+        // `MIN_MARK`: it is read as far as that text would be read, `Record::Composer`.)
+        if builder.stand_in
+            && let Token::Open(tag) = &token
+            && tag.name == "img"
+            && cid_picture(tag)
+        {
+            pictures = pictures.saturating_add(tokens.pos().saturating_sub(tokens.start()).saturating_sub(MIN_MARK));
+        }
+        if let Token::Open(tag) = &token
+            && tag.name == "img"
+        {
+            let start = tokens.start();
+            while in_place.next_if(|(tag, _)| tag.start < start).is_some() {}
+            if let Some((tag, text)) = in_place.next_if(|(tag, _)| tag.start == start && tag.end == tokens.pos()) {
+                pictures = pictures.saturating_add(tag.len().saturating_sub(text.len()));
+                longer = longer.saturating_add(text.len().saturating_sub(tag.len()));
+                builder.in_place = Some(text.clone());
+            }
+        }
+        let over = tokens.pos().saturating_add(longer).saturating_sub(pictures).saturating_sub(MAX_INPUT);
         if over > 0 {
             // The rest of the text that ends past the input read, as if the input ended there.
             if let Token::Text(text) = token {
@@ -508,6 +596,7 @@ fn build_with(
         };
         let took = builder.took;
         builder.token(token);
+        builder.in_place = None;
         // Shown: the builder took the element, and neither it nor an element around it is hidden
         // (nor is it in a `<template>`).
         if dark_hit && builder.took > took && builder.hidden == 0 && builder.template == 0 {
@@ -518,6 +607,16 @@ fn build_with(
     let hidden = builder.unseen.take().unwrap_or_default();
     let (blocks, seen) = builder.finish();
     Built { blocks, dark_design, hidden, seen }
+}
+
+/// Whether a picture's address is a `cid:` one: an attached picture.
+fn is_cid(src: &str) -> bool {
+    src.get(..4).is_some_and(|scheme| scheme.eq_ignore_ascii_case("cid:"))
+}
+
+/// Whether an `<img>` shows a picture from a `cid:` address, as the reading takes its address.
+fn cid_picture(tag: &Tag<'_>) -> bool {
+    picture_url(tag.attr("src")).is_some_and(|src| is_cid(&src))
 }
 
 /// The text of a picture written into the element (an `<img>`'s, or the `background` of a table,
@@ -1124,6 +1223,11 @@ struct Builder {
     /// The pictures written into the message are counted as the pane counts them, not decoded
     /// (a `seen` that doesn't decode).
     count_only: bool,
+    /// A picture drawn from a `cid:` address is read as the mark the composer's text puts in its
+    /// place, a character of text, not a picture block ([`Record::Composer`]).
+    stand_in: bool,
+    /// The text the `<img>` tag being read is read as, in its place ([`parse_text_in_place`]).
+    in_place: Option<String>,
     /// How many times a token has put something into the blocks so far, for [`Seen::put`].
     put: usize,
     /// How many tokens read so far were not shown (but blank text linked to nothing), for
@@ -1195,6 +1299,8 @@ impl Builder {
             seen: None,
             drew: None,
             count_only: false,
+            stand_in: false,
+            in_place: None,
             put: 0,
             unshown: 0,
             looks: false,
@@ -1833,11 +1939,23 @@ impl Builder {
     }
 
     fn image(&mut self, tag: &Tag<'_>) {
+        let in_place = self.in_place.take();
         if self.hidden > 0 {
             return;
         }
         let css = css_of(tag);
+        if let Some(text) = in_place {
+            // Read as text where it stands, whatever its size ([`parse_text_in_place`]), unless it
+            // hides itself; text too small to read leaves it out, as it leaves out any text.
+            if !hidden_by(tag, &css) {
+                self.text(&text);
+            }
+            return;
+        }
         if left_out(tag, &css) {
+            if !hidden_by(tag, &css) {
+                self.note_img(true);
+            }
             return;
         }
         self.took = self.took.saturating_add(1);
@@ -1861,6 +1979,13 @@ impl Builder {
             None => picture_url(raw).map(|src| (src, None)),
         };
         match picture {
+            Some((src, _)) if self.stand_in && is_cid(&src) => {
+                // (Text too small to read leaves the mark out, as it leaves the composer's out.)
+                self.note_img(false);
+                if !self.style().tiny {
+                    self.push(STAND_IN);
+                }
+            }
             Some((src, data)) => {
                 // Text in the line before it, or a picture with nothing but spaces since: the
                 // picture stands in that line.
@@ -1901,6 +2026,7 @@ impl Builder {
                 // (Only when it was added: past the cap there is no line to go on, and no picture.)
                 self.after_picture = self.frame().blocks.len() > count;
                 if self.after_picture {
+                    self.note_img(false);
                     self.drew = drew;
                     self.put = self.put.saturating_add(1);
                     let link = self.frame().blocks.last().and_then(|b| match &b.kind {
@@ -1919,6 +2045,19 @@ impl Builder {
                     if c == ' ' { self.space() } else { self.push(c) }
                 }
             }
+        }
+    }
+
+    /// The `<img>` being read is one a picture of the composer's text may stand for
+    /// ([`Seen::imgs`]): drawn, or left out for its size alone (`small`). Noted only in the
+    /// composer's read of such a text ([`Record::Composer`]).
+    fn note_img(&mut self, small: bool) {
+        if !self.stand_in || self.style().tiny {
+            return;
+        }
+        if let Some(seen) = self.seen.as_mut() {
+            let at = seen.shown.len();
+            seen.imgs.push((at, small));
         }
     }
 
@@ -3677,7 +3816,7 @@ pub(crate) fn has_box_look(css: &Css) -> bool {
 /// attribute, or a picture of two pixels or less in either direction (a tracker, not something to
 /// show). The one test of it, for the blocks and for a message's design for dark windows.
 pub(crate) fn left_out(tag: &Tag<'_>, css: &Css) -> bool {
-    if css.hidden || tag.has("hidden") {
+    if hidden_by(tag, css) {
         return true;
     }
     if tag.name != "img" {
@@ -3686,6 +3825,11 @@ pub(crate) fn left_out(tag: &Tag<'_>, css: &Css) -> bool {
     let px = |name: &str| tag.attr(name).and_then(|v| style::attr_px(&v));
     let tiny = |v: Option<f32>| v.is_some_and(|v| v <= 2.0);
     tiny(px("width")) || tiny(px("height")) || tiny(css.width) || tiny(css.height)
+}
+
+/// Whether the element is hidden by its style or its `hidden` attribute ([`left_out`]).
+fn hidden_by(tag: &Tag<'_>, css: &Css) -> bool {
+    css.hidden || tag.has("hidden")
 }
 
 /// What an element's style sheet rules and its `style` attribute say, in the order of the

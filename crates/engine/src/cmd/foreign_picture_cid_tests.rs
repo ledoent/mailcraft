@@ -452,78 +452,146 @@ fn a_picture_named_in_a_comment_first_is_described_by_the_img_the_text_shows() {
     }
 }
 
-/// The shape a reply Outlook for Mac saves in a Microsoft 365 Drafts folder comes down in (its
-/// MIME through Graph): `multipart/alternative` around `multipart/related`, two pictures pasted
-/// into the text under bare GUID Content-IDs, each `<img>` with a width and a style, and Outlook
-/// for Mac's container for the original below.
+/// Pictures under other programs' Content-IDs in an element the text hides (the `hidden`
+/// attribute, `display:none`, a `<template>`) take nothing of what a message may hold (#2579,
+/// review of #2764): a picture the text shows after as many of them as a message holds is still
+/// the text's and is saved as one, and they stay attachments and are saved again.
 #[test]
-fn a_reply_outlook_for_mac_saved_on_the_server_keeps_its_pasted_pictures_in_the_text() {
-    const FIRST: &str = "0A1B2C3D-4E5F-4061-8273-94A5B6C7D8E9";
-    const SECOND: &str = "F0E1D2C3-B4A5-4697-8879-6A5B4C3D2E1F";
-    let mut s = session();
-    let account = s.mailbox.default_account().unwrap().id;
-    let drafts = s.mailbox.folder_of_kind(account, FolderKind::Drafts).unwrap();
-    let (one, two) = (png(60, 1), png(30, 2));
-    let b64 = |v: &[u8]| mailcraft_charset::base64::STANDARD.encode(v);
-    let eml = format!(
-        "From: Avery Quinn <avery@lumen.example>\r\n\
-         To: Maya Okafor <maya@lumen.example>\r\n\
-         Subject: Re: The list\r\n\
-         Date: Mon, 14 Dec 2026 21:13:15 +0000\r\n\
-         Message-ID: <mac.2579@example.org>\r\n\
-         MIME-Version: 1.0\r\n\
-         Content-Type: multipart/alternative; boundary=\"alt\"\r\n\
-         \r\n\
-         --alt\r\n\
-         Content-Type: text/plain; charset=utf-8\r\n\
-         \r\n\
-         Tested, it works:\r\n\
-         --alt\r\n\
-         Content-Type: multipart/related; boundary=\"rel\"; type=\"text/html\"\r\n\
-         \r\n\
-         --rel\r\n\
-         Content-Type: text/html; charset=utf-8\r\n\
-         \r\n\
-         <html><body><div>Tested, it works:</div>\
-         <div><img style=\"width: 676px; max-width: 100%;\" width=\"676\" src=\"cid:{FIRST}\"></div>\
-         <div><img style=\"width: 434px; max-width: 100%;\" width=\"434\" src=\"cid:{SECOND}\"></div>\
-         <div id=\"mail-editor-reference-message-container\"><div><b>From:</b> Maya Okafor</div><p>The list</p></div>\
-         </body></html>\r\n\
-         --rel\r\n\
-         Content-Type: image/png; name=\"image.png\"\r\n\
-         Content-Disposition: inline; filename=\"image.png\"\r\n\
-         Content-ID: <{FIRST}>\r\n\
-         Content-Transfer-Encoding: base64\r\n\
-         \r\n\
-         {one}\r\n\
-         --rel\r\n\
-         Content-Type: image/png; name=\"image.png\"\r\n\
-         Content-Disposition: inline; filename=\"image.png\"\r\n\
-         Content-ID: <{SECOND}>\r\n\
-         Content-Transfer-Encoding: base64\r\n\
-         \r\n\
-         {two}\r\n\
-         --rel--\r\n\
-         --alt--\r\n",
-        one = b64(&one),
-        two = b64(&two),
-    );
-    let r = run(&mut s, "file.import", json!({"name": "reply.eml", "data": b64(eml.as_bytes()), "folder": drafts}));
-    let draft = r["ids"][0].as_u64().unwrap();
-    assert!(s.mailbox.message(draft).unwrap().attachments.iter().all(|a| a.inline), "two inline parts");
+fn pictures_the_text_hides_leave_room_for_one_the_text_shows() {
+    use mailcraft_model::pictures::MAX_PICTURES;
+    for wrap in ["<div hidden>{}</div>", "<div style=\"display:none\">{}</div>", "<template>{}</template>"] {
+        let mut parts: Vec<Attachment> = (0..MAX_PICTURES)
+            .map(|i| inline(&format!("image{i:03}.png@01DA2B3C.4D5E6F70"), "hidden.png", png(8, u8::try_from(i).unwrap())))
+            .collect();
+        let hidden: String = parts.iter().map(|a| format!("<img src=\"cid:{}\" alt=\"hidden\" width=\"30\">", a.content_id)).collect();
+        let shown = inline(&format!("pic-{FIRST_ID}.x@mailcraft.invalid"), "shown.png", png(8, 200));
+        let html = format!("{}<p>See<img src=\"cid:{}\" alt=\"Chart\"></p>", wrap.replace("{}", &hidden), shown.content_id);
+        parts.push(shown);
+        let mut s = session();
+        let id = written_elsewhere(&mut s, FolderKind::Drafts, &html, parts);
+        let mut before = parts_of(s.mailbox.message(id).unwrap());
+        run(&mut s, "mail.editDraft", json!({"id": id}));
+        let c = compose(&s).clone();
+        assert_eq!(c.body.text().pictures(), vec![FIRST_ID], "{wrap}: the picture the text shows is the text's: {:?}", c.pictures);
+        assert_eq!(c.pictures.len(), 1, "{wrap}: {:?}", c.pictures);
+        assert_eq!((c.pictures[0].data.as_slice(), c.pictures[0].alt.as_str()), (png(8, 200).as_slice(), "Chart"), "{wrap}");
+        assert_eq!(c.attachments.len(), MAX_PICTURES, "{wrap}: the hidden ones stay attachments");
+        assert!(c.attachments.iter().all(|a| a.name == "hidden.png"), "{wrap}: {:?}", c.attachments);
+        // Saved, the one the text shows is a picture the HTML shows; every part is saved again.
+        let m = saved(&mut s);
+        let picture = m.attachments.iter().find(|a| a.data.as_slice() == png(8, 200).as_slice()).expect("saved");
+        assert!(picture.inline && picture.content_id.starts_with("pic-"), "{wrap}: {picture:?}");
+        let html = m.body.html.as_deref().unwrap();
+        assert!(html.contains(&format!("cid:{}", picture.content_id)), "{wrap}: {html}");
+        let mut after = parts_of(&m);
+        before.sort_unstable();
+        after.sort_unstable();
+        assert_eq!(after, before, "{wrap}: every part is saved again");
+    }
+}
 
-    run(&mut s, "mail.editDraft", json!({"id": draft}));
-    let c = compose(&s);
-    assert!(c.attachments.is_empty(), "neither is an attachment: {:?}", c.attachments);
-    let got: Vec<(&[u8], Option<u16>)> = c.pictures.iter().map(|p| (p.data.as_slice(), p.width)).collect();
-    assert_eq!(got, vec![(one.as_slice(), Some(676)), (two.as_slice(), Some(434))]);
-    let ids: Vec<u32> = c.pictures.iter().map(|p| p.id).collect();
-    assert_eq!(c.body.text().pictures(), ids, "in the text, in their order");
+/// An `<img>` the text hides ahead of the one it shows, under the same Content-ID: the picture is
+/// the shown one's, with the description and width that `<img>` gives, whether the Content-ID is
+/// another program's or this program's own (#2579, review of #2764).
+#[test]
+fn a_picture_hidden_first_is_described_by_the_img_the_text_shows() {
+    let ours = format!("pic-{FIRST_ID}.x@mailcraft.invalid");
+    for cid in [OUTLOOK_CID, ours.as_str()] {
+        let visible = format!("<p>See<img src=\"cid:{cid}\" alt=\"Chart\" width=\"120\"></p>");
+        for hidden in [
+            format!("<div hidden><img src=\"cid:{cid}\" alt=\"hidden\" width=\"30\"></div>"),
+            format!("<img hidden src=\"cid:{cid}\" alt=\"hidden\" width=\"30\">"),
+            format!("<img style=\"display:none\" src=\"cid:{cid}\" alt=\"hidden\" width=\"30\">"),
+            format!("<template><img src=\"cid:{cid}\" alt=\"hidden\" width=\"30\"></template>"),
+        ] {
+            let (c, before, after) = opened_and_saved(&format!("{hidden}{visible}"), vec![inline(cid, "image001.png", png(8, 1))]);
+            assert_eq!(c.pictures.len(), 1, "{cid} {hidden}: {:?}", c.attachments);
+            let p = &c.pictures[0];
+            assert_eq!((p.alt.as_str(), p.width), ("Chart", Some(120)), "{cid} {hidden}");
+            assert_eq!(c.body.text().pictures(), vec![p.id], "{cid} {hidden}");
+            assert!(c.attachments.is_empty(), "{cid} {hidden}: {:?}", c.attachments);
+            assert_eq!(after, before, "{cid} {hidden}: the part is saved again");
+        }
+    }
+}
 
-    // Saved and opened again, they are still the text's.
-    let m = saved(&mut s);
-    assert_eq!(m.attachments.iter().filter(|a| a.inline && a.content_id.starts_with("pic-")).count(), 2, "{:?}", m.attachments);
-    run(&mut s, "compose.close", json!({}));
-    run(&mut s, "mail.editDraft", json!({"id": m.id}));
-    assert_eq!((compose(&s).pictures.len(), compose(&s).attachments.len()), (2, 0));
+/// An `<img>` under another program's Content-ID that the text leaves out where it stands (the tag
+/// hidden itself, by its `hidden` attribute, its style or a rule of the message's style sheet; two
+/// pixels wide, as a tracker is; inside a hidden element or a `<template>`): the part stays the
+/// attachment it was, and the text holds no picture there (#2579, review of #2764).
+#[test]
+fn a_picture_the_text_leaves_out_where_it_stands_stays_an_attachment() {
+    let img = format!("src=\"cid:{OUTLOOK_CID}\" alt=\"Chart\"");
+    for html in [
+        format!("<p>See<img hidden {img}></p>"),
+        format!("<p>See<img style=\"display:none\" {img}></p>"),
+        format!("<p>See<img style=\"max-height:0\" {img}></p>"),
+        format!("<style>.gone {{ display: none }}</style><p>See<img class=\"gone\" {img}></p>"),
+        format!("<p>See<img width=\"1\" {img}></p>"),
+        format!("<p>See<img style=\"height:2px\" {img}></p>"),
+        format!("<p>See</p><template><img {img}></template>"),
+        format!("<p>See</p><div hidden><img {img}></div>"),
+        format!("<p>See</p><div style=\"display:none\"><img {img}></div>"),
+    ] {
+        let (c, before, after) = opened_and_saved(&html, vec![inline(OUTLOOK_CID, "image001.png", png(8, 1))]);
+        assert!(c.pictures.is_empty() && c.body.text().pictures().is_empty(), "{html}: {:?}", c.pictures);
+        assert_eq!(c.attachments.len(), 1, "{html}: {:?}", c.attachments);
+        assert_eq!(after, before, "{html}: the part is saved again");
+        assert!(c.body.plain().contains("See"), "{html}");
+    }
+}
+
+/// A picture this program put in the text and its owner made one or two pixels wide is still the
+/// text's when the draft is opened again, as it always was: only another program's picture that
+/// small is left out, as the reading of the text leaves it out.
+#[test]
+fn a_tiny_picture_of_this_programs_own_stays_in_the_text() {
+    let cid = format!("pic-{FIRST_ID}.draft@mailcraft.invalid");
+    for width in [1, 2] {
+        let html = format!("<div>See<img src=\"cid:{cid}\" width=\"{width}\" alt=\"dot\" style=\"border:0\"></div>");
+        let (c, _, after) = opened_and_saved(&html, vec![inline(&cid, "dot.png", png(8, 1))]);
+        assert_eq!(c.body.text().pictures(), vec![FIRST_ID], "{width}: {:?}", c.attachments);
+        assert_eq!(c.pictures[0].width, Some(width), "{width}");
+        assert!(c.attachments.is_empty(), "{width}: {:?}", c.attachments);
+        assert_eq!(after.len(), 1, "{width}");
+    }
+}
+
+/// An `<img>` with two `src`s, both naming a part of the draft: the picture the text holds there
+/// is the first one's, as the reading of the text shows it (#2579, review of #2764); the other part
+/// stays an attachment.
+#[test]
+fn an_img_with_two_srcs_holds_the_first_ones_picture() {
+    const OTHER: &str = "image002.png@01DA2B3C.4D5E6F70";
+    let parts = vec![inline(OUTLOOK_CID, "first.png", png(8, 1)), inline(OTHER, "second.png", png(8, 2))];
+    for html in [
+        format!("<p>See<img src=\"cid:{OUTLOOK_CID}\" src=\"cid:{OTHER}\" alt=\"Chart\"></p>"),
+        format!("<p>See<img SRC=cid:{OUTLOOK_CID} alt=\"Chart\" src='cid:{OTHER}'></p>"),
+    ] {
+        let (c, before, after) = opened_and_saved(&html, parts.clone());
+        assert_eq!(c.pictures.len(), 1, "{html}: {:?}", c.pictures);
+        assert_eq!(c.pictures[0].data.as_slice(), png(8, 1).as_slice(), "{html}: the first src's picture");
+        assert_eq!(c.body.text().pictures(), vec![c.pictures[0].id], "{html}");
+        assert_eq!(c.attachments.len(), 1, "{html}: {:?}", c.attachments);
+        assert_eq!(c.attachments[0].content_id, OTHER, "{html}");
+        assert_eq!(after.len(), before.len(), "{html}: every part is saved again");
+    }
+}
+
+/// Another program's picture shown once at two pixels or less (as a tracker is, which the text
+/// leaves out) and once as a picture: the text holds it where it is a picture, described as that
+/// `<img>` describes it, whichever comes first, and nowhere else.
+#[test]
+fn a_picture_also_shown_as_small_as_a_tracker_is_the_text_where_it_is_a_picture() {
+    let tiny = format!("<img src=\"cid:{OUTLOOK_CID}\" alt=\"tiny\" width=\"1\">");
+    let visible = format!("<img src=\"cid:{OUTLOOK_CID}\" alt=\"Chart\" width=\"120\">");
+    for html in [format!("<p>a{tiny}b{visible}c</p>"), format!("<p>a{visible}b{tiny}c</p>")] {
+        let (c, before, after) = opened_and_saved(&html, vec![inline(OUTLOOK_CID, "image001.png", png(8, 1))]);
+        assert_eq!(c.pictures.len(), 1, "{html}: {:?}", c.attachments);
+        let p = &c.pictures[0];
+        assert_eq!((p.alt.as_str(), p.width), ("Chart", Some(120)), "{html}");
+        assert_eq!(c.body.text().pictures(), vec![p.id], "{html}: once, where it is a picture");
+        assert!(c.attachments.is_empty(), "{html}: {:?}", c.attachments);
+        assert_eq!(after, before, "{html}: the part is saved again");
+    }
 }

@@ -334,7 +334,9 @@ fn many_cells_before_many_pictures_come_back() {
     assert_eq!(runs().filter(|run| run.picture == Some(7)).count(), PICTURES);
 }
 
-/// No more pictures are taken than a text holds, however many the HTML writes.
+/// No more pictures are taken than a text holds, however many the HTML writes: none past what the
+/// reading of the text reads (#2579: it says which `<img>`s the text shows), each mark read as the
+/// shortest one is.
 #[test]
 fn no_more_pictures_are_taken_than_a_text_holds() {
     use mailcraft_model::rich::MAX_CHARS;
@@ -344,7 +346,9 @@ fn no_more_pictures_are_taken_than_a_text_holds() {
         asked += 1;
         Some(7)
     });
-    assert_eq!((asked, claimed.get(&7).copied()), (MAX_CHARS, Some(MAX_CHARS)));
+    assert_eq!(claimed.claimed.get(&7).copied(), Some(asked));
+    assert!(asked <= MAX_CHARS, "{asked}");
+    assert!(asked >= mailcraft_html::MAX_INPUT / 7 - 1, "as many as their marks would be read: {asked}");
 }
 
 /// A picture in a cell leaves its table out and is read in the text, once for each time it was

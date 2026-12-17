@@ -395,12 +395,12 @@ fn runs(out: &mut String, p: &Paragraph, pictures: &dyn Fn(u32) -> Option<Img>) 
 /// [`to_html`] writes them (`<div><br></div>`): a reader shows nothing there, but the owner put
 /// them there.
 pub fn from_html(html: &str) -> RichText {
-    read(html, Claimed::new(), false, false, false)
+    read(html, &Marked::default(), false, false, false)
 }
 
 /// Paste into a message body, keeping the cells of a table as an editor object.
 pub fn from_html_for_compose(html: &str) -> RichText {
-    read(html, Claimed::new(), true, false, false)
+    read(html, &Marked::default(), true, false, false)
 }
 
 /// An `<img src="cid:…">` of an HTML draft this program wrote.
@@ -410,8 +410,14 @@ pub struct ImgRef {
     pub cid: String,
     /// The `width` it was written with.
     pub width: Option<u16>,
-    /// The `alt` it was written with.
+    /// The `alt` it was written with, as a picture keeps it: no control characters, and no more
+    /// than [`mailcraft_model::signature::MAX_ALT`] of them.
     pub alt: String,
+    /// The reading of the text leaves it out for its size alone: two pixels or less wide or high,
+    /// as a tracker is ([`mailcraft_html::TextImg::small`]). Whoever takes it decides: a picture
+    /// this program put in the text may be that small (its owner can make it so), another
+    /// program's that small is no picture the text shows.
+    pub small: bool,
 }
 
 /// [`from_html`] for a draft of this program's: each `<img src="cid:…">` that `claim` takes (it
@@ -424,8 +430,8 @@ pub struct ImgRef {
 /// a block that is only `<br>` stays an empty paragraph. [`from_html`] still starts a paragraph
 /// at each `<br>`. Never for received mail.
 pub fn from_html_with_pictures(html: &str, claim: &mut dyn FnMut(&ImgRef) -> Option<u32>) -> RichText {
-    let (marked, claimed) = mark_pictures(html, claim);
-    read(&marked, claimed, true, true, true)
+    let (html, marked) = mark_pictures(html, claim);
+    read(&html, &marked, true, true, true)
 }
 
 /// [`from_html_with_pictures`] for the original a reply or forward carries (#1006), received
@@ -444,186 +450,74 @@ pub fn from_quote_with_pictures(html: &str, claim: &mut dyn FnMut(&ImgRef) -> Op
     if html.len() > mailcraft_html::MAX_INPUT {
         return None;
     }
-    let (marked, claimed) = mark_pictures(html, claim);
-    // A mark can be longer than the tag it replaces, and the read then cuts the tail.
-    if marked.len() > mailcraft_html::MAX_INPUT {
+    let (html, marked) = mark_pictures(html, claim);
+    // A mark can be longer than the tag it stands for, and the read then cuts the tail.
+    if marked.len(&html) > mailcraft_html::MAX_INPUT {
         return None;
     }
     // Received mail: a `<br>` starts a paragraph, as in [`from_html`], so the paragraph cap covers it.
-    let (rich, whole) = read_in(&marked, claimed, true, false, false, true);
+    let (rich, whole) = read_in(&html, &marked, true, false, false, true);
     whole.then_some(rich)
 }
 
-/// `html` with each picture `claim` takes written as `OBJECT id OBJECT` in its place, and no
-/// other literal `OBJECT`; and the ids written, with how many times each was. The HTML can still
-/// write an `OBJECT` as a character reference (`&#65532;`), which reading decodes: only a mark
-/// whose id is one of these, each taken as often as it was written, becomes a picture
-/// ([`Reader::paragraph`]). No more pictures are taken than a text can hold
-/// ([`mailcraft_model::rich::MAX_CHARS`], one each); a picture past them is left out, as one
-/// `claim` does not take.
+/// The pictures `claim` takes, each an `<img>` tag of `html` to be read as `OBJECT id OBJECT` in
+/// its place ([`mailcraft_html::parse_text_in_place`]), with the ids written and how many times
+/// each was; and `html` as it is read, with no literal `OBJECT`. The HTML can still write an
+/// `OBJECT` as a character reference (`&#65532;`), which reading decodes: only a mark whose id is
+/// one of these, each taken as often as it was written, becomes a picture ([`Reader::paragraph`]).
+/// No more pictures are taken than a text can hold ([`mailcraft_model::rich::MAX_CHARS`], one
+/// each); a picture past them is left out, as one `claim` does not take.
 ///
-/// Only an `<img>` tag the reading after this finds is looked at ([`next_img`]), and it ends where
-/// that reading ends it. One in an HTML comment, in another tag's quoted value or in a `<style>`
-/// shows nothing, and `claim` is never asked about it: a picture taken for it would carry that
-/// tag's `alt` and `width` to an `<img>` the text shows later under the same Content-ID (#2579).
-fn mark_pictures(html: &str, claim: &mut dyn FnMut(&ImgRef) -> Option<u32>) -> (String, Claimed) {
+/// `claim` is asked only about an `<img>` the reading after this draws, or leaves out for its
+/// size alone ([`ImgRef::small`]): [`mailcraft_html::text_imgs`], the reading's own account,
+/// which also says where the tag starts and ends and which `src`, `alt` and `width` it read (the
+/// first of each). One the reading leaves out otherwise (in an HTML comment, another tag's quoted
+/// value or a `<style>`; hidden itself, by its `hidden` attribute, its style or a rule of the
+/// message's style sheet; inside what is hidden, a `<template>`, or text too small to read) shows
+/// nothing, and `claim` is never asked about it: a picture taken for it would take up the room a
+/// message has for the pictures the text shows, and would carry that tag's `alt` and `width` to
+/// an `<img>` the text shows under the same Content-ID (#2579). Nor is it asked about one left out
+/// for its size where another `<img>` of the same Content-ID is drawn: that one describes it.
+///
+/// The tags stay in the HTML that is read: a mark written over a tag would leave the message's
+/// style sheet to match its rules (`img + span`, `:first-child`) against other elements, and hide
+/// or show other text than the reading did.
+fn mark_pictures(html: &str, claim: &mut dyn FnMut(&ImgRef) -> Option<u32>) -> (String, Marked) {
     // No more than the reading after this looks at.
     let html = cut(html, mailcraft_html::MAX_INPUT_WITH_PICTURES).replace(OBJECT, "");
-    let lower = html.to_ascii_lowercase();
-    let (mut out, mut at) = (String::with_capacity(html.len()), 0usize);
-    let mut claimed = Claimed::new();
-    let mut taken = 0usize;
-    while let Some(start) = next_img(&lower, at) {
-        let after = start + 4;
-        let (_, end, closed) = start_tag(lower.as_bytes(), start);
-        if !closed || end.saturating_sub(after) > MAX_TAG {
-            // Never closed, or too long to read for a picture: kept as it is.
-            out.push_str(html.get(at..end).unwrap_or(""));
-            at = end;
+    let mut marked = Marked::default();
+    let imgs: Vec<(std::ops::Range<usize>, ImgRef)> =
+        mailcraft_html::text_imgs(&html).iter().filter_map(|img| Some((img.start..img.end, img_ref(img)?))).collect();
+    let drawn: std::collections::HashSet<&str> = imgs.iter().filter(|(_, img)| !img.small).map(|(_, img)| img.cid.as_str()).collect();
+    for (tag, img) in &imgs {
+        if marked.in_place.len() >= mailcraft_model::rich::MAX_CHARS {
+            break;
+        }
+        if img.small && drawn.contains(img.cid.as_str()) {
             continue;
         }
-        out.push_str(html.get(at..start).unwrap_or(""));
-        let tag = html.get(after..end).unwrap_or("");
-        match img_ref(tag).filter(|_| taken < mailcraft_model::rich::MAX_CHARS).and_then(|img| claim(&img)) {
-            Some(id) => {
-                out.push_str(&format!("{OBJECT}{id}{OBJECT}"));
-                give(&mut claimed, id);
-                taken += 1;
-            }
-            None => out.push_str(html.get(start..end).unwrap_or("")),
-        }
-        at = end;
+        let Some(id) = claim(img) else { continue };
+        marked.in_place.push((tag.clone(), format!("{OBJECT}{id}{OBJECT}")));
+        give(&mut marked.claimed, id);
     }
-    out.push_str(html.get(at..).unwrap_or(""));
-    (out, claimed)
+    (html, marked)
 }
 
-/// Where the next `<img>` tag that `mailcraft_html`'s reading of the text finds starts in `lower`
-/// (the HTML in lower case), at or after `from`, where that reading is between two tokens. All
-/// else that starts with `<` is stepped over as its tokenizer (`crates/html/src/tokenizer.rs`)
-/// steps over it: a comment, doctype or processing instruction ([`declaration_end`]); an end tag,
-/// to its first `>`; any other start tag ([`start_tag`]), a quoted value whole, so that
-/// `<div title="<!--">` opens no comment; and the content of an element whose content is not
-/// markup ([`NOT_MARKUP`]), to its end tag. A `<` that starts none of them is text.
-fn next_img(lower: &str, from: usize) -> Option<usize> {
-    let b = lower.as_bytes();
-    let mut at = from;
-    loop {
-        let lt = find_byte(b, at, b'<')?;
-        at = match b.get(lt + 1) {
-            Some(c) if c.is_ascii_alphabetic() => {
-                let (name, end, _) = start_tag(b, lt);
-                if name == b"img" {
-                    return Some(lt);
-                }
-                match NOT_MARKUP.iter().find(|n| n.as_bytes() == name) {
-                    Some(n) => end_tag_at(b, end, n).unwrap_or(b.len()),
-                    None => end,
-                }
-            }
-            Some(b'!' | b'?') => declaration_end(b, lt),
-            Some(b'/') if b.get(lt + 2).is_some_and(|c| c.is_ascii_alphabetic() || *c == b'>') => {
-                find_byte(b, lt + 2, b'>').map_or(b.len(), |i| i + 1)
-            }
-            _ => lt + 1,
-        };
+/// The pictures [`mark_pictures`] took: the `<img>` tags read as their marks, and the ids written.
+#[derive(Default)]
+struct Marked {
+    in_place: Vec<mailcraft_html::InPlace>,
+    claimed: Claimed,
+}
+
+impl Marked {
+    /// How long `html` reads with each tag taken replaced by its mark.
+    fn len(&self, html: &str) -> usize {
+        self.in_place.iter().fold(html.len(), |len, (tag, mark)| len.saturating_sub(tag.len()).saturating_add(mark.len()))
     }
 }
 
-/// Elements whose content the tokenizer reads as text, not markup, to their end tag: its
-/// `DROPPED` and `RAW_TEXT` (`crates/html/src/tokenizer.rs`).
-const NOT_MARKUP: [&str; 8] = ["script", "style", "title", "iframe", "noembed", "noframes", "textarea", "xmp"];
-
-/// The name of the start tag whose `<` is at `lt` in `b` (the HTML in lower case), just past its
-/// end, and whether a `>` ended it (else it runs to the end of the HTML), read as the tokenizer
-/// reads one (`open_tag` in `crates/html/src/tokenizer.rs`): a value in quotes runs to the same
-/// quote, any other value to white space or `>`.
-fn start_tag(b: &[u8], lt: usize) -> (&[u8], usize, bool) {
-    let space = |i: usize| b.get(i).is_some_and(u8::is_ascii_whitespace);
-    let mut i = lt + 1;
-    while b.get(i).is_some_and(|c| !c.is_ascii_whitespace() && !matches!(c, b'/' | b'>')) {
-        i += 1;
-    }
-    let name = b.get(lt + 1..i).unwrap_or_default();
-    loop {
-        while space(i) || b.get(i) == Some(&b'/') {
-            i += 1;
-        }
-        match b.get(i) {
-            None => return (name, b.len(), false),
-            Some(b'>') => return (name, i + 1, true),
-            Some(_) => {}
-        }
-        // An attribute's name runs to white space, `/`, `>` or `=`; a leading `=` is part of it.
-        i += 1;
-        while b.get(i).is_some_and(|c| !c.is_ascii_whitespace() && !matches!(c, b'/' | b'>' | b'=')) {
-            i += 1;
-        }
-        let mut j = i;
-        while space(j) {
-            j += 1;
-        }
-        if b.get(j) != Some(&b'=') {
-            i = j;
-            continue;
-        }
-        j += 1;
-        while space(j) {
-            j += 1;
-        }
-        i = match b.get(j) {
-            Some(&quote @ (b'"' | b'\'')) => find_byte(b, j + 1, quote).map_or(b.len(), |end| end + 1),
-            _ => {
-                while b.get(j).is_some_and(|c| !c.is_ascii_whitespace() && *c != b'>') {
-                    j += 1;
-                }
-                j
-            }
-        };
-    }
-}
-
-/// Just past the comment, doctype or processing instruction whose `<` is at `lt` in `b`, ended as
-/// the tokenizer ends one (`skip_declaration` in `crates/html/src/tokenizer.rs`): `<!-->` and
-/// `<!--->` where they start, any other comment at the next `-->` (a `--!>` does not end it),
-/// anything else at the next `>`; one never ended runs to the end of the HTML.
-fn declaration_end(b: &[u8], lt: usize) -> usize {
-    let rest = b.get(lt..).unwrap_or_default();
-    if !rest.starts_with(b"<!--") {
-        return find_byte(b, lt, b'>').map_or(b.len(), |i| i + 1);
-    }
-    let body = lt + 4;
-    if rest.get(4) == Some(&b'>') {
-        body + 1
-    } else if rest.get(4..6) == Some(b"->".as_slice()) {
-        body + 2
-    } else {
-        rest.get(4..).and_then(|r| r.windows(3).position(|w| w == b"-->")).map_or(b.len(), |i| body + i + 3)
-    }
-}
-
-/// Where `</name` starts in `b` (the HTML in lower case), at or after `from`, followed by white
-/// space, `/`, `>` or the end: the end of the content of a [`NOT_MARKUP`] element `name`
-/// (`find_end_tag` in `crates/html/src/tokenizer.rs`).
-fn end_tag_at(b: &[u8], from: usize, name: &str) -> Option<usize> {
-    let mut at = from;
-    loop {
-        let lt = find_byte(b, at, b'<')?;
-        let after = lt + 2 + name.len();
-        let named = b.get(lt + 1) == Some(&b'/') && b.get(lt + 2..after) == Some(name.as_bytes());
-        if named && b.get(after).is_none_or(|c| c.is_ascii_whitespace() || matches!(c, b'/' | b'>')) {
-            return Some(lt);
-        }
-        at = lt + 1;
-    }
-}
-
-/// Where the first `byte` in `b` at or after `from` is.
-fn find_byte(b: &[u8], from: usize, byte: u8) -> Option<usize> {
-    b.get(from..)?.iter().position(|c| *c == byte).map(|i| from + i)
-}
-
-/// Longest `<img>` tag read for a picture, in bytes, past `<img`; a longer one is kept as it is.
+/// What a pasted `<img>` tag holds besides a `data:` picture ([`MAX_DATA_TAG`]), in bytes.
 const MAX_TAG: usize = 64 * 1024;
 
 /// Longest `<img>` tag looked through when it may hold a `data:` picture: the biggest picture kept,
@@ -650,19 +544,22 @@ fn tag_end(html: &str, from: usize, max: usize) -> Result<usize, usize> {
     Err(limit)
 }
 
-/// The `src`, `width` and `alt` of an `<img>` whose attributes are `attrs`, when `src` is a `cid:`.
-fn img_ref(attrs: &str) -> Option<ImgRef> {
-    let (src, mut img) = img_parts(attrs)?;
+/// The picture an `<img>` the reading read ([`mailcraft_html::text_imgs`]) asks for, when its
+/// address is a `cid:`: the Content-ID, and the `alt` and `width` the reading read (the
+/// description no longer than a picture keeps it, [`ImgRef::alt`]).
+fn img_ref(img: &mailcraft_html::TextImg) -> Option<ImgRef> {
+    let src = img.src.as_deref()?;
     let cid = src.get(..4).filter(|p| p.eq_ignore_ascii_case("cid:")).and_then(|_| src.get(4..))?;
-    img.cid = cid.to_string();
-    Some(img)
+    let width = img.width.as_deref().and_then(|w| w.trim().parse().ok());
+    let alt = img.alt.as_deref().unwrap_or_default().chars().filter(|c| !c.is_control()).take(mailcraft_model::signature::MAX_ALT).collect();
+    Some(ImgRef { cid: cid.to_string(), width, alt, small: img.small })
 }
 
-/// The `src` of an `<img>` whose attributes are `attrs`, trimmed, with the `width` and `alt` it was
-/// written with (the `cid` left empty).
-fn img_parts(attrs: &str) -> Option<(String, ImgRef)> {
+/// The first `src` of an `<img>` whose attributes are `attrs`, trimmed: the one the reading takes
+/// (`Tag::attr` in `mailcraft_html`).
+fn img_src(attrs: &str) -> Option<String> {
     let chars: Vec<char> = attrs.trim_end_matches('>').chars().collect();
-    let (mut i, mut img, mut src) = (0usize, ImgRef::default(), None);
+    let mut i = 0usize;
     while i < chars.len() {
         while chars.get(i).is_some_and(|c| c.is_whitespace() || *c == '/') {
             i += 1;
@@ -698,15 +595,11 @@ fn img_parts(attrs: &str) -> Option<(String, ImgRef)> {
                 }
             }
         }
-        match name.as_str() {
-            "src" => src = Some(value),
-            "width" => img.width = value.trim().parse().ok(),
-            "alt" => img.alt = value.replace("&quot;", "\"").replace("&#39;", "'").replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&"),
-            _ => {}
+        if name == "src" {
+            return Some(value.trim().to_string());
         }
     }
-    let src = src?;
-    Some((src.trim().to_string(), img))
+    None
 }
 
 /// A picture written into pasted HTML as a `data:` address, taken out by [`data_pictures_as_cid`].
@@ -727,7 +620,16 @@ pub const MAX_DATA_IMGS: usize = 16;
 /// (`pasted-0`, `pasted-1`…) and listed, so that [`from_html_with_pasted_pictures`] can stand them
 /// in the text where they were once the caller has decoded and kept them. What `html` holds that
 /// is not such a picture is as it was. Nothing is decoded here.
+///
+/// Only an `<img>` the reading draws, or leaves out for its size alone, is given one
+/// ([`mailcraft_html::text_imgs`]), by the first `src`, the address the reading takes. One the
+/// reading leaves out otherwise (hidden by itself or by what holds it, in a `<template>` or a
+/// comment) stays as it was written, and is never taken: it would show what the paste hid, and
+/// take up a place another picture may need. Of a tag given one only that `src`'s value changes;
+/// the rest of it (its `hidden`, `style`, `class`, `alt`, `width`) is as it was written.
 pub fn data_pictures_as_cid(html: &str) -> (String, Vec<DataImg>) {
+    let drawn: std::collections::HashMap<usize, mailcraft_html::TextImg> =
+        mailcraft_html::text_imgs(html).into_iter().map(|img| (img.start, img)).collect();
     let lower = html.to_ascii_lowercase();
     let (mut out, mut at, mut found) = (String::with_capacity(html.len()), 0usize, Vec::new());
     while found.len() < MAX_DATA_IMGS
@@ -748,27 +650,27 @@ pub fn data_pictures_as_cid(html: &str) -> (String, Vec<DataImg>) {
         };
         out.push_str(html.get(at..start).unwrap_or(""));
         let tag = html.get(after..end).unwrap_or("");
-        let parts = img_parts(tag);
         // A paste can never resolve a `cid:` of its own: one the HTML wrote could stand in for a
         // picture it did not hold, or collide with the address given below. It is dropped.
-        if parts.as_ref().is_some_and(|(src, _)| src.get(..4).is_some_and(|p| p.eq_ignore_ascii_case("cid:"))) {
+        if img_src(tag).is_some_and(|src| src.get(..4).is_some_and(|p| p.eq_ignore_ascii_case("cid:"))) {
             at = end;
             continue;
         }
-        match parts.filter(|(src, _)| src.get(..5).is_some_and(|p| p.eq_ignore_ascii_case("data:"))) {
-            Some((src, img)) => {
+        let data = drawn.get(&start).and_then(|img| {
+            let value = img.src_at.clone()?;
+            let src = mailcraft_html::unescape(html.get(value.clone())?).trim().to_string();
+            src.get(..5).is_some_and(|p| p.eq_ignore_ascii_case("data:")).then_some((img, value, src))
+        });
+        match data {
+            Some((img, value, src)) => {
                 let cid = format!("pasted-{}", found.len());
-                out.push_str(&format!("<img src=\"cid:{cid}\""));
-                if let Some(width) = img.width {
-                    out.push_str(&format!(" width=\"{width}\""));
-                }
-                out.push_str(" alt=\"");
-                // The description as kept is short: a longer one is cut here, or it would stop the tag
-                // being read for its picture.
-                let alt: String = img.alt.chars().take(mailcraft_model::signature::MAX_ALT).collect();
-                out.push_str(&alt.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;"));
-                out.push_str("\">");
-                found.push(DataImg { cid, src, width: img.width, alt: img.alt });
+                out.push_str(html.get(start..value.start).unwrap_or(""));
+                out.push_str(&format!("cid:{cid}"));
+                out.push_str(html.get(value.end..img.end).unwrap_or(""));
+                let width = img.width.as_deref().and_then(|w| w.trim().parse().ok());
+                found.push(DataImg { cid, src, width, alt: img.alt.clone().unwrap_or_default() });
+                at = img.end;
+                continue;
             }
             None => out.push_str(html.get(start..end).unwrap_or("")),
         }
@@ -783,8 +685,8 @@ pub fn data_pictures_as_cid(html: &str) -> (String, Vec<DataImg>) {
 /// that address). Links hold to what a reader follows, as in [`from_html`], and `tables` says
 /// whether the cells of a table stay an editor object, as in [`from_html_for_compose`].
 pub fn from_html_with_pasted_pictures(html: &str, tables: bool, claim: &mut dyn FnMut(&ImgRef) -> Option<u32>) -> RichText {
-    let (marked, claimed) = mark_pictures(html, claim);
-    read(&marked, claimed, tables, false, false)
+    let (html, marked) = mark_pictures(html, claim);
+    read(&html, &marked, tables, false, false)
 }
 
 /// `html` as rich text: the pictures `claimed` ([`mark_pictures`]) as picture runs, the cells of a
@@ -792,22 +694,27 @@ pub fn from_html_with_pasted_pictures(html: &str, tables: bool, claim: &mut dyn 
 /// `own_links` (the owner's own HTML), else only what a reader follows. A `<br>` inside a block
 /// stays a manual line break when `keep_breaks` (a draft of this program's); otherwise it starts
 /// a paragraph.
-fn read(html: &str, claimed: Claimed, tables: bool, own_links: bool, keep_breaks: bool) -> RichText {
-    read_in(html, claimed, tables, own_links, keep_breaks, false).0
+fn read(html: &str, marked: &Marked, tables: bool, own_links: bool, keep_breaks: bool) -> RichText {
+    read_in(html, marked, tables, own_links, keep_breaks, false).0
 }
 
 /// [`read`], and whether `html` was taken whole when `report`: no block cap, no rich-text cap,
 /// no link dropped for the copy allowance, and, when `keep_breaks`, no line left out because the
 /// paragraph or the document already holds [`MAX_PARAGRAPHS`] lines. The text is the same either way.
-fn read_in(html: &str, claimed: Claimed, tables: bool, own_links: bool, keep_breaks: bool, report: bool) -> (RichText, bool) {
+fn read_in(html: &str, marked: &Marked, tables: bool, own_links: bool, keep_breaks: bool, report: bool) -> (RichText, bool) {
     // The look and the text only: pictures written into the HTML are not decoded for this.
-    let blocks = if tables { mailcraft_html::parse_text_with_tables(html, own_links.then_some(safe_link)) } else { mailcraft_html::parse_text(html) };
+    let in_place = &marked.in_place;
+    let blocks = if tables {
+        mailcraft_html::parse_text_with_tables_in_place(html, own_links.then_some(safe_link), in_place)
+    } else {
+        mailcraft_html::parse_text_in_place(html, in_place)
+    };
     // At the block cap the read has stopped and what follows is not in `blocks`. Exactly the cap
     // with nothing after it is the same count, and is treated as not whole.
     let capped = report && blocks_hit_cap(&blocks);
-    let read = html.len().min(mailcraft_html::MAX_INPUT_WITH_PICTURES);
+    let read = marked.len(html).min(mailcraft_html::MAX_INPUT_WITH_PICTURES);
     let copies = read.saturating_mul(COPY_ALLOWANCE).saturating_add(COPY_FLOOR);
-    let mut reader = Reader { out: Vec::new(), claimed, copies, tables, short: false, keep_breaks, lines: 0 };
+    let mut reader = Reader { out: Vec::new(), claimed: marked.claimed.clone(), copies, tables, short: false, keep_breaks, lines: 0 };
     reader.blocks(&blocks);
     let short = reader.short;
     let (lead, trail) = edge_blank_lines(html);
@@ -1217,5 +1124,7 @@ fn cut(text: &str, max: usize) -> &str {
 mod commented_picture_tests;
 #[cfg(test)]
 mod line_break_tests;
+#[cfg(test)]
+mod picture_in_place_tests;
 #[cfg(test)]
 mod tests;
