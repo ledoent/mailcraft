@@ -19,7 +19,7 @@ picks:
   - { pr: 2809, ref: origin/fix/meeting-exchange-uid } # a Google invitation already on the Microsoft 365 calendar is recognised
   - { pr: 2861, ref: origin/feat/2859-dock-unread-badge } # macOS: the Dock icon shows the unread count of the Inboxes
   - { pr: 2863, ref: origin/feat/2860-reminder-dismiss-up } # Dismiss and Snooze of a Microsoft 365 event's reminder reach its server (draft)
-  - { pr: 2764, ref: origin/ledo-bp/2764-v0.18.0, adapted: true } # a draft from another program (Outlook) keeps its pictures in the text (the PR's commits as one: its merge of main resolves a conflict with #2215)
+  - { pr: 2764, ref: origin/ledo-bp/2764-v0.18.0, adapted: true } # a draft from another program (Outlook) keeps its pictures in the text (the PR to 683f249bb as one commit, as its merge of main resolves a conflict with #2215; then its later commits, to 9a5d5c345)
   - { ref: origin/feat/2576-graph-send-from-alias } # #2576: a Microsoft 365 account sends from its aliases (no PR yet: opened once tested live)
   - { pr: 2887, ref: origin/feat/2886-graph-people-suggestions } # #2886: a Microsoft 365 account suggests its organisation's people while addressing (draft)
   - { pr: 2845, ref: origin/ledo-bp/2841-v0.17.1 } # #2841: take a person off the recipient suggestions with the x or Shift+Delete (closed upstream unmerged, the issue still open; its commit applies to v0.18.0 as it is)

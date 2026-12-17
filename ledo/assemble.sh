@@ -128,7 +128,8 @@ cp "${BASH_SOURCE[0]}" "$STATE/assemble.sh"
 } > "$STATE/marker.txt"
 
 # In-flight changes: each one's own commits, from where it leaves the upstream branch.
-while IFS=$'\t' read -r ref pr adapted; do
+# (`pr` goes last: read takes tabs in a row as one, so an empty field before another is lost.)
+while IFS=$'\t' read -r ref adapted pr; do
   [[ -n $ref ]] || continue
   sha="$(git rev-parse -q --verify "$ref^{commit}")" || { rm -rf "$STATE"; die "no such ref: $ref"; }
   label="$ref${pr:+ (#$pr)}"
@@ -156,7 +157,7 @@ while IFS=$'\t' read -r ref pr adapted; do
   done < <(git cherry "$base_sha" "$ref" "$from")
   say "$label: $n commit(s)"
   echo "pick $label ${sha:0:12} ($n)" >> "$STATE/marker.txt"
-done < <(yq -r '.picks[] | [.ref, (.pr // ""), (.adapted // false)] | @tsv' "$MANIFEST")
+done < <(yq -r '.picks[] | [.ref, (.adapted // false), (.pr // "")] | @tsv' "$MANIFEST")
 
 echo marker >> "$STATE/todo"
 {
