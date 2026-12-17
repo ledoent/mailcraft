@@ -1406,10 +1406,19 @@ fn reopened(s: &Session, m: &Message) -> Compose {
         inline.entry(a.content_id.as_str()).or_insert(a);
     }
     let restored = own_html.as_deref().and_then(|html| restored_signature(m, html));
-    // The Content-IDs the `<img>`s of the whole text ask for, comments passed over: the one rule
-    // the attachment list and a reply's pictures go by (`mailcraft_model::shown`).
-    let shown = own_html.as_deref().map(mailcraft_model::shown::shown_ids).unwrap_or_default();
+    let own_id = |cid: &str| cid.strip_prefix(PICTURE_CID)?.split('.').next()?.parse::<u32>().ok();
     let mut claim = |img: &mailcraft_mime_model::rich::ImgRef| {
+        // Only the `<img>`s the text shows are asked about (`mark_pictures`, by the reading of the
+        // text: none hidden, in a comment or a `<template>`), and one the reading leaves out for
+        // being two pixels or less, as a tracker is (`ImgRef::small`). Such a small one of this
+        // program's (a picture's `pic-` or a signature's `sig-` Content-ID) is the owner's: they
+        // may have made it that small. One of another program's is no picture of the text. It is
+        // refused here, before anything is noted of it, so that an `<img>` of the same part that
+        // the text does show is still taken.
+        let signature_id = || img.cid.strip_prefix("sig-").and_then(|id| id.split('.').next()).is_some_and(|id| id.parse::<u32>().is_ok());
+        if img.small && own_id(&img.cid).is_none() && !signature_id() {
+            return None;
+        }
         if let Some(at) = taken.iter().position(|cid| *cid == img.cid) {
             return pictures.get(at).map(|p| p.id);
         }
@@ -1429,10 +1438,7 @@ fn reopened(s: &Session, m: &Message) -> Compose {
             // inline part the HTML shows, a signature's or one another program wrote (Outlook's
             // `image001.png@…`, #2579), becomes an ordinary picture of the text under a new id:
             // above every `pic-` id of the draft's and every id taken so far, so it meets none
-            // later in the text, and never below the first id a picture may have. Not when the
-            // HTML names it only where it isn't shown (in a comment, `shown`): it would take up
-            // the room a message has for the pictures the text shows.
-            let own_id = |cid: &str| cid.strip_prefix(PICTURE_CID)?.split('.').next()?.parse::<u32>().ok();
+            // later in the text, and never below the first id a picture may have.
             let (mut highest, mut sharing) = (pictures.iter().map(|p| p.id).max(), 0usize);
             for part in &m.attachments {
                 highest = highest.max(own_id(&part.content_id));
@@ -1444,9 +1450,6 @@ fn reopened(s: &Session, m: &Message) -> Compose {
             let id = match own_id(&img.cid) {
                 Some(id) => id,
                 None => {
-                    if !shown.shows(&img.cid) {
-                        return None;
-                    }
                     let first = mailcraft_model::pictures::FIRST_ID;
                     highest.map_or(Some(first), |id| id.checked_add(1))?.max(first)
                 }

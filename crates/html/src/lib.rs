@@ -34,6 +34,7 @@ mod data;
 mod entities;
 pub mod fonts;
 mod grid;
+mod imgs;
 mod look;
 mod media;
 mod preview;
@@ -48,10 +49,14 @@ use serde::{Deserialize, Serialize};
 use std::sync::Arc;
 
 pub use bg::{BgOffset, BgPicture, BgRepeat, BgSize, MAX_BG_OFFSET_PX, MAX_BG_SIZE_PX};
-pub use blocks::{MAX_HIDDEN_TEXT, Read, parse, parse_in, parse_text, parse_text_own, parse_text_with_tables};
+pub use blocks::{
+    InPlace, MAX_HIDDEN_TEXT, Read, parse, parse_in, parse_text, parse_text_in_place, parse_text_own, parse_text_with_tables,
+    parse_text_with_tables_in_place,
+};
 pub use data::{MAX_DATA_PICTURE_BYTES, MAX_DATA_PICTURES, MAX_DATA_PICTURES_BYTES, Picture, looks_like_svg};
 pub use entities::{escape, unescape};
 pub use grid::{Grid, Place, grid};
+pub use imgs::{TextImg, text_imgs};
 pub use media::{Env, MAX_ENVS as MAX_MEDIA_ENVS, envs as media_envs, verdicts as media_verdicts};
 
 /// The media lists of a message's style sheets and `<style media>` attributes, each once, in the
@@ -686,6 +691,8 @@ mod data_tests;
 mod float_tests;
 #[cfg(test)]
 mod grid_tests;
+#[cfg(test)]
+mod imgs_tests;
 #[cfg(test)]
 mod inline_tests;
 #[cfg(test)]
