@@ -133,6 +133,82 @@ fn a_picture_of_an_imported_draft_stays_in_the_text_whatever_its_content_id() {
     assert!(html.contains(&format!("cid:{}", parts[0].content_id)) && !html.contains(OUTLOOK_CID), "{html}");
 }
 
+/// The shape a reply Outlook for Mac saves in a Microsoft 365 Drafts folder comes down in (its
+/// MIME through Graph): `multipart/alternative` around `multipart/related`, two pictures pasted
+/// into the text under bare GUID Content-IDs, each `<img>` with a width and a style, and Outlook
+/// for Mac's container for the original below.
+#[test]
+fn a_reply_outlook_for_mac_saved_on_the_server_keeps_its_pasted_pictures_in_the_text() {
+    const FIRST: &str = "0A1B2C3D-4E5F-4061-8273-94A5B6C7D8E9";
+    const SECOND: &str = "F0E1D2C3-B4A5-4697-8879-6A5B4C3D2E1F";
+    let mut s = session();
+    let account = s.mailbox.default_account().unwrap().id;
+    let drafts = s.mailbox.folder_of_kind(account, FolderKind::Drafts).unwrap();
+    let (one, two) = (png(60, 1), png(30, 2));
+    let b64 = |v: &[u8]| mailcraft_charset::base64::STANDARD.encode(v);
+    let eml = format!(
+        "From: Avery Quinn <avery@lumen.example>\r\n\
+         To: Maya Okafor <maya@lumen.example>\r\n\
+         Subject: Re: The list\r\n\
+         Date: Mon, 14 Dec 2026 21:13:15 +0000\r\n\
+         Message-ID: <mac.2579@example.org>\r\n\
+         MIME-Version: 1.0\r\n\
+         Content-Type: multipart/alternative; boundary=\"alt\"\r\n\
+         \r\n\
+         --alt\r\n\
+         Content-Type: text/plain; charset=utf-8\r\n\
+         \r\n\
+         Tested, it works:\r\n\
+         --alt\r\n\
+         Content-Type: multipart/related; boundary=\"rel\"; type=\"text/html\"\r\n\
+         \r\n\
+         --rel\r\n\
+         Content-Type: text/html; charset=utf-8\r\n\
+         \r\n\
+         <html><body><div>Tested, it works:</div>\
+         <div><img style=\"width: 676px; max-width: 100%;\" width=\"676\" src=\"cid:{FIRST}\"></div>\
+         <div><img style=\"width: 434px; max-width: 100%;\" width=\"434\" src=\"cid:{SECOND}\"></div>\
+         <div id=\"mail-editor-reference-message-container\"><div><b>From:</b> Maya Okafor</div><p>The list</p></div>\
+         </body></html>\r\n\
+         --rel\r\n\
+         Content-Type: image/png; name=\"image.png\"\r\n\
+         Content-Disposition: inline; filename=\"image.png\"\r\n\
+         Content-ID: <{FIRST}>\r\n\
+         Content-Transfer-Encoding: base64\r\n\
+         \r\n\
+         {one}\r\n\
+         --rel\r\n\
+         Content-Type: image/png; name=\"image.png\"\r\n\
+         Content-Disposition: inline; filename=\"image.png\"\r\n\
+         Content-ID: <{SECOND}>\r\n\
+         Content-Transfer-Encoding: base64\r\n\
+         \r\n\
+         {two}\r\n\
+         --rel--\r\n\
+         --alt--\r\n",
+        one = b64(&one),
+        two = b64(&two),
+    );
+    let r = run(&mut s, "file.import", json!({"name": "reply.eml", "data": b64(eml.as_bytes()), "folder": drafts}));
+    let draft = r["ids"][0].as_u64().unwrap();
+    assert!(s.mailbox.message(draft).unwrap().attachments.iter().all(|a| a.inline), "two inline parts");
+
+    run(&mut s, "mail.editDraft", json!({"id": draft}));
+    let c = compose(&s);
+    assert!(c.attachments.is_empty(), "neither is an attachment: {:?}", c.attachments);
+    let got: Vec<(&[u8], Option<u16>)> = c.pictures.iter().map(|p| (p.data.as_slice(), p.width)).collect();
+    assert_eq!(got, vec![(one.as_slice(), Some(676)), (two.as_slice(), Some(434))]);
+    let ids: Vec<u32> = c.pictures.iter().map(|p| p.id).collect();
+    assert_eq!(c.body.text().pictures(), ids, "in the text, in their order");
+
+    // Saved and opened again, they are still the text's.
+    let m = saved(&mut s);
+    assert_eq!(m.attachments.iter().filter(|a| a.inline && a.content_id.starts_with("pic-")).count(), 2, "{:?}", m.attachments);
+    run(&mut s, "compose.close", json!({}));
+    run(&mut s, "mail.editDraft", json!({"id": m.id}));
+    assert_eq!((compose(&s).pictures.len(), compose(&s).attachments.len()), (2, 0));
+}
+
 /// What a picture may not be is refused under any Content-ID, as under this program's own: bytes
 /// that are not a picture, a part that is not inline, and an inline part the HTML doesn't show.
 /// They stay attachments.
@@ -271,6 +347,20 @@ fn a_part_sharing_its_content_id_with_another_is_not_lost() {
     assert_eq!(after, before, "every part is saved again");
     assert!(c.pictures.is_empty(), "{:?}", c.pictures);
     assert_eq!(c.attachments.len(), 3, "{:?}", c.attachments);
+}
+
+/// Two parts under one Content-ID of this program's own form (`pic-<id>.…`, which this program
+/// never gives to two parts), the text showing it once: as under another program's Content-ID,
+/// neither is taken, so both stay attachments and both are saved again. (An empty Content-ID is
+/// never of this program's form: `an_empty_cid_takes_no_part`.)
+#[test]
+fn a_part_sharing_this_programs_own_content_id_with_another_is_not_lost() {
+    let cid = format!("pic-{FIRST_ID}.chart@example.org");
+    let parts = vec![inline(&cid, "chart.png", png(8, 1)), inline(&cid, "chart.png", png(8, 2))];
+    let (c, before, after) = opened_and_saved(&format!("<p>See<img src=\"cid:{cid}\"></p>"), parts);
+    assert_eq!(after, before, "both parts are saved again");
+    assert!(c.pictures.is_empty() && c.body.text().pictures().is_empty(), "{:?}", c.pictures);
+    assert_eq!(c.attachments.len(), 2, "{:?}", c.attachments);
 }
 
 /// `cid:` with nothing after it names no part: an inline picture without a Content-ID isn't taken
