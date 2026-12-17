@@ -1422,28 +1422,29 @@ fn reopened(s: &Session, m: &Message) -> Compose {
                 return None;
             }
             let a = inline.get(img.cid.as_str())?;
+            // Never a part that another part shares its Content-ID with, under this program's own
+            // form as under any other, nor one with no Content-ID (as every ordinary file): the
+            // parts taken leave the attachments by Content-ID, and the others would go too.
             // A picture this program put in the text comes back under its own id. Any other
             // inline part the HTML shows, a signature's or one another program wrote (Outlook's
             // `image001.png@…`, #2579), becomes an ordinary picture of the text under a new id:
             // above every `pic-` id of the draft's and every id taken so far, so it meets none
-            // later in the text, and never below the first id a picture may have. Not when
-            // another part has its Content-ID, or it has none (as every ordinary file): the
-            // parts taken leave the attachments by Content-ID, and the others would go too. Nor
-            // when the HTML names it only where it isn't shown (in a comment, `shown`): it would
-            // take up the room a message has for the pictures the text shows.
+            // later in the text, and never below the first id a picture may have. Not when the
+            // HTML names it only where it isn't shown (in a comment, `shown`): it would take up
+            // the room a message has for the pictures the text shows.
             let own_id = |cid: &str| cid.strip_prefix(PICTURE_CID)?.split('.').next()?.parse::<u32>().ok();
+            let (mut highest, mut sharing) = (pictures.iter().map(|p| p.id).max(), 0usize);
+            for part in &m.attachments {
+                highest = highest.max(own_id(&part.content_id));
+                sharing += usize::from(part.content_id == img.cid);
+            }
+            if img.cid.is_empty() || sharing > 1 {
+                return None;
+            }
             let id = match own_id(&img.cid) {
                 Some(id) => id,
                 None => {
                     if !shown.shows(&img.cid) {
-                        return None;
-                    }
-                    let (mut highest, mut sharing) = (pictures.iter().map(|p| p.id).max(), 0usize);
-                    for part in &m.attachments {
-                        highest = highest.max(own_id(&part.content_id));
-                        sharing += usize::from(part.content_id == img.cid);
-                    }
-                    if img.cid.is_empty() || sharing > 1 {
                         return None;
                     }
                     let first = mailcraft_model::pictures::FIRST_ID;
