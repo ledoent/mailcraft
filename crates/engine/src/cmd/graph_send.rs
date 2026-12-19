@@ -59,6 +59,9 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
     // A personal Microsoft account's goes over SMTP (#2603): always as its own MIME.
     let by_smtp = mb.account(account).is_some_and(sends_by_smtp);
     let own = mb.account(account).map(|a| a.email.clone()).unwrap_or_default();
+    let own_name = mb.account(account).map(|a| a.display_name.clone()).unwrap_or_default();
+    // One of the account's other sender addresses, as it has them now (#797, #2576).
+    let listed = |email: &str| mb.account(account).and_then(|a| a.sender_address(email)).is_some();
     // The alias of the mailbox a message is from (#2576): one of the account's other sender
     // addresses, never an address that is only written in its From (a message moved into the
     // Outbox from elsewhere), which Graph would be asked to send as.
@@ -124,15 +127,27 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
             }
             // Sent as it is here, every field and attachment written over what the server has:
             // whatever was changed on the server meanwhile is the owner's to lose (AU2-14).
-            Some(draft) if !jmap => SendUp {
-                message: m.id,
-                draft: Some(mailcraft_model::sync::DraftUp { change_key: String::new(), ..draft }),
-                mime: None,
-                discard: String::new(),
-                discard_marker: String::new(),
-                // (Said in the draft, `from`, which goes up whole before it is sent.)
-                from: None,
-            },
+            Some(draft) if !jmap => {
+                // Who it is from goes up with the draft: an alias only while the account still
+                // has it. One taken off since the message was saved or queued goes from the
+                // mailbox's own address, as the message window would show it (CodeRabbit on #3046).
+                let from = draft.from.map(|from| {
+                    if from.email.trim().eq_ignore_ascii_case(own.trim()) || listed(&from.email) {
+                        from
+                    } else {
+                        mailcraft_model::Address::new(&own_name, &own)
+                    }
+                });
+                SendUp {
+                    message: m.id,
+                    draft: Some(mailcraft_model::sync::DraftUp { change_key: String::new(), from, ..draft }),
+                    mime: None,
+                    discard: String::new(),
+                    discard_marker: String::new(),
+                    // (Said in the draft, `from`, which goes up whole before it is sent.)
+                    from: None,
+                }
+            }
             // No draft on the server. A delivery receipt is not a header, and an alias is said as
             // Graph documents it, by `from` (#2576): for either the network side makes this MIME
             // into a draft, sets them, and sends that, instead of `sendMail`.

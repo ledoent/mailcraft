@@ -79,6 +79,11 @@ pub fn draft_up(m: &Message, own: &str) -> Option<DraftUp> {
     let on_server = !id.is_empty();
     let now = DraftState::of(m);
     let synced = sd.synced.as_ref();
+    // What the server has of it isn't known, and it may have one: on the server with no baseline,
+    // or saved again after a save whose answer never came (the run finds that draft by its marker).
+    // Who it is from is then named whatever it is, so that an alias the server may hold is never
+    // left there (CodeRabbit on #3046). A first save names only an alias.
+    let unknown = synced.is_none() && (on_server || sd.saves > 1);
     let differs = |same: &dyn Fn(&DraftState) -> bool| !synced.is_some_and(same);
     let names = |state: &DraftState| {
         let mut all: Vec<(String, u64)> = state.attachments.iter().map(|a| (a.name.clone(), a.hash)).collect();
@@ -102,7 +107,11 @@ pub fn draft_up(m: &Message, own: &str) -> Option<DraftUp> {
         saves: sd.saves,
         subject: differs(&|was| was.subject == now.subject).then(|| m.subject.clone()),
         // (One the server never had says who it is from only when that is an alias.)
-        from: from_up(m, synced.map(|was| was.from.as_str()), own),
+        from: if unknown {
+            Some(m.from.clone()).filter(|from| !from.email.trim().is_empty())
+        } else {
+            from_up(m, synced.map(|was| was.from.as_str()), own)
+        },
         body: differs(&|was| was.body == now.body).then(|| DraftBody::of(m)),
         to: differs(&|was| was.to == now.to).then(|| m.to.clone()),
         cc: differs(&|was| was.cc == now.cc).then(|| m.cc.clone()),
@@ -481,6 +490,12 @@ pub fn draft_done(mb: &mut Mailbox, account: Id, done: &DraftDone, lang: mailcra
         let state = synced.get_or_insert_with(DraftState::default);
         if let Some(subject) = &change.subject {
             state.subject = subject.clone();
+        }
+        // Who the server has it from now, as it went up: never the From as it is here, which may
+        // have changed again since (CodeRabbit on #3046). Without it, a change back to the
+        // account's own address would seem no change, and the server's draft keep the alias.
+        if let Some(from) = &change.from {
+            state.from = from.email.clone();
         }
         if let Some(body) = &change.body {
             state.body = body.hash;

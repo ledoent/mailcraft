@@ -146,3 +146,59 @@ fn a_reply_to_mail_sent_to_the_alias_is_from_the_alias() {
     s.run("mail.reply", &json!({"id": id})).unwrap();
     assert_eq!(s.compose.as_ref().unwrap().from, ALIAS);
 }
+
+#[test]
+fn a_change_back_to_the_own_address_after_an_alias_went_up_is_named() {
+    let (mut s, a) = session();
+    let drafts = s.mailbox.folder_of_kind(a, FolderKind::Drafts).unwrap();
+    let id = s.mailbox.add_message(Message { folder: drafts, ..draft(a, ALIAS, None) }).unwrap();
+    // Saved from the alias, and taken in by the server.
+    let up = super::graph_drafts::draft_up(s.mailbox.message(id).unwrap(), OWN).unwrap();
+    assert_eq!(up.from.as_ref().map(|f| f.email.as_str()), Some(ALIAS));
+    let done = mailcraft_model::sync::DraftDone { change: up, id: "AAkD7".into(), fields: true, ..Default::default() };
+    assert!(super::graph_drafts::draft_done(&mut s.mailbox, a, &done, Default::default(), &mut Vec::new()));
+    let synced = s.mailbox.message(id).unwrap().server_draft.as_ref().unwrap().synced.clone().unwrap();
+    assert_eq!(synced.from, ALIAS, "the baseline says who the server has it from (CodeRabbit on #3046)");
+    // Then changed back to the account's own address: the server's draft is told, when it is
+    // saved and when it is sent.
+    let m = s.mailbox.message_mut(id).unwrap();
+    m.from = Address::new("Ada", OWN);
+    let m = s.mailbox.message(id).unwrap();
+    assert_eq!(super::graph_drafts::draft_up(m, OWN).unwrap().from.map(|f| f.email).as_deref(), Some(OWN));
+    assert_eq!(super::graph_drafts::draft_up_whole(m, OWN).unwrap().from.map(|f| f.email).as_deref(), Some(OWN));
+}
+
+#[test]
+fn a_draft_the_server_may_have_unknown_to_this_computer_names_who_it_is_from() {
+    let up = |m: &Message| super::graph_drafts::draft_up(m, OWN).unwrap().from.map(|a| a.email);
+    // Saved again after a save whose answer never came: the server may hold it from the alias,
+    // found by its marker. Named, so that it doesn't stay so (CodeRabbit on #3046).
+    let mut again = draft(1, OWN, None);
+    again.server_draft.as_mut().unwrap().saves = 2;
+    assert_eq!(up(&again).as_deref(), Some(OWN));
+    // On the server with no baseline: named too.
+    let mut there = draft(1, OWN, None);
+    there.server = Some(ServerMessage { id: "AAkD7".into(), ..Default::default() });
+    assert_eq!(up(&there).as_deref(), Some(OWN));
+    // A first save from the account's own address still names nothing.
+    assert_eq!(up(&draft(1, OWN, None)), None);
+}
+
+#[test]
+fn a_saved_draft_goes_from_an_alias_only_while_the_account_still_has_it() {
+    let (mut s, a) = session();
+    let outbox = s.mailbox.folder_of_kind(a, FolderKind::Outbox).unwrap();
+    // Saved from the alias, the server has it so, and it waits in the Outbox.
+    let from_alias = DraftState::of(&draft(a, ALIAS, None));
+    let id = s.mailbox.add_message(Message { folder: outbox, ..draft(a, ALIAS, Some(from_alias)) }).unwrap();
+    let from_of = |s: &Session| {
+        let sends = crate::cmd::graph_send::sends(s, a);
+        let up = sends.iter().find(|u| u.message == id).unwrap();
+        up.draft.as_ref().unwrap().from.as_ref().map(|f| (f.name.clone(), f.email.clone()))
+    };
+    assert_eq!(from_of(&s).map(|(_, email)| email).as_deref(), Some(ALIAS));
+    // The alias taken off the account before Send/Receive: it goes from the mailbox's own
+    // address, as the message window would show it (CodeRabbit on #3046).
+    s.run("account.setSenderAddresses", &json!({"id": a, "addresses": []})).unwrap();
+    assert_eq!(from_of(&s), Some(("Ada".to_string(), OWN.to_string())));
+}
