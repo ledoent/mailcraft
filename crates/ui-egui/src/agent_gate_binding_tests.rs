@@ -922,6 +922,7 @@ fn exchange_delete_fixture(draft: bool) -> (MailApp, Id, Id, Id) {
             folder,
             draft,
             server: Some(mailcraft_model::sync::ServerMessage { id: "copy".into(), folder: "projects".into(), ..Default::default() }),
+            from: mailcraft_model::Address::new("", "owner@exchange.example.org"),
             subject: "Example".into(),
             body: mailcraft_model::Body { text: "Server version".into(), html: None },
             ..Default::default()
@@ -966,9 +967,19 @@ fn exchange_folder_deletion_is_recoverable_after_an_unchanged_draft_is_saved_aga
     assert!(draft.pending);
     assert_eq!(draft.synced.as_ref(), Some(&mailcraft_model::sync::DraftState::of(saved)));
 
-    let (now, _) = agent(&mut a, "folder.delete", json!({"id": folder}));
-    assert!(now.is_none());
-    assert_eq!(a.asking.front().unwrap().what, "delete the folder “Projects” and the 1 message in it and request a recoverable deletion on Exchange");
+    // A draft last saved before who it is from was written down (#2576) is as unchanged.
+    for before in [false, true] {
+        if before {
+            a.session.mailbox.message_mut(message).unwrap().server_draft.as_mut().unwrap().synced.as_mut().unwrap().from.clear();
+        }
+        let (now, _) = agent(&mut a, "folder.delete", json!({"id": folder}));
+        assert!(now.is_none());
+        assert_eq!(
+            a.asking.front().unwrap().what,
+            "delete the folder “Projects” and the 1 message in it and request a recoverable deletion on Exchange"
+        );
+        answer(&mut a, false);
+    }
 }
 
 #[test]
