@@ -171,6 +171,28 @@ fn a_known_name_or_the_owners_on_another_address() {
 }
 
 #[test]
+fn the_owners_other_sender_addresses_are_their_own() {
+    // Avery sends from an alias too (#797), which recipients see as "Studio Desk".
+    let mut me = imap("avery@lumen.example", "Avery Quinn");
+    me.sender_addresses =
+        vec![crate::SenderAddress { email: "Avery.Quinn@studio.example".into(), display_name: "Studio Desk".into(), ..Default::default() }];
+    let facts = FactsBuilder::default().accounts([&me]).build();
+    let warned = |m: &Message| check(m, Some(&me), Some(FolderKind::Inbox), &facts, None::<Vec<(&str, &str)>>);
+    assert!(facts.is_own("avery.quinn@studio.example"));
+    // In Avery's name from the alias, as from another of Avery's accounts: nothing.
+    assert!(warned(&from("Avery Quinn", "avery.quinn@studio.example")).is_empty());
+    // Avery's name on a stranger's address still is.
+    assert!(matches!(&warned(&from("Avery Quinn", "ceo@freemail.example"))[..], [Warning::NameHidesAddress { reason: NameReason::OwnName, .. }, ..]));
+    // The alias's own display name is a role's, not Avery's.
+    assert!(!warned(&from("Studio Desk", "desk@freemail.example")).iter().any(|w| matches!(w, Warning::NameHidesAddress { .. })));
+    // A shared mailbox takes no sender addresses: a list kept in its file counts for nothing.
+    let mut shared = imap("support@lumen.example", "Support");
+    shared.shared_of = Some(1);
+    shared.sender_addresses = vec![crate::SenderAddress { email: "help@freemail.example".into(), ..Default::default() }];
+    assert!(!FactsBuilder::default().accounts([&shared]).build().is_own("help@freemail.example"));
+}
+
+#[test]
 fn names_compare_by_their_words() {
     assert_eq!(name_key(" Maya  Okafor "), Some("maya okafor".into()));
     assert_eq!(name_key("'Maya Okafor'"), Some("maya okafor".into()));

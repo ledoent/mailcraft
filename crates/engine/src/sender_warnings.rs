@@ -50,7 +50,8 @@ struct Known {
     /// Counts the changes to what is known (or to the owner's accounts): what was worked out
     /// against it is worked out again.
     generation: u64,
-    /// The owner's accounts as they were last read (address, name, shared).
+    /// The owner's accounts as they were last read (address, name, shared), each followed by
+    /// its other sender addresses under the owner's name on it ([`FactsBuilder::accounts`]).
     accounts: Vec<(String, String, bool)>,
 }
 
@@ -69,8 +70,14 @@ impl Known {
         let fresh = self.at.is_none_or(|(openings, restored, _)| (openings, restored) != (at.0, at.1));
         self.at = Some(at);
         let mailbox = &session.mailbox;
-        let accounts: Vec<(String, String, bool)> =
-            mailbox.accounts.iter().map(|a| (a.email.trim().to_lowercase(), a.display_name.clone(), a.is_shared())).collect();
+        let accounts: Vec<(String, String, bool)> = mailbox
+            .accounts
+            .iter()
+            .flat_map(|a| {
+                let own = std::iter::once((a.email.trim().to_lowercase(), a.display_name.clone(), a.is_shared()));
+                own.chain(a.sender_addresses().map(|s| (s.email.trim().to_lowercase(), a.display_name.clone(), false)))
+            })
+            .collect();
         if accounts != self.accounts {
             self.accounts = accounts;
             self.changed();

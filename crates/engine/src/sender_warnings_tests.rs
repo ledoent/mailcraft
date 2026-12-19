@@ -134,6 +134,20 @@ fn a_known_name_on_a_stranger_address() {
 }
 
 #[test]
+fn mail_from_the_owners_own_alias_is_not_taken_for_a_stranger_in_their_name() {
+    let (mut s, a) =
+        imap(vec![mail("Avery Quinn", "avery.quinn@studio.example", "From my alias"), mail("Avery Quinn", "ceo@freemail.example", "Not mine")]);
+    assert_eq!(kinds(&mut s, "From my alias"), ["nameHidesAddress", "external"]);
+    // Avery sends from that address too (#797): it is Avery's own, as the account's address is.
+    s.run("account.setSenderAddresses", &json!({"id": a, "addresses": [{"email": "Avery.Quinn@studio.example"}]})).unwrap();
+    assert!(kinds(&mut s, "From my alias").is_empty());
+    assert_eq!(kinds(&mut s, "Not mine")[0], "nameHidesAddress");
+    // Taken off the list, it is a stranger's again.
+    s.run("account.setSenderAddresses", &json!({"id": a, "addresses": []})).unwrap();
+    assert_eq!(kinds(&mut s, "From my alias"), ["nameHidesAddress", "external"]);
+}
+
+#[test]
 fn a_name_written_in_sent_items_is_not_compared() {
     let (mut s, _) = imap(vec![mail("Robin Hale", "robin.hale@freemail.example", "Hello")]);
     // The owner wrote to Robin by that name: the address is known, the name is not.

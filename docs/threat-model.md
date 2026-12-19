@@ -280,8 +280,8 @@ Writes any bytes into a message: crafted MIME, HTML, headers, attachments, pictu
   anybody's, so it never makes a known-name warning; a name of the form "Maya Okafor via Lumen
   Team" is a list's for its member and makes none either (nor, with the list's own `List-Id` or
   `List-Post`, does an address in it); and the External tag alone is never a warning. Mail in
-  Sent Items, Drafts and the Outbox is not checked, and mail from the owner's own addresses (a
-  shared mailbox's too) only for a failed check, since anybody can write them on a message; Junk
+  Sent Items, Drafts and the Outbox is not checked, and mail from the owner's own addresses (an
+  account's other sender addresses and a shared mailbox's too) only for a failed check, since anybody can write them on a message; Junk
   E-mail is checked. A message's links are gathered in every look its style sheets give it (a
   pane of each width and theme its `@media` rules tell apart), so that a
   deceptive link that only a narrow pane or a dark window shows is warned of too
