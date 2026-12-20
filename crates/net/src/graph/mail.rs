@@ -1146,7 +1146,7 @@ mod fetch;
 mod place;
 mod search;
 mod send;
-pub(in crate::graph) use send::{MAY_NOT_SEND, Stamp, sealed, send_stamped, send_unfiled};
+pub(in crate::graph) use send::{MAY_NOT_SEND, Stamp, send_stamped, send_unfiled};
 mod smtp_send;
 pub use smtp_send::SmtpRoute;
 mod threads;

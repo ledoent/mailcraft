@@ -232,7 +232,7 @@ impl Stamp<'_> {
 
 /// Whether `message` goes only as its own bytes: Digitally signed or Encrypted (#30). Nothing of
 /// it is changed on the server, the address it is from included.
-pub(in crate::graph) fn sealed(message: &Message) -> bool {
+fn sealed(message: &Message) -> bool {
     message.sign_with.is_some() || message.encrypt_with.is_some() || message.encrypt == Some(true)
 }
 
@@ -251,12 +251,26 @@ pub(in crate::graph) fn send_stamped(
     // `body` is the MIME already written for this send, in the zone the caller asked for.
     // A draft an earlier try made and never marked (the answer to making it was lost, or the flag
     // was refused and the draft could not be removed) carries this Message-ID and no marker. Taken
-    // away before another is made. `keep` is a draft the owner saved, which goes only once the
-    // send has: it is the same message, and is not this try's leftover.
-    if let Some(filter) = super::drafts::by_internet_id(&message.message_id)
-        && let Err(e) = super::drafts::purge_matching(graph, &filter, keep)
-    {
-        log::info!("graph sending: a draft left by an earlier try couldn't be looked for ({e})");
+    // away before another is made, and no other is made until it is, so a leftover is never left
+    // beside a copy that went (CodeRabbit on #3046): a look that fails stops the try, and one that
+    // couldn't read all of Drafts leaves the message for the next run. Nothing has gone yet, so a
+    // failure that would read as "it may have gone" (a server error) is "busy, try later"; a
+    // refused permission is said as it is. `keep` is a draft the owner saved, which goes only once
+    // the send has: it is the same message, and is not this try's leftover.
+    if let Some(filter) = super::drafts::by_internet_id(&message.message_id) {
+        let whole = super::drafts::purge_matching(graph, &filter, keep).map_err(|e| {
+            log::info!("graph sending: a draft left by an earlier try couldn't be looked for ({e}); the message waits");
+            if crate::graph::send_unsure(&e) {
+                NetError::Busy { text: "Microsoft Graph is busy; try again later".into(), retry_after: None }
+            } else {
+                e
+            }
+        })?;
+        if !whole {
+            log::info!("graph sending: Drafts wasn't read to its end for a draft left by an earlier try; the message waits");
+            done.outcome = SendOutcome::Waits;
+            return Ok(());
+        }
     }
     // The marker names this message, not the id the mailbox file gave it. Two files on this
     // account can both have a message 9; a marker of that id alone lets one send delete the

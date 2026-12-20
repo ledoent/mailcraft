@@ -186,19 +186,27 @@ fn a_signed_message_from_an_alias_still_goes_as_its_own_bytes() {
     assert!(head.lines().any(|l| l.starts_with("From:") && l.contains(ALIAS)), "the alias is in its From line: {head}");
 }
 
+/// CodeRabbit on #3046: a draft an interrupted try left (the answer to making it lost) is taken
+/// away before another is made. When Drafts can't be looked through for it, no other is made: the
+/// next try takes the leftover away and the message goes once, with no copy left behind.
 #[test]
-fn the_outbox_of_an_account_kept_in_step_by_imap_sends_from_an_alias_the_same_way() {
+fn no_second_draft_is_made_while_a_leftover_cant_be_looked_for() {
     let server = StandIn::start().unwrap();
-    let options = crate::graph::SendOptions { from_alias: Some(alias()), ..Default::default() };
-    crate::graph::send_recording_at(&server.url(), TOKEN, &going(alias()), &options, &mut Vec::new()).unwrap();
-    let state = server.state();
-    assert_eq!(state.sent.iter().map(|s| (s.how.as_str(), s.from.as_str())).collect::<Vec<_>>(), [("send", ALIAS)]);
-    drop(state);
+    server.state().lose_next.push("POST /v1.0/me/messages".into());
+    let all = run(&server, send(going(alias()), Some(alias())));
+    assert!(matches!(all.sent.as_slice(), [done] if matches!(done.outcome, SendOutcome::Held { lost: false, .. })), "{:?}", all.sent);
+    assert_eq!(drafts_left(&server), 1, "made, and the answer never came back");
+    // The look for it fails (a 500 isn't tried again): nothing is made or sent.
+    server.state().fail_next.push(("GET /v1.0/me/mailFolders/drafts/messages".into(), 500, "InternalServerError".into()));
+    let all = run(&server, send(going(alias()), Some(alias())));
+    assert!(server.state().sent.is_empty(), "{:?} {:?}", all.sent, all.errors);
+    assert!(all.sent.iter().all(|d| d.outcome != SendOutcome::Sent), "{:?}", all.sent);
+    assert_eq!(drafts_left(&server), 1, "no second draft beside the leftover");
+    // The next try: the leftover goes, then the message, once.
+    let all = run(&server, send(going(alias()), Some(alias())));
+    assert!(matches!(all.sent.as_slice(), [done] if done.outcome == SendOutcome::Sent), "{:?} {:?}", all.sent, all.errors);
     assert_eq!(drafts_left(&server), 0);
-    // (Not from an alias: `sendMail`, as before.)
-    let server = StandIn::start().unwrap();
-    crate::graph::send_recording_at(&server.url(), TOKEN, &going(Address::new("Owner", OWN)), &Default::default(), &mut Vec::new()).unwrap();
-    assert_eq!(server.state().sent.iter().map(|s| s.how.as_str()).collect::<Vec<_>>(), ["sendMail"]);
+    assert_eq!(server.state().sent.len(), 1);
 }
 
 /// benandez on #3046: a refused stamp names, in the log, all that was asked for.

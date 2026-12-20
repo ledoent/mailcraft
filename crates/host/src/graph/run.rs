@@ -12,6 +12,8 @@ mod groups;
 #[cfg(test)]
 mod groups_tests;
 #[cfg(test)]
+mod sender_address_tests;
+#[cfg(test)]
 mod smtp_send_tests;
 
 pub use groups::RenewGroups;
@@ -581,9 +583,12 @@ fn graph_sending_reserving(
             continue;
         }
         let mut went = Vec::new();
-        // (From one of the mailbox's aliases, #2576: Graph is told so.)
-        let from_alias = request.account.sender_address(&message.from.email).map(|_| message.from.clone());
-        let sent = graph::send_recorded(&access, message, &graph::SendOptions { from_alias, ..Default::default() }, &mut went);
+        // A message from one of the account's other sender addresses goes as any other, its From
+        // line saying so: Microsoft is told who a message is from only on a draft (#2576), which
+        // this sign-in may not make (`Mail.ReadWrite` is asked for only for an account kept in
+        // step through Graph), and a draft refused would leave the message to SMTP, which many
+        // organisations turn off (CodeRabbit on #3046).
+        let sent = graph::send_recorded(&access, message, &graph::SendOptions::default(), &mut went);
         // Those Bcc recipients who had their message are remembered, and a retry gives them no more.
         let went_already = sent.is_err() && !went.is_empty();
         if went_already {
