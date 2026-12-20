@@ -136,8 +136,8 @@ fn a_draft_of_a_microsoft_account_takes_it_up() {
         ..Default::default()
     };
     // A new draft that asks for none says nothing of it.
-    assert_eq!(super::graph_drafts::draft_up(&m, &m.from.email).unwrap().read_receipt, None);
+    assert_eq!(super::graph_drafts::draft_up(&m, &crate::cmd::graph_alias_tests::mailbox_of(&m.from.email)).unwrap().read_receipt, None);
     m.read_receipt = true;
-    assert_eq!(super::graph_drafts::draft_up(&m, &m.from.email).unwrap().read_receipt, Some(true));
-    assert_eq!(super::graph_drafts::draft_up_whole(&m, &m.from.email).unwrap().read_receipt, Some(true));
+    assert_eq!(super::graph_drafts::draft_up(&m, &crate::cmd::graph_alias_tests::mailbox_of(&m.from.email)).unwrap().read_receipt, Some(true));
+    assert_eq!(super::graph_drafts::draft_up_whole(&m, &crate::cmd::graph_alias_tests::mailbox_of(&m.from.email)).unwrap().read_receipt, Some(true));
 }

@@ -3284,7 +3284,7 @@ fn folder_delete_effect(s: &Session, id: Id, messages: &[Id]) -> FolderDeleteEff
                         && (draft.synced.is_none()
                             || s.loaded_message_where(id, |_| true)
                                 .ok()
-                                .and_then(|m| crate::cmd::graph_drafts::draft_up(&m, &account.email))
+                                .and_then(|m| crate::cmd::graph_drafts::draft_up(&m, account))
                                 .is_none_or(|up| up.has_fields() || up.attachments.is_some()))
                 })
         })

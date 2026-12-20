@@ -86,6 +86,9 @@ fn set(s: &mut Session, v: &Value) -> CmdResult {
     if (!typed.is_empty() && !a.takes_sender_addresses()) || a.sender_addresses_from_server() {
         return Err(match a.kind {
             _ if a.is_shared() => failed!("a shared mailbox sends from its own address only"),
+            _ if a.is_personal_microsoft() => {
+                failed!("a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested")
+            }
             AccountKind::Exchange => {
                 failed!("an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet")
             }
