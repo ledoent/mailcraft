@@ -11315,8 +11315,9 @@ msgstr "Microsoft 365 sau Outlook.com (încorporat)"
 
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr ""
+msgstr "Microsoft 365 trimite de la un alias doar dacă organizația dvs. permite trimiterea de la aliasuri; altfel, mesajul pleacă de la adresa proprie a acestui cont."
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -26266,6 +26267,12 @@ msgid "a message that isn't on the server has no flags there"
 msgstr "un mesaj care nu este pe server nu are marcaje acolo"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested"
+msgstr "un cont Microsoft personal (Outlook.com) nu trimite încă de la alte adrese în MailCraft: acest lucru nu a fost încă testat"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a personal Microsoft account (Outlook.com) has no shared mailboxes: they are Microsoft 365's"
@@ -26393,8 +26400,9 @@ msgstr "o cutie poștală partajată păstrează offline tot atâtea e-mailuri c
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "a shared mailbox sends from its own address only"
-msgstr ""
+msgstr "o cutie poștală partajată trimite doar de la propria adresă"
 
 #. what a command says
 #: crates/model/src/mailbox.rs
@@ -26512,8 +26520,9 @@ msgstr "un mesaj criptat este deschis în fereastră: textul său nu este afișa
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr ""
+msgstr "un cont de server Exchange trimite de la alte adrese doar cât permite serverul său, lucru pe care MailCraft nu îl solicită încă"
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27917,8 +27926,9 @@ msgstr "aici doar un cont de server Exchange are arhivă online"
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "only an IMAP or Microsoft account sends from other addresses"
-msgstr ""
+msgstr "doar un cont IMAP sau Microsoft trimite de la alte adrese"
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs

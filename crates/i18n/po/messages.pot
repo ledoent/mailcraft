@@ -21734,6 +21734,11 @@ msgid "a message that isn't on the server has no flags there"
 msgstr ""
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+msgid "a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested"
+msgstr ""
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 msgid "a personal Microsoft account (Outlook.com) has no shared mailboxes: they are Microsoft 365's"
 msgstr ""

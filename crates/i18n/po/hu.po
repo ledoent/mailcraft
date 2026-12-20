@@ -11276,8 +11276,9 @@ msgstr "Microsoft 365 vagy Outlook.com (beépített)"
 
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr ""
+msgstr "A Microsoft 365 csak akkor küld álnévről, ha a szervezete engedélyezi az álnevekről való küldést; egyébként az üzenet a fiók saját címéről megy el."
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -26173,6 +26174,12 @@ msgid "a message that isn't on the server has no flags there"
 msgstr "Egy üzenet, ami nincs a szerveren, nincs rajta zászló."
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested"
+msgstr "a személyes Microsoft-fiók (Outlook.com) a MailCraftban még nem küld más címekről: ezt még nem tesztelték"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a personal Microsoft account (Outlook.com) has no shared mailboxes: they are Microsoft 365's"
@@ -26300,8 +26307,9 @@ msgstr "a megosztott postafiók a megnyitásához használt fiók beállítása 
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "a shared mailbox sends from its own address only"
-msgstr ""
+msgstr "a megosztott postafiók csak a saját címéről küld"
 
 #. what a command says
 #: crates/model/src/mailbox.rs
@@ -26419,8 +26427,9 @@ msgstr "egy titkosított levél van megnyitva az ablakban: a szövege nem jeleni
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr ""
+msgstr "az Exchange-szerverfiók csak annyi más címről küldhet, amennyit a szervere megenged, amit a MailCraft még nem kérdez le"
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27821,8 +27830,9 @@ msgstr "itt csak Exchange-kiszolgálófióknak van online archívuma"
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "only an IMAP or Microsoft account sends from other addresses"
-msgstr ""
+msgstr "csak az IMAP- vagy Microsoft-fiók küldhet más címekről"
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs

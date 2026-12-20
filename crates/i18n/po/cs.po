@@ -11317,8 +11317,9 @@ msgstr "Microsoft 365 nebo Outlook.com (integrované)"
 
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr ""
+msgstr "Microsoft 365 odesílá z aliasu, jen pokud vaše organizace povoluje odesílání z aliasů; jinak zpráva odejde z vlastní adresy tohoto účtu."
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -26270,6 +26271,12 @@ msgid "a message that isn't on the server has no flags there"
 msgstr "zpráva, která není na serveru, tam nemá příznaky"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested"
+msgstr "osobní účet Microsoft (Outlook.com) v MailCraftu zatím z jiných adres neodesílá: to ještě nebylo vyzkoušeno"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a personal Microsoft account (Outlook.com) has no shared mailboxes: they are Microsoft 365's"
@@ -26397,8 +26404,9 @@ msgstr "sdílená poštovní schránka uchovává offline tolik pošty jako úč
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "a shared mailbox sends from its own address only"
-msgstr ""
+msgstr "sdílená poštovní schránka odesílá jen ze své vlastní adresy"
 
 #. what a command says
 #: crates/model/src/mailbox.rs
@@ -26516,8 +26524,9 @@ msgstr "v okně je otevřená zašifrovaná zpráva: její text se agentům nezo
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr ""
+msgstr "účet serveru Exchange odesílá z jiných adres, jen pokud to jeho server dovolí, což MailCraft zatím nevyžaduje"
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27922,8 +27931,9 @@ msgstr "online archiv tu má jen účet serveru Exchange"
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "only an IMAP or Microsoft account sends from other addresses"
-msgstr ""
+msgstr "z jiných adres odesílá jen účet IMAP nebo Microsoft"
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs

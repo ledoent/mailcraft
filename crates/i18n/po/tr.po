@@ -11298,8 +11298,9 @@ msgstr "Microsoft 365 veya Outlook.com (yerleşik)"
 
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr ""
+msgstr "Microsoft 365, yalnızca kuruluşunuz diğer adlardan göndermeye izin veriyorsa bir diğer addan gönderir; aksi halde ileti bu hesabın kendi adresinden gider."
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -26215,6 +26216,12 @@ msgid "a message that isn't on the server has no flags there"
 msgstr "sunucuda olmayan bir iletinin orada bayrağı yoktur"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested"
+msgstr "kişisel bir Microsoft hesabı (Outlook.com) MailCraft'ta henüz başka adreslerden gönderim yapmıyor: bu henüz test edilmedi"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a personal Microsoft account (Outlook.com) has no shared mailboxes: they are Microsoft 365's"
@@ -26342,8 +26349,9 @@ msgstr "paylaşılan bir posta kutusu, kendisini açan hesap kadar postayı çev
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "a shared mailbox sends from its own address only"
-msgstr ""
+msgstr "paylaşılan bir posta kutusu yalnızca kendi adresinden gönderir"
 
 #. what a command says
 #: crates/model/src/mailbox.rs
@@ -26461,8 +26469,9 @@ msgstr "pencerede Şifreli bir ileti açık: metni aracılara gösterilmez, bu y
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr ""
+msgstr "bir Exchange sunucusu hesabı, yalnızca sunucusunun izin verdiği ölçüde başka adreslerden gönderim yapar; MailCraft bunu henüz istemiyor"
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27862,8 +27871,9 @@ msgstr "burada yalnızca Exchange sunucusu hesabının çevrimiçi arşivi olabi
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "only an IMAP or Microsoft account sends from other addresses"
-msgstr ""
+msgstr "yalnızca bir IMAP veya Microsoft hesabı başka adreslerden gönderim yapabilir"
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs

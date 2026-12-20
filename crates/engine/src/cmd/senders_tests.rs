@@ -245,3 +245,25 @@ fn a_message_as_its_server_delivered_it_is_answered_from_the_alias_and_sent_thro
     assert!(request.account.sends_as(SUPPORT));
     assert_eq!(request.outbox.iter().map(|m| m.from.email.as_str()).collect::<Vec<_>>(), [SUPPORT]);
 }
+
+/// benandez on #3046: a personal Microsoft account (Outlook.com) takes no sender addresses yet,
+/// with a reason: whether its server keeps or rewrites an alias hasn't been tried (#2174). A list
+/// in its file is kept, never used. A work or school account takes them.
+#[test]
+fn a_personal_microsoft_account_takes_no_sender_addresses_yet() {
+    use mailcraft_model::{Directory, OAuth, OAuthProvider, SenderAddress};
+    let mut s = Session::empty();
+    let id = s.run("account.add", &json!({"email": "ada@outlook.example", "kind": "microsoft"})).unwrap()["id"].as_u64().unwrap();
+    let a = s.mailbox.account_mut(id).unwrap();
+    a.oauth = Some(OAuth { provider: OAuthProvider::Microsoft, directory: Directory::Personal, ..Default::default() });
+    a.sender_addresses = vec![SenderAddress { email: "sales@outlook.example".into(), ..Default::default() }];
+    let a = s.mailbox.account(id).unwrap();
+    assert!(!a.takes_sender_addresses());
+    assert_eq!((a.sender_addresses().count(), a.sender_addresses.len()), (0, 1), "kept, never used");
+    let listed = json!({"id": id, "addresses": [{"email": "sales@outlook.example"}]});
+    let said = s.run("account.setSenderAddresses", &listed).unwrap_err().to_string();
+    assert!(said.contains("personal Microsoft account") && said.contains("hasn't been tested"), "{said}");
+    assert_eq!(s.run("account.senderAddresses", &json!({"id": id})).unwrap()["takes"], false);
+    s.mailbox.account_mut(id).unwrap().oauth.as_mut().unwrap().directory = Directory::Organisation;
+    assert!(s.run("account.setSenderAddresses", &listed).is_ok(), "a work or school account takes them");
+}

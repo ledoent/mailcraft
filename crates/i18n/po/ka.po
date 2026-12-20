@@ -11295,8 +11295,9 @@ msgstr "Microsoft 365 ან Outlook.com (ჩაშენებული)"
 
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr ""
+msgstr "Microsoft 365 ფსევდონიმიდან მხოლოდ მაშინ აგზავნის, როცა თქვენი ორგანიზაცია ფსევდონიმებიდან გაგზავნის უფლებას იძლევა; სხვა შემთხვევაში წერილი ამ ანგარიშის საკუთარი მისამართიდან იგზავნება."
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -26213,6 +26214,12 @@ msgid "a message that isn't on the server has no flags there"
 msgstr "წერილს, რომელიც სერვერზე არ არის, იქ დროშები არ აქვს"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested"
+msgstr "პირადი Microsoft ანგარიში (Outlook.com) MailCraft-ში სხვა მისამართებიდან ჯერ არ აგზავნის: ეს ჯერ არ შემოწმებულა"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a personal Microsoft account (Outlook.com) has no shared mailboxes: they are Microsoft 365's"
@@ -26340,8 +26347,9 @@ msgstr "საერთო საფოსტო ყუთი ოფლაინ
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "a shared mailbox sends from its own address only"
-msgstr ""
+msgstr "საერთო საფოსტო ყუთი მხოლოდ საკუთარი მისამართიდან აგზავნის"
 
 #. what a command says
 #: crates/model/src/mailbox.rs
@@ -26459,8 +26467,9 @@ msgstr "ფანჯარაში ღიაა დაშიფრული წ
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr ""
+msgstr "Exchange სერვერის ანგარიში სხვა მისამართებიდან მხოლოდ სერვერის ნებართვით აგზავნის, რომელსაც MailCraft ჯერ არ ითხოვს"
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27861,8 +27870,9 @@ msgstr "აქ ონლაინ არქივი მხოლოდ Exchange
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "only an IMAP or Microsoft account sends from other addresses"
-msgstr ""
+msgstr "სხვა მისამართებიდან მხოლოდ IMAP ან Microsoft ანგარიში აგზავნის"
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs

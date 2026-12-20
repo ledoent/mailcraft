@@ -11295,8 +11295,9 @@ msgstr "Microsoft 365 או Outlook.com (מובנה)"
 
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr ""
+msgstr "Microsoft 365 שולח מכינוי רק כאשר הארגון מתיר שליחה מכינויים; אחרת ההודעה נשלחת מהכתובת של החשבון עצמו."
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -26214,6 +26215,12 @@ msgid "a message that isn't on the server has no flags there"
 msgstr "להודעה שאינה נמצאת בשרת אין שם דגלים"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested"
+msgstr "חשבון Microsoft אישי (Outlook.com) עדיין אינו שולח מכתובות אחרות ב־MailCraft: הדבר טרם נבדק"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a personal Microsoft account (Outlook.com) has no shared mailboxes: they are Microsoft 365's"
@@ -26341,8 +26348,9 @@ msgstr "תיבת דואר משותפת שומרת במצב לא מקוון את 
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "a shared mailbox sends from its own address only"
-msgstr ""
+msgstr "תיבת דואר משותפת שולחת רק מהכתובת שלה"
 
 #. what a command says
 #: crates/model/src/mailbox.rs
@@ -26460,8 +26468,9 @@ msgstr "הודעה מוצפנת פתוחה בחלון: הטקסט שלה לא מ
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr ""
+msgstr "חשבון שרת Exchange שולח מכתובות אחרות רק כפי שהשרת שלו מתיר, ו־MailCraft עדיין אינו מבקש הרשאה לכך"
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27861,8 +27870,9 @@ msgstr "רק לחשבון שרת Exchange יש כאן ארכיון מקוון"
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "only an IMAP or Microsoft account sends from other addresses"
-msgstr ""
+msgstr "רק חשבון IMAP או Microsoft יכול לשלוח מכתובות אחרות"
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs

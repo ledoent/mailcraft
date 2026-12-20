@@ -11344,8 +11344,9 @@ msgstr "Microsoft 365 ali Outlook.com (vgrajeno)"
 
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr ""
+msgstr "Microsoft 365 pošilja z vzdevka samo, če vaša organizacija dovoli pošiljanje z vzdevkov; sicer sporočilo odide z lastnega naslova tega računa."
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -26331,6 +26332,12 @@ msgid "a message that isn't on the server has no flags there"
 msgstr "sporočilo, ki ga ni na strežniku, tam nima zastavic"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested"
+msgstr "osebni račun Microsoft (Outlook.com) v MailCraftu še ne pošilja z drugih naslovov: to še ni bilo preizkušeno"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a personal Microsoft account (Outlook.com) has no shared mailboxes: they are Microsoft 365's"
@@ -26458,8 +26465,9 @@ msgstr "skupni poštni predal hrani brez povezave toliko pošte kot račun, prek
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "a shared mailbox sends from its own address only"
-msgstr ""
+msgstr "skupni poštni predal pošilja samo s svojega naslova"
 
 #. what a command says
 #: crates/model/src/mailbox.rs
@@ -26577,8 +26585,9 @@ msgstr "v oknu je odprto šifrirano sporočilo: njegovo besedilo se agentom ne p
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr ""
+msgstr "račun strežnika Exchange pošilja z drugih naslovov samo tako, kot dovoli njegov strežnik, česar MailCraft še ne zahteva"
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27986,8 +27995,9 @@ msgstr "tukaj ima spletni arhiv samo račun strežnika Exchange"
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "only an IMAP or Microsoft account sends from other addresses"
-msgstr ""
+msgstr "z drugih naslovov pošilja samo račun IMAP ali Microsoft"
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs

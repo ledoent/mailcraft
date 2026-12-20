@@ -58,10 +58,7 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
     let jmap = kind == Some(mailcraft_model::AccountKind::Jmap);
     // A personal Microsoft account's goes over SMTP (#2603): always as its own MIME.
     let by_smtp = mb.account(account).is_some_and(sends_by_smtp);
-    let own = mb.account(account).map(|a| a.email.clone()).unwrap_or_default();
-    let own_name = mb.account(account).map(|a| a.display_name.clone()).unwrap_or_default();
-    // One of the account's other sender addresses, as it has them now (#797, #2576).
-    let listed = |email: &str| mb.account(account).and_then(|a| a.sender_address(email)).is_some();
+    let owner = mb.account(account);
     // The alias of the mailbox a message is from (#2576): one of the account's other sender
     // addresses, never an address that is only written in its From (a message moved into the
     // Outbox from elsewhere), which Graph would be asked to send as.
@@ -102,7 +99,7 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
             }
             Some(decided)
         })
-        .map(|m| match m.server_draft.as_ref().and(super::graph_drafts::draft_up_whole(&m, &own)) {
+        .map(|m| match m.server_draft.as_ref().and(owner.and_then(|owner| super::graph_drafts::draft_up_whole(&m, owner))) {
             // Sent over SMTP as its own bytes (#2603): the draft it was saved as (a reply or a
             // forward made on the server) is taken away once the message has gone, as a signed
             // one's is. Nothing of the draft goes to Graph to be sent.
@@ -127,20 +124,13 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
             }
             // Sent as it is here, every field and attachment written over what the server has:
             // whatever was changed on the server meanwhile is the owner's to lose (AU2-14).
+            // Who it is from goes up with the draft, always (`draft_up_whole`): an alias only while
+            // the account still has it, else the mailbox's own address, as the message window would
+            // show it (CodeRabbit and benandez on #3046).
             Some(draft) if !jmap => {
-                // Who it is from goes up with the draft: an alias only while the account still
-                // has it. One taken off since the message was saved or queued goes from the
-                // mailbox's own address, as the message window would show it (CodeRabbit on #3046).
-                let from = draft.from.map(|from| {
-                    if from.email.trim().eq_ignore_ascii_case(own.trim()) || listed(&from.email) {
-                        from
-                    } else {
-                        mailcraft_model::Address::new(&own_name, &own)
-                    }
-                });
                 SendUp {
                     message: m.id,
-                    draft: Some(mailcraft_model::sync::DraftUp { change_key: String::new(), from, ..draft }),
+                    draft: Some(mailcraft_model::sync::DraftUp { change_key: String::new(), ..draft }),
                     mime: None,
                     discard: String::new(),
                     discard_marker: String::new(),
@@ -162,9 +152,7 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
 /// Microsoft account kept in step through Graph (Microsoft bounces what such an account submits
 /// through Graph). Never a shared mailbox (a personal account has none), nor any other kind.
 pub fn sends_by_smtp(account: &mailcraft_model::Account) -> bool {
-    account.kind == mailcraft_model::AccountKind::Microsoft
-        && !account.is_shared()
-        && account.oauth.as_ref().is_some_and(|o| o.provider == mailcraft_model::OAuthProvider::Microsoft && o.is_personal(&account.email))
+    !account.is_shared() && account.is_personal_microsoft()
 }
 
 /// Date every message of `account` that waits in its Outbox and was never dated (`date` 0), with

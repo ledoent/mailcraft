@@ -262,9 +262,11 @@ pub struct DraftUp {
     pub saves: u32,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subject: Option<String>,
-    /// Who it is from (Graph's `from`), named only when that is one of the account's other sender
-    /// addresses, an alias of the mailbox (#2576), or when it went back from one to the account's
-    /// own: a draft from the account's own address never names it.
+    /// Who it is from (Graph's `from`): one of the account's other sender addresses, an alias of
+    /// the mailbox (#2576), or the account's own address. A save names it only for an alias, or
+    /// when it went back from one to the account's own; a draft sent whole always names it, since
+    /// what the server last had may be an alias whose answer was lost (a shared mailbox, which
+    /// sends from no alias, never does).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub from: Option<Address>,
     #[serde(skip_serializing_if = "Option::is_none")]

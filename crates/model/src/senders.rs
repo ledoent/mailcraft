@@ -99,9 +99,22 @@ impl Account {
 
     /// Whether the account sends from other addresses of its own: one kept in step by IMAP that
     /// sends through SMTP, or a Microsoft account's own mailbox (its aliases, #2576). Never a
-    /// shared mailbox.
+    /// shared mailbox, and not yet a personal Microsoft account (Outlook.com), which sends by
+    /// SMTP: whether its server keeps or rewrites an alias hasn't been tried (#2174 lifts this
+    /// after a test with a real account).
     pub fn takes_sender_addresses(&self) -> bool {
-        matches!(self.kind, AccountKind::Imap | AccountKind::Microsoft) && !self.is_shared()
+        match self.kind {
+            AccountKind::Imap => !self.is_shared(),
+            AccountKind::Microsoft => !self.is_shared() && !self.is_personal_microsoft(),
+            _ => false,
+        }
+    }
+
+    /// Whether it is a personal Microsoft account (Outlook.com, Hotmail, Live) rather than a work
+    /// or school one, as its sign-in says.
+    pub fn is_personal_microsoft(&self) -> bool {
+        self.kind == AccountKind::Microsoft
+            && self.oauth.as_ref().is_some_and(|o| o.provider == crate::OAuthProvider::Microsoft && o.is_personal(&self.email))
     }
 
     /// Its other sender addresses that are used: none for an account that doesn't take them, and

@@ -14,6 +14,18 @@ use crate::Session;
 const OWN: &str = "ada@contoso.example";
 const ALIAS: &str = "sales@contoso.example";
 
+/// A Microsoft account's own mailbox at `email`, as a draft of it is sent up for (tests of other
+/// things that go up with a draft name the message's own From).
+pub(crate) fn mailbox_of(email: &str) -> Account {
+    Account { email: email.into(), kind: AccountKind::Microsoft, ..Default::default() }
+}
+
+/// The account `session` makes, as a draft of it is sent up for: Ada, who sends from `ALIAS` too.
+fn ada() -> Account {
+    let alias = mailcraft_model::SenderAddress { email: ALIAS.into(), display_name: "Ada at Sales".into(), ..Default::default() };
+    Account { display_name: "Ada".into(), sender_addresses: vec![alias], ..mailbox_of(OWN) }
+}
+
 /// A Microsoft account that sends from `ALIAS`; its id.
 fn session() -> (Session, Id) {
     let mut s = Session::empty();
@@ -72,7 +84,7 @@ fn draft(account: Id, from: &str, synced: Option<DraftState>) -> Message {
 
 #[test]
 fn a_draft_names_who_it_is_from_only_for_an_alias_or_a_change() {
-    let up = |m: &Message| super::graph_drafts::draft_up(m, OWN).unwrap().from.map(|a| a.email);
+    let up = |m: &Message| super::graph_drafts::draft_up(m, &ada()).unwrap().from.map(|a| a.email);
     // New, from the account's own address: Graph's own default, never named.
     assert_eq!(up(&draft(1, OWN, None)), None);
     // New, from the alias: named.
@@ -88,9 +100,11 @@ fn a_draft_names_who_it_is_from_only_for_an_alias_or_a_change() {
     assert_eq!(up(&draft(1, OWN, Some(before.clone()))), None);
     assert_eq!(up(&draft(1, ALIAS, Some(before))).as_deref(), Some(ALIAS));
     // Sent, a draft goes up whole: an alias is named whatever the server had.
-    let whole = |m: &Message| super::graph_drafts::draft_up_whole(m, OWN).unwrap().from.map(|a| a.email);
+    let whole = |m: &Message| super::graph_drafts::draft_up_whole(m, &ada()).unwrap().from.map(|a| a.email);
     assert_eq!(whole(&draft(1, ALIAS, Some(DraftState::of(&draft(1, ALIAS, None))))).as_deref(), Some(ALIAS));
-    assert_eq!(whole(&draft(1, OWN, Some(DraftState::of(&draft(1, OWN, None))))), None);
+    // And so is the account's own address: what the server has may be an alias whose answer was
+    // lost (benandez on #3046).
+    assert_eq!(whole(&draft(1, OWN, Some(DraftState::of(&draft(1, OWN, None))))).as_deref(), Some(OWN));
 }
 
 #[test]
@@ -153,7 +167,7 @@ fn a_change_back_to_the_own_address_after_an_alias_went_up_is_named() {
     let drafts = s.mailbox.folder_of_kind(a, FolderKind::Drafts).unwrap();
     let id = s.mailbox.add_message(Message { folder: drafts, ..draft(a, ALIAS, None) }).unwrap();
     // Saved from the alias, and taken in by the server.
-    let up = super::graph_drafts::draft_up(s.mailbox.message(id).unwrap(), OWN).unwrap();
+    let up = super::graph_drafts::draft_up(s.mailbox.message(id).unwrap(), &ada()).unwrap();
     assert_eq!(up.from.as_ref().map(|f| f.email.as_str()), Some(ALIAS));
     let done = mailcraft_model::sync::DraftDone { change: up, id: "AAkD7".into(), fields: true, ..Default::default() };
     assert!(super::graph_drafts::draft_done(&mut s.mailbox, a, &done, Default::default(), &mut Vec::new()));
@@ -164,13 +178,13 @@ fn a_change_back_to_the_own_address_after_an_alias_went_up_is_named() {
     let m = s.mailbox.message_mut(id).unwrap();
     m.from = Address::new("Ada", OWN);
     let m = s.mailbox.message(id).unwrap();
-    assert_eq!(super::graph_drafts::draft_up(m, OWN).unwrap().from.map(|f| f.email).as_deref(), Some(OWN));
-    assert_eq!(super::graph_drafts::draft_up_whole(m, OWN).unwrap().from.map(|f| f.email).as_deref(), Some(OWN));
+    assert_eq!(super::graph_drafts::draft_up(m, &ada()).unwrap().from.map(|f| f.email).as_deref(), Some(OWN));
+    assert_eq!(super::graph_drafts::draft_up_whole(m, &ada()).unwrap().from.map(|f| f.email).as_deref(), Some(OWN));
 }
 
 #[test]
 fn a_draft_the_server_may_have_unknown_to_this_computer_names_who_it_is_from() {
-    let up = |m: &Message| super::graph_drafts::draft_up(m, OWN).unwrap().from.map(|a| a.email);
+    let up = |m: &Message| super::graph_drafts::draft_up(m, &ada()).unwrap().from.map(|a| a.email);
     // Saved again after a save whose answer never came: the server may hold it from the alias,
     // found by its marker. Named, so that it doesn't stay so (CodeRabbit on #3046).
     let mut again = draft(1, OWN, None);
@@ -201,4 +215,52 @@ fn a_saved_draft_goes_from_an_alias_only_while_the_account_still_has_it() {
     // address, as the message window would show it (CodeRabbit on #3046).
     s.run("account.setSenderAddresses", &json!({"id": a, "addresses": []})).unwrap();
     assert_eq!(from_of(&s), Some(("Ada".to_string(), OWN.to_string())));
+}
+
+/// benandez on #3046: the alias went up to the server's draft but the answer was lost, so this
+/// computer still thinks the server has it from the account's own address. Changed back to that
+/// address and sent, the send names it, and Microsoft doesn't send from the alias the owner took
+/// off the message.
+#[test]
+fn a_change_back_after_an_alias_whose_answer_was_lost_is_named_at_send() {
+    let (mut s, a) = session();
+    let drafts = s.mailbox.folder_of_kind(a, FolderKind::Drafts).unwrap();
+    let from_own = DraftState::of(&draft(a, OWN, None));
+    let id = s.mailbox.add_message(Message { folder: drafts, ..draft(a, ALIAS, Some(from_own)) }).unwrap();
+    let up = super::graph_drafts::draft_up(s.mailbox.message(id).unwrap(), &ada()).unwrap();
+    assert_eq!(up.from.as_ref().map(|f| f.email.as_str()), Some(ALIAS));
+    // Taken by the server, but what it took was never heard (`fields` false).
+    let done = mailcraft_model::sync::DraftDone { change: up, id: "AAkD7".into(), fields: false, ..Default::default() };
+    super::graph_drafts::draft_done(&mut s.mailbox, a, &done, Default::default(), &mut Vec::new());
+    let synced = s.mailbox.message(id).unwrap().server_draft.as_ref().unwrap().synced.clone().unwrap();
+    assert_eq!(synced.from, OWN, "as far as this computer knows");
+    // Changed back to the account's own address, and sent.
+    let outbox = s.mailbox.folder_of_kind(a, FolderKind::Outbox).unwrap();
+    let m = s.mailbox.message_mut(id).unwrap();
+    (m.from, m.folder) = (Address::new("Ada", OWN), outbox);
+    let sends = crate::cmd::graph_send::sends(&s, a);
+    let up = sends.iter().find(|u| u.message == id).unwrap().draft.as_ref().unwrap();
+    assert_eq!(up.from.as_ref().map(|f| f.email.as_str()), Some(OWN), "named, though it seems the server has it so");
+}
+
+/// benandez on #3046: a draft names to Graph only who it may go from. A From that is only written
+/// in the message (moved into Drafts from elsewhere, or an alias taken off the list since) goes up
+/// as the account's own address, when it is saved as when it is sent.
+#[test]
+fn a_draft_from_an_address_that_isnt_the_owners_goes_up_from_the_owners_own() {
+    let stranger = "boss@contoso.example";
+    let up = |m: &Message| super::graph_drafts::draft_up(m, &ada()).unwrap().from.map(|a| (a.name, a.email));
+    let whole = |m: &Message| super::graph_drafts::draft_up_whole(m, &ada()).unwrap().from.map(|a| a.email);
+    let own = Some(("Ada".to_string(), OWN.to_string()));
+    // A first save: the account's own address is Graph's own default, and nothing is named.
+    assert_eq!(up(&draft(1, stranger, None)), None);
+    // The server has it from the alias: the change is named, as the account's own.
+    let from_alias = DraftState::of(&draft(1, ALIAS, None));
+    assert_eq!(up(&draft(1, stranger, Some(from_alias.clone()))), own);
+    // Saved again after a save whose answer never came: named, as the account's own.
+    let mut again = draft(1, stranger, None);
+    again.server_draft.as_mut().unwrap().saves = 2;
+    assert_eq!(up(&again), own);
+    // Sent: the account's own.
+    assert_eq!(whole(&draft(1, stranger, Some(from_alias))).as_deref(), Some(OWN));
 }

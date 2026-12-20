@@ -173,24 +173,27 @@ fn a_draft_of_a_microsoft_account_takes_it_up() {
         server_draft: Some(mailcraft_model::sync::ServerDraft { marker: "m".into(), ..Default::default() }),
         ..Default::default()
     };
-    assert_eq!(super::graph_drafts::draft_up(&m, &m.from.email).unwrap().delivery_receipt, None);
+    assert_eq!(super::graph_drafts::draft_up(&m, &crate::cmd::graph_alias_tests::mailbox_of(&m.from.email)).unwrap().delivery_receipt, None);
     m.delivery_receipt = true;
-    assert_eq!(super::graph_drafts::draft_up(&m, &m.from.email).unwrap().delivery_receipt, Some(true));
-    assert_eq!(super::graph_drafts::draft_up_whole(&m, &m.from.email).unwrap().delivery_receipt, Some(true));
+    assert_eq!(super::graph_drafts::draft_up(&m, &crate::cmd::graph_alias_tests::mailbox_of(&m.from.email)).unwrap().delivery_receipt, Some(true));
+    assert_eq!(
+        super::graph_drafts::draft_up_whole(&m, &crate::cmd::graph_alias_tests::mailbox_of(&m.from.email)).unwrap().delivery_receipt,
+        Some(true)
+    );
     // Already on the server, with no stored baseline: turning it off still goes up.
     m.delivery_receipt = false;
     m.server = Some(mailcraft_model::sync::ServerMessage { id: "AAMk".into(), ..Default::default() });
-    assert_eq!(super::graph_drafts::draft_up(&m, &m.from.email).unwrap().delivery_receipt, Some(false));
+    assert_eq!(super::graph_drafts::draft_up(&m, &crate::cmd::graph_alias_tests::mailbox_of(&m.from.email)).unwrap().delivery_receipt, Some(false));
     // Saved once with the flag on, and the server never answered: no id, no baseline. Saving
     // it off still says false, so a copy that landed is cleared. The first save of a new
     // draft that asks for none still says nothing.
     m.server = None;
     m.delivery_receipt = true;
     m.server_draft.as_mut().unwrap().saves = 1;
-    assert_eq!(super::graph_drafts::draft_up(&m, &m.from.email).unwrap().delivery_receipt, Some(true));
+    assert_eq!(super::graph_drafts::draft_up(&m, &crate::cmd::graph_alias_tests::mailbox_of(&m.from.email)).unwrap().delivery_receipt, Some(true));
     m.delivery_receipt = false;
     m.server_draft.as_mut().unwrap().saves = 2;
-    assert_eq!(super::graph_drafts::draft_up(&m, &m.from.email).unwrap().delivery_receipt, Some(false));
+    assert_eq!(super::graph_drafts::draft_up(&m, &crate::cmd::graph_alias_tests::mailbox_of(&m.from.email)).unwrap().delivery_receipt, Some(false));
     m.server_draft.as_mut().unwrap().saves = 1;
-    assert_eq!(super::graph_drafts::draft_up(&m, &m.from.email).unwrap().delivery_receipt, None);
+    assert_eq!(super::graph_drafts::draft_up(&m, &crate::cmd::graph_alias_tests::mailbox_of(&m.from.email)).unwrap().delivery_receipt, None);
 }

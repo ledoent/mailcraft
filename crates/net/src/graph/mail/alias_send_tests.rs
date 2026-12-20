@@ -200,3 +200,13 @@ fn the_outbox_of_an_account_kept_in_step_by_imap_sends_from_an_alias_the_same_wa
     crate::graph::send_recording_at(&server.url(), TOKEN, &going(Address::new("Owner", OWN)), &Default::default(), &mut Vec::new()).unwrap();
     assert_eq!(server.state().sent.iter().map(|s| s.how.as_str()).collect::<Vec<_>>(), ["sendMail"]);
 }
+
+/// benandez on #3046: a refused stamp names, in the log, all that was asked for.
+#[test]
+fn a_refused_stamp_names_all_that_was_refused() {
+    let alias = Address::new("Ada at Sales", "sales@contoso.example");
+    let refused = |receipt, from| super::send::Stamp { receipt, from }.refused();
+    assert_eq!(refused(true, Some(&alias)), "a delivery receipt and the address a message is from could not be set");
+    assert_eq!(refused(true, None), "a delivery receipt could not be set");
+    assert_eq!(refused(false, Some(&alias)), "the address a message is from could not be set");
+}

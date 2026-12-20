@@ -219,9 +219,14 @@ impl Stamp<'_> {
         self.receipt || self.from.is_some()
     }
 
-    /// What couldn't be done when the stamp was refused, for the log.
-    fn refused(&self) -> &'static str {
-        if self.receipt { "a delivery receipt could not be set" } else { "the address a message is from could not be set" }
+    /// What couldn't be done when the stamp was refused, for the log: all that was asked for
+    /// (benandez on #3046).
+    pub(in crate::graph) fn refused(&self) -> &'static str {
+        match (self.receipt, self.from.is_some()) {
+            (true, true) => "a delivery receipt and the address a message is from could not be set",
+            (true, false) => "a delivery receipt could not be set",
+            _ => "the address a message is from could not be set",
+        }
     }
 }
 

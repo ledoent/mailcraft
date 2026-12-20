@@ -11268,8 +11268,9 @@ msgstr "Microsoft 365 或 Outlook.com（内置）"
 
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr ""
+msgstr "只有在您的组织允许从别名发送时，Microsoft 365 才会从别名发送；否则，邮件将从此账户自己的地址发出。"
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -26145,6 +26146,12 @@ msgid "a message that isn't on the server has no flags there"
 msgstr "服务器上不存在的邮件没有服务器端标记"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested"
+msgstr "个人 Microsoft 账户（Outlook.com）暂不能在 MailCraft 中使用其他地址发送：此功能尚未经过测试"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a personal Microsoft account (Outlook.com) has no shared mailboxes: they are Microsoft 365's"
@@ -26272,8 +26279,9 @@ msgstr "共享邮箱离线保留邮件的范围与打开它所用的账户相同
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "a shared mailbox sends from its own address only"
-msgstr ""
+msgstr "共享邮箱只能从其自己的地址发送"
 
 #. what a command says
 #: crates/model/src/mailbox.rs
@@ -26391,8 +26399,9 @@ msgstr "窗口中打开了一封加密邮件：其文本不会显示给代理，
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr ""
+msgstr "Exchange 服务器账户只能按其服务器允许的范围使用其他地址发送，MailCraft 暂不查询该信息"
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27789,8 +27798,9 @@ msgstr "此处只有 Exchange 服务器账户才有在线存档"
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "only an IMAP or Microsoft account sends from other addresses"
-msgstr ""
+msgstr "只有 IMAP 或 Microsoft 账户可以使用其他地址发送"
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs

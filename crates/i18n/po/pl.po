@@ -11319,8 +11319,9 @@ msgstr "Microsoft 365 lub Outlook.com (wbudowane)"
 
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr ""
+msgstr "Microsoft 365 wysyła z aliasu tylko wtedy, gdy Twoja organizacja zezwala na wysyłanie z aliasów; w przeciwnym razie wiadomość zostanie wysłana z własnego adresu tego konta."
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -26272,6 +26273,12 @@ msgid "a message that isn't on the server has no flags there"
 msgstr "wiadomość, której nie ma na serwerze, nie ma tam flag"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested"
+msgstr "osobiste konto Microsoft (Outlook.com) nie wysyła jeszcze w MailCraft z innych adresów: nie zostało to jeszcze przetestowane"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a personal Microsoft account (Outlook.com) has no shared mailboxes: they are Microsoft 365's"
@@ -26399,8 +26406,9 @@ msgstr "udostępniona skrzynka pocztowa przechowuje offline tyle poczty, co kont
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "a shared mailbox sends from its own address only"
-msgstr ""
+msgstr "skrzynka współdzielona wysyła tylko z własnego adresu"
 
 #. what a command says
 #: crates/model/src/mailbox.rs
@@ -26518,8 +26526,9 @@ msgstr "w oknie jest otwarta zaszyfrowana wiadomość: jej tekst nie jest pokazy
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr ""
+msgstr "konto serwera Exchange wysyła z innych adresów tylko w zakresie, na jaki pozwala jego serwer, o co MailCraft jeszcze nie pyta"
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27924,8 +27933,9 @@ msgstr "tutaj archiwum online ma tylko konto serwera Exchange"
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "only an IMAP or Microsoft account sends from other addresses"
-msgstr ""
+msgstr "tylko konto IMAP lub Microsoft wysyła z innych adresów"
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs

@@ -116,5 +116,20 @@ fn a_microsoft_accounts_aliases_are_shown_and_saved() {
         shared_of: Some(graph),
         ..Default::default()
     });
-    assert!(AccountSetup::open(&a, &json!({"id": 900})).is_none_or(|w| w.senders.is_none()));
+    let w = AccountSetup::open(&a, &json!({"id": 900})).expect("its settings open");
+    assert!(w.senders.is_none(), "with no sender addresses section");
+    // Nor does a personal Microsoft account, for now (benandez on #3046, #2174).
+    a.session.mailbox.accounts.push(mailcraft_model::Account {
+        id: 901,
+        email: "ada@outlook.example".into(),
+        kind: mailcraft_model::AccountKind::Microsoft,
+        oauth: Some(mailcraft_model::OAuth {
+            provider: mailcraft_model::OAuthProvider::Microsoft,
+            directory: mailcraft_model::Directory::Personal,
+            ..Default::default()
+        }),
+        ..Default::default()
+    });
+    let w = AccountSetup::open(&a, &json!({"id": 901})).expect("its settings open");
+    assert!(w.senders.is_none(), "with no sender addresses section");
 }

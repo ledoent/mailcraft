@@ -11272,8 +11272,9 @@ msgstr "Microsoft 365 または Outlook.com (組み込み)"
 
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr ""
+msgstr "Microsoft 365 がエイリアスから送信するのは、組織がエイリアスからの送信を許可している場合のみです。許可されていない場合、メッセージはこのアカウント自身のアドレスから送信されます。"
 
 #. command label
 #: crates/ui-egui/src/lib.rs
@@ -26151,6 +26152,12 @@ msgid "a message that isn't on the server has no flags there"
 msgstr "サーバー上にないメッセージには、サーバー側のフラグがありません"
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested"
+msgstr "個人用 Microsoft アカウント (Outlook.com) は、MailCraft ではまだ他のアドレスから送信できません。まだテストされていません"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a personal Microsoft account (Outlook.com) has no shared mailboxes: they are Microsoft 365's"
@@ -26278,8 +26285,9 @@ msgstr "共有メールボックスは、それを開いているアカウント
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "a shared mailbox sends from its own address only"
-msgstr ""
+msgstr "共有メールボックスは自身のアドレスからのみ送信します"
 
 #. what a command says
 #: crates/model/src/mailbox.rs
@@ -26397,8 +26405,9 @@ msgstr "暗号化されたメッセージがウィンドウで開かれていま
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr ""
+msgstr "Exchange サーバーのアカウントでは、サーバーが許可する場合に限り他のアドレスから送信できますが、MailCraft はまだその許可を問い合わせていません"
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -27794,8 +27803,9 @@ msgstr "ここでオンライン アーカイブがあるのは Exchange サー�
 
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
+#, fuzzy
 msgid "only an IMAP or Microsoft account sends from other addresses"
-msgstr ""
+msgstr "他のアドレスから送信できるのは IMAP または Microsoft アカウントのみです"
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs
