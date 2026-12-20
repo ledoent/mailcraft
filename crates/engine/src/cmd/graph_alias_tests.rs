@@ -270,7 +270,7 @@ fn a_saved_draft_goes_from_an_alias_only_while_the_account_still_has_it() {
 /// address and sent, the send names it, and Microsoft doesn't send from the alias the owner took
 /// off the message.
 #[test]
-fn a_change_back_after_an_alias_whose_answer_was_lost_is_named_at_send() {
+fn a_change_back_after_an_alias_whose_answer_was_lost_is_named_at_the_next_save_and_send() {
     let (mut s, a) = session();
     let drafts = s.mailbox.folder_of_kind(a, FolderKind::Drafts).unwrap();
     let from_own = DraftState::of(&draft(a, OWN, None));
@@ -281,8 +281,24 @@ fn a_change_back_after_an_alias_whose_answer_was_lost_is_named_at_send() {
     let done = mailcraft_model::sync::DraftDone { change: up, id: "AAkD7".into(), fields: false, ..Default::default() };
     super::graph_drafts::draft_done(&mut s.mailbox, a, &done, Default::default(), &mut Vec::new());
     let synced = s.mailbox.message(id).unwrap().server_draft.as_ref().unwrap().synced.clone().unwrap();
-    assert_eq!(synced.from, OWN, "as far as this computer knows");
-    // Changed back to the account's own address, and sent.
+    assert_eq!(synced.from, mailcraft_model::sync::FROM_UNKNOWN, "what the server has it from isn't known");
+    // Changed back to the account's own address and saved: named, though the server seemed to
+    // have it so (CodeRabbit on #3046).
+    s.mailbox.message_mut(id).unwrap().from = Address::new("Ada", OWN);
+    let up = super::graph_drafts::draft_up(s.mailbox.message(id).unwrap(), &ada()).unwrap();
+    assert_eq!(up.from.as_ref().map(|f| f.email.as_str()), Some(OWN), "named at the next save");
+    // That save's answer comes: the server has it from the account's own address, and the save
+    // after that names nothing.
+    let done = mailcraft_model::sync::DraftDone { change: up, id: "AAkD7".into(), fields: true, ..Default::default() };
+    super::graph_drafts::draft_done(&mut s.mailbox, a, &done, Default::default(), &mut Vec::new());
+    let synced = s.mailbox.message(id).unwrap().server_draft.as_ref().unwrap().synced.clone().unwrap();
+    assert_eq!(synced.from, OWN);
+    assert_eq!(super::graph_drafts::draft_up(s.mailbox.message(id).unwrap(), &ada()).unwrap().from, None);
+    // Changed to the alias, its answer lost again, then back, and sent.
+    s.mailbox.message_mut(id).unwrap().from = Address::new("Ada at Sales", ALIAS);
+    let up = super::graph_drafts::draft_up(s.mailbox.message(id).unwrap(), &ada()).unwrap();
+    let done = mailcraft_model::sync::DraftDone { change: up, id: "AAkD7".into(), fields: false, ..Default::default() };
+    super::graph_drafts::draft_done(&mut s.mailbox, a, &done, Default::default(), &mut Vec::new());
     let outbox = s.mailbox.folder_of_kind(a, FolderKind::Outbox).unwrap();
     let m = s.mailbox.message_mut(id).unwrap();
     (m.from, m.folder) = (Address::new("Ada", OWN), outbox);

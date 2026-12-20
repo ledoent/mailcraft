@@ -62,7 +62,8 @@ pub struct DraftState {
     pub subject: String,
     /// The address it is from, as the draft has it (#2576): the account's own, or one of its
     /// other sender addresses. Empty in what was kept before it was written down, which is taken
-    /// for the account's own ([`from_differs`]).
+    /// for the account's own ([`from_differs`]); [`FROM_UNKNOWN`] after a change of it whose
+    /// answer was lost.
     #[serde(skip_serializing_if = "String::is_empty")]
     pub from: String,
     /// The [`fingerprint`] of the body as it goes up ([`DraftBody::of`]).
@@ -108,6 +109,11 @@ impl DraftState {
         }
     }
 }
+
+/// What [`DraftState::from`] holds when a change of who a draft is from went up and its answer
+/// was lost (#2576): what the server has it from isn't known, so [`from_differs`] finds it
+/// different from any address, and the next save names it again. No address is written so.
+pub const FROM_UNKNOWN: &str = "?";
 
 /// Whether the From of a draft, `now`, says another thing than `was` (what the server last had)
 /// to an account whose own address is `own` (#2576): the account's own address, in any letter
