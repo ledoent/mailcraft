@@ -3900,9 +3900,10 @@ fn what_it_does(s: &Session, id: &str, params: &Value) -> String {
                 format!("replace the account {a}'s whole list of sender addresses with none, so that it sends from its own address only")
             } else {
                 // Every one, in full: the owner is never asked about what they can't read.
-                // What listing an address does to the warnings is part of the yes (#3056).
+                // What listing an address does to the warnings is part of the yes (#3056), as
+                // `auth_results::failed_check` and the organisation's domains have it.
                 format!(
-                    "replace the account {a}'s whole list of sender addresses with: {}. Each then counts as the owner's own address: mail from it is no longer warned of as from a stranger, nor tagged External, unless it fails its sender checks (SPF, DKIM or DMARC)",
+                    "replace the account {a}'s whole list of sender addresses with: {}. Each then counts as the owner's own address: mail from it is no longer warned of as from a stranger, nor tagged External, unless the account's server says it failed DMARC (or SPF, where the server gives no DMARC verdict); and other addresses at their domains count as the owner's organisation, so they aren't tagged External either, unless the domain is a public mail provider's",
                     listed.join(", ")
                 )
             }
