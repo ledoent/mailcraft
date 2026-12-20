@@ -316,17 +316,24 @@ fn the_outbox_send_asks_for_a_delivery_receipt_on_the_copy_it_files() {
 
 #[test]
 fn a_marker_lookup_the_server_fails_is_tried_again() {
-    let server = StandIn::start().unwrap();
-    // The first GET is the look for an unmarked leftover, which is logged and passed. The
-    // second is the marker lookup, before any send.
-    server.state().fail_next.push(("GET".into(), 500, "InternalServerError".into()));
-    server.state().fail_next.push(("GET".into(), 500, "InternalServerError".into()));
-    let mut message = going(true);
-    message.id = 9;
-    let err = crate::graph::send_recording_at(&server.url(), TOKEN, &message, &Default::default(), &mut Vec::new()).unwrap_err();
-    assert!(matches!(err, crate::NetError::Busy { .. }), "a lookup that fails waits for the next run: {err:?}");
-    assert!(!crate::graph::send_unsure(&err), "{err:?}");
-    assert!(server.state().sent.is_empty());
+    // The first GET is the look for an unmarked leftover, the second the marker lookup, both
+    // before anything is made or sent. Either failing waits for the next run. (The first used to
+    // be logged and passed, and another draft made beside the leftover: CodeRabbit on #3046.)
+    for leftover_look_fine in [false, true] {
+        let server = StandIn::start().unwrap();
+        if leftover_look_fine {
+            server.state().fail_next.push(("GET".into(), 200, r#"{"value": []}"#.into()));
+        }
+        server.state().fail_next.push(("GET".into(), 500, "InternalServerError".into()));
+        let mut message = going(true);
+        message.id = 9;
+        let err = crate::graph::send_recording_at(&server.url(), TOKEN, &message, &Default::default(), &mut Vec::new()).unwrap_err();
+        assert!(matches!(err, crate::NetError::Busy { .. }), "a lookup that fails waits for the next run ({leftover_look_fine}): {err:?}");
+        assert!(!crate::graph::send_unsure(&err), "{err:?}");
+        assert!(server.state().sent.is_empty());
+        assert_eq!(drafts_left(&server), 0, "nothing made ({leftover_look_fine})");
+        assert!(server.state().fail_next.is_empty(), "every planned answer was used ({leftover_look_fine})");
+    }
 }
 
 #[test]
@@ -350,7 +357,7 @@ fn the_outbox_send_keeps_the_zone_it_was_asked_for() {
     message.id = 9;
     let local = mailcraft_time::local_offset_minutes(message.date);
     let offset = if local == 330 { -330 } else { 330 };
-    let options = crate::graph::SendOptions { offset_minutes: Some(offset), ..Default::default() };
+    let options = crate::graph::SendOptions { offset_minutes: Some(offset) };
     crate::graph::send_recording_at(&server.url(), TOKEN, &message, &options, &mut Vec::new()).unwrap();
     let state = server.state();
     let post = state

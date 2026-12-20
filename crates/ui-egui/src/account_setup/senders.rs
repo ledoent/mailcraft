@@ -148,10 +148,7 @@ impl Senders {
         );
         if self.microsoft {
             ui.label(
-                RichText::new(tl!(
-                    "Microsoft 365 sends as one of these only when this mailbox has permission to send as it."
-                ))
-                .color(t.text_dim),
+                RichText::new(tl!("Microsoft 365 sends as one of these only when this mailbox has permission to send as it.")).color(t.text_dim),
             );
         }
         let send_as = self.list(ui, signatures, SenderKind::SendAs);

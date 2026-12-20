@@ -170,12 +170,7 @@ fn what_goes(m: &Message) -> Vec<Vec<u8>> {
     let smtp = mailcraft_mime_model::write(m, &mailcraft_mime_model::WriteOptions { include_bcc: false, offset_minutes: 0 });
     let server = mailcraft_net::graph::standin::StandIn::start().unwrap();
     let _route = mailcraft_net::graph::standin::route(&server.url());
-    mailcraft_net::graph::send(
-        mailcraft_net::graph::standin::TOKEN,
-        m,
-        &mailcraft_net::graph::SendOptions { offset_minutes: Some(0), ..Default::default() },
-    )
-    .unwrap();
+    mailcraft_net::graph::send(mailcraft_net::graph::standin::TOKEN, m, &mailcraft_net::graph::SendOptions { offset_minutes: Some(0) }).unwrap();
     let graph = server.state().sent.first().map(|s| s.mime.clone()).unwrap_or_default();
     assert!(!graph.is_empty(), "Graph was sent the message");
     vec![smtp, graph]
