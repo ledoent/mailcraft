@@ -143,6 +143,25 @@ fn a_message_with_a_sender_warning_offers_nothing() {
     assert!(run(&mut s, id, json!({})).is_err_and(|e| e.contains("warning")));
 }
 
+/// A list that keeps its poster's From sends Avery's own post back from the address Avery wrote
+/// it from. From one of Avery's aliases (#3056) that is Avery's own mail, as it is from the
+/// account's address: its way is offered. Under a stranger's address, Avery's name is warned of.
+#[test]
+fn a_lists_copy_of_a_post_from_the_owners_alias_offers_its_way() {
+    let passed = "mx.lumen.example; spf=pass smtp.mailfrom=news.example; dkim=pass header.d=studio.example; dmarc=pass header.from=studio.example";
+    let (mut s, id) = with(&[("Authentication-Results", passed), ("List-Unsubscribe", "<mailto:leave@news.example>")]);
+    if let Some(m) = s.mailbox.messages.get_mut(&id) {
+        std::sync::Arc::make_mut(m).from = Address::new("Avery Quinn", "avery.quinn@studio.example");
+    }
+    assert!(run(&mut s, id, json!({})).is_err_and(|e| e.contains("warning")));
+    let account = s.mailbox.message(id).map(|m| m.account).unwrap();
+    s.run("account.setSenderAddresses", &json!({"id": account, "addresses": [{"email": "avery.quinn@studio.example"}]})).unwrap();
+    assert_eq!(run(&mut s, id, json!({})).unwrap()["way"], "mail");
+    // Taken off the list, it is a stranger's address again.
+    s.run("account.setSenderAddresses", &json!({"id": account, "addresses": []})).unwrap();
+    assert!(run(&mut s, id, json!({})).is_err_and(|e| e.contains("warning")));
+}
+
 #[test]
 fn mail_in_junk_offers_nothing() {
     let (mut s, id) = with(&[("Authentication-Results", PASSED), ("List-Unsubscribe", "<mailto:leave@news.example>")]);

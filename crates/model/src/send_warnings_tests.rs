@@ -10,7 +10,7 @@ use proptest::prelude::*;
 
 use crate::send_warnings::{SendWarning, check, has_outsiders, lookalike, outsiders_to_bcc, seen_on};
 use crate::sender_warnings::{Facts, FactsBuilder};
-use crate::{Account, Address, Message};
+use crate::{Account, AccountKind, Address, Message, SenderAddress};
 
 /// Avery at Lumen, who keeps Maya and Dev as contacts and has written to Lin at Harbor Works and
 /// to a friend at a public provider.
@@ -233,6 +233,25 @@ fn colleagues_and_the_owner_are_not_outsiders() {
     let mut list = FIVE_AT_TWO[..4].to_vec();
     list.extend(["maya.okafor@lumen.example", "avery@lumen.example", "jordan@sales.lumen.example"]);
     assert!(kinds(&list, &[], &[]).is_empty());
+}
+
+#[test]
+fn an_alias_and_its_colleagues_are_not_outsiders_but_its_mail_providers_people_are() {
+    // Avery also sends from an alias at Studio and from an address at a public provider (#797).
+    let mut me = Account { kind: AccountKind::Imap, email: "avery@lumen.example".into(), display_name: "Avery Quinn".into(), ..Account::default() };
+    me.sender_addresses =
+        ["avery.quinn@studio.example", "avery.q@gmail.com"].map(|email| SenderAddress { email: email.into(), ..Default::default() }).to_vec();
+    let facts = FactsBuilder::default().accounts([&me]).build();
+    let asked = |extra: [&str; 2]| {
+        let mut list = FIVE_AT_TWO[..4].to_vec();
+        list.extend(extra);
+        has_outsiders(&check(&to(&list), &[], &[], &facts, &HashSet::new()))
+    };
+    // Four outsiders: Avery's alias and a colleague at its domain don't make them five.
+    assert!(!asked(["avery.quinn@studio.example", "robin.hale@studio.example"]));
+    // Avery's address at the provider is Avery's own, but another of its people is a fifth.
+    assert!(!asked(["avery.q@gmail.com", "maya.okafor@lumen.example"]));
+    assert!(asked(["avery.q@gmail.com", "robin.hale@gmail.com"]));
 }
 
 #[test]

@@ -281,8 +281,10 @@ Writes any bytes into a message: crafted MIME, HTML, headers, attachments, pictu
   Team" is a list's for its member and makes none either (nor, with the list's own `List-Id` or
   `List-Post`, does an address in it); and the External tag alone is never a warning. Mail in
   Sent Items, Drafts and the Outbox is not checked, and mail from the owner's own addresses (an
-  account's other sender addresses and a shared mailbox's too) only for a failed check, since anybody can write them on a message; Junk
-  E-mail is checked. A message's links are gathered in every look its style sheets give it (a
+  account's other sender addresses and a shared mailbox's too) only for a failed check, since
+  anybody can write them on a message. An alias's domain is the organisation's too, unless it is
+  a public mail provider's, so a colleague there isn't tagged External. Junk E-mail is checked. A
+  message's links are gathered in every look its style sheets give it (a
   pane of each width and theme its `@media` rules tell apart), so that a
   deceptive link that only a narrow pane or a dark window shows is warned of too
   (`links_in_every_look`, AU3-14); a message with more looks than are checked is said to have
@@ -361,7 +363,10 @@ Writes any bytes into a message: crafted MIME, HTML, headers, attachments, pictu
   an address taken off the list isn't sent. A reply's From is picked from the original's To, Cc,
   `X-Original-To` and `Delivered-To`, but only among the owner's own addresses: what a sender
   writes there can't make the owner's mail claim to be from an address the owner didn't list.
-  An agent changes the list only on the owner's yes (class accounts), shown every address.
+  An agent changes the list only on the owner's yes (class accounts), shown every address. Each
+  address listed is the owner's own (#3056): mail from it is warned of only for a failed SPF,
+  DKIM or DMARC check, is never tagged External and is never reacted to, and the question an
+  agent's ask puts says so (`crates/engine/src/agent.rs`).
 
 ### A malicious picture host
 

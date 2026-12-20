@@ -158,6 +158,33 @@ fn drafts_and_the_owners_own_mail_are_refused() {
     assert_eq!(s.mailbox.messages.len(), before);
 }
 
+/// Mail from one of the owner's aliases (#3056) is the owner's own as much as mail from the
+/// account's address: no reaction is offered or sent to it.
+#[test]
+fn mail_from_the_owners_own_alias_is_refused() {
+    let (mut s, a, _) = imap();
+    let inbox = s.mailbox.folder_of_kind(a, FolderKind::Inbox).unwrap();
+    let m = Message {
+        folder: inbox,
+        message_id: "alias@studio.example".into(),
+        from: Address::new("Ada", "Ada.Lovelace@studio.example"),
+        to: vec![Address::new("", "bo@example.org")],
+        date: 100,
+        ..Default::default()
+    };
+    let id = s.mailbox.add_message(m).unwrap();
+    // Until Ada lists it, the address is anybody's.
+    let shown = super::react::recipient(&s, s.mailbox.message(id).unwrap());
+    assert_eq!(shown.map(|a| a.email), Some("Ada.Lovelace@studio.example".to_string()));
+    s.run("account.setSenderAddresses", &json!({"id": a, "addresses": [{"email": "ada.lovelace@studio.example"}]})).unwrap();
+    let m = s.mailbox.message(id).unwrap();
+    assert_eq!(super::react::why_not(&s, m), Some(super::react::Why::Own));
+    assert_eq!(super::react::recipient(&s, m), None);
+    let before = s.mailbox.messages.len();
+    assert!(matches!(react(&mut s, id, THUMBS_UP), Err(CmdError::Failed(_))));
+    assert_eq!(s.mailbox.messages.len(), before);
+}
+
 #[test]
 fn junk_mail_mail_without_a_sender_or_an_id_is_refused() {
     let (mut s, a, _) = imap();

@@ -185,11 +185,27 @@ fn the_owners_other_sender_addresses_are_their_own() {
     assert!(matches!(&warned(&from("Avery Quinn", "ceo@freemail.example"))[..], [Warning::NameHidesAddress { reason: NameReason::OwnName, .. }, ..]));
     // The alias's own display name is a role's, not Avery's.
     assert!(!warned(&from("Studio Desk", "desk@freemail.example")).iter().any(|w| matches!(w, Warning::NameHidesAddress { .. })));
-    // A shared mailbox takes no sender addresses: a list kept in its file counts for nothing.
-    let mut shared = imap("support@lumen.example", "Support");
-    shared.shared_of = Some(1);
-    shared.sender_addresses = vec![crate::SenderAddress { email: "help@freemail.example".into(), ..Default::default() }];
-    assert!(!FactsBuilder::default().accounts([&shared]).build().is_own("help@freemail.example"));
+}
+
+#[test]
+fn an_aliass_domain_is_the_owners_unless_it_is_a_mail_providers() {
+    // Avery sends from an alias at Studio and from an address at a public provider (#797).
+    let mut me = imap("avery@lumen.example", "Avery Quinn");
+    me.sender_addresses =
+        ["avery.quinn@studio.example", "avery.q@gmail.com"].map(|email| crate::SenderAddress { email: email.into(), ..Default::default() }).to_vec();
+    let facts = FactsBuilder::default().accounts([&me]).build();
+    let warned = |m: &Message| check(m, Some(&me), Some(FolderKind::Inbox), &facts, None::<Vec<(&str, &str)>>);
+    // Avery's colleagues at Studio are inside, as those at Lumen are.
+    assert!(facts.is_inside("studio.example"));
+    assert!(warned(&from("Robin Hale", "robin.hale@studio.example")).is_empty());
+    // A domain one letter from the alias's is a lookalike of it.
+    assert!(matches!(
+        &warned(&from("Studio Billing", "billing@studi0.example"))[..],
+        [Warning::LookalikeSender { like, .. }, ..] if like == "studio.example"
+    ));
+    // A public provider is nobody's organisation: another of its people is still External.
+    assert!(!facts.is_inside("gmail.com"));
+    assert_eq!(warned(&from("Robin Hale", "robin.hale@gmail.com")), [Warning::External { domain: "gmail.com".into() }]);
 }
 
 #[test]

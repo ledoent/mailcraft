@@ -3900,7 +3900,11 @@ fn what_it_does(s: &Session, id: &str, params: &Value) -> String {
                 format!("replace the account {a}'s whole list of sender addresses with none, so that it sends from its own address only")
             } else {
                 // Every one, in full: the owner is never asked about what they can't read.
-                format!("replace the account {a}'s whole list of sender addresses with: {}", listed.join(", "))
+                // What listing an address does to the warnings is part of the yes (#3056).
+                format!(
+                    "replace the account {a}'s whole list of sender addresses with: {}. Each then counts as the owner's own address: mail from it is no longer warned of as from a stranger, nor tagged External, unless it fails its sender checks (SPF, DKIM or DMARC)",
+                    listed.join(", ")
+                )
             }
         }
         "calendar.openShared" => {

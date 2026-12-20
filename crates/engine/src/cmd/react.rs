@@ -81,7 +81,8 @@ pub fn refusal(s: &mut Session, m: &Message) -> Option<Why> {
 pub fn why_not(s: &Session, m: &Message) -> Option<Why> {
     let mb = &s.mailbox;
     let own_folder = mb.folder(m.folder).is_some_and(|f| matches!(f.kind, FolderKind::Drafts | FolderKind::Sent | FolderKind::Outbox));
-    let mine = mb.accounts.iter().any(|a| !a.email.is_empty() && a.email.eq_ignore_ascii_case(&m.from.email));
+    // The account's own address, a shared mailbox's, or one of an account's aliases (#3056).
+    let mine = mb.is_owners(&m.from.email);
     if m.draft || own_folder || mine {
         return Some(Why::Own);
     }
@@ -108,8 +109,7 @@ pub fn why_not(s: &Session, m: &Message) -> Option<Why> {
 /// `Reply-To` of another domain would learn that the address is read). The window shows it beside
 /// the emoji. `None` for a sender that isn't a valid address or is the owner's own.
 pub fn recipient(s: &Session, m: &Message) -> Option<Address> {
-    let mine = s.mailbox.accounts.iter().any(|x| !x.email.is_empty() && x.email.eq_ignore_ascii_case(&m.from.email));
-    (m.from.is_valid() && !mine).then(|| m.from.clone())
+    (m.from.is_valid() && !s.mailbox.is_owners(&m.from.email)).then(|| m.from.clone())
 }
 
 /// Enabled with a message selected that can be reacted to.
