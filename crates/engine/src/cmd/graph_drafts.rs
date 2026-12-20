@@ -548,6 +548,14 @@ pub fn draft_done(mb: &mut Mailbox, account: Id, done: &DraftDone, lang: mailcra
                 server.importance = importance;
             }
         }
+    } else if change.from.is_some()
+        && let Some(state) = synced.as_mut()
+    {
+        // A change of who it is from went up and what the server took was never heard: it may
+        // hold either, so the next save names who it is from, whoever that is. Otherwise a change
+        // back to the account's own address would seem no change, and the server's draft keep the
+        // alias (CodeRabbit on #3046).
+        state.from = mailcraft_model::sync::FROM_UNKNOWN.to_string();
     }
     if let Some(attachments) = &done.attachments {
         synced.get_or_insert_with(DraftState::default).attachments = attachments.clone();
