@@ -23,8 +23,9 @@
 //! **Kept only here.** What a server has no place for (another mobile number, a fourth address)
 //! stays on this computer. When the server lets a place go, an entry kept here takes it and goes
 //! up, but only once that change can be noted (#2857): with no room in the queue, or in a folder
-//! that may only be read, the entries stay as they were, so that the next read never takes the
-//! entry for one the server deleted.
+//! that may only be read, the entry the server let go stays beside it and holds it out of that
+//! place, so that the next read never takes it for one the server deleted. The server's other
+//! changes are taken meanwhile.
 //!
 //! **Refused for good.** The contact goes back to the server's copy (one deleted comes back, one
 //! made is kept On this computer) and the owner is told once. What fails for now waits, longer
@@ -179,12 +180,11 @@ fn has_room(mailbox: &Mailbox) -> bool {
     mailbox.contact_changes.len() < MAX_CONTACT_CHANGES
 }
 
-/// Whether a change to contact `id`, still in its server's folder, can be noted now, as
-/// [`note_contact`] would: a note waits for it already (it is worked out again in place, and is
-/// kept even when the folder may only be read now), or the folder may be changed and there is
-/// room for one more ([`has_room`]).
+/// Whether a change to contact `id`, still in its server's folder and with no note waiting for
+/// it, can be noted now, as [`note_contact`] would: the folder may be changed and there is room
+/// for one more ([`has_room`]).
 fn can_note(mailbox: &Mailbox, id: Id) -> bool {
-    not_sent(mailbox, id) || (mailbox.contact(id).and_then(|c| home(mailbox, c.folder)).is_some_and(|f| f.writable) && has_room(mailbox))
+    mailbox.contact(id).and_then(|c| home(mailbox, c.folder)).is_some_and(|f| f.writable) && has_room(mailbox)
 }
 
 /// Put `change` where the note at `at` was (or none).
@@ -482,6 +482,8 @@ pub fn merge_contacts(mailbox: &mut Mailbox, download: &ContactsDownload) -> Res
                 // it had.
                 let had = waiting.and_then(|c| c.base.as_deref()).map_or(&old.categories, |base| &base.categories).clone();
                 keep_local(&mut fresh, &old, false);
+                // (How many of each list the server sent, before those kept here.)
+                let sent = mailcraft_model::contact_sync::Sent::of(&fresh);
                 // What Graph or EWS has no place for (a fourth address, another mobile number)
                 // stays here.
                 // (The server's copy then has those that still have no place there: one that has
@@ -502,13 +504,15 @@ pub fn merge_contacts(mailbox: &mut Mailbox, download: &ContactsDownload) -> Res
                 let server = server.unwrap_or_else(|| fresh.clone());
                 // One kept here that has a place on the server now is a change to send (#2857).
                 // It is made only when it can be noted: taken in unnoted, the next read takes it
-                // for one the server deleted, and it is lost. Until then the fields it is in stay
-                // as they are here; the server's other changes are taken.
+                // for one the server deleted, and it is lost. Until then the entry the server let
+                // go stays beside it and holds it out of that place; the server's other changes
+                // are taken.
                 let promoted = mine.is_none() && server != fresh;
                 let deferred = promoted && !can_note(mailbox, old.id);
                 let new = match &mine {
                     Some(fields) => ContactField::merged(&old, &fresh, fields),
-                    None if deferred => ContactField::merged(&old, &fresh, &ContactField::changed(&server, &fresh)),
+                    None if deferred && graph => mailcraft_model::contact_sync::hold_graph_overflow(&fresh, &old, sent),
+                    None if deferred => mailcraft_model::contact_sync::hold_ews_overflow(&fresh, &old, sent),
                     None => fresh.clone(),
                 };
                 if new == old {

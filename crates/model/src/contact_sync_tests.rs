@@ -605,3 +605,44 @@ fn ews_email_keys_follow_their_labels() {
     // the second work address takes the home key, the first unlabelled one the other key, and the
     // fourth has no key left — the (usize, key) pairs are what the writer and the clear pass use
 }
+
+/// #2857, review of #3077: while a kept entry's new place can't be noted, an entry the server let
+/// go goes back beside it to hold it out of that place, and no more: the server's own entries,
+/// changed ones too, stay as it sent them. A fourth e-mail address and a third home address, as a
+/// second mobile number.
+#[test]
+fn a_kept_entry_is_held_out_of_a_place_by_one_the_server_let_go_and_no_more() {
+    use crate::PostalAddress;
+    use crate::contact_sync::{Sent, hold_graph_overflow, keep_graph_overflow};
+    let email = |v: &str| Labeled::new("", v);
+    let values = |c: &Contact| c.emails.iter().map(|e| e.value.clone()).collect::<Vec<_>>();
+    // Graph holds three addresses: the fourth is kept here.
+    let old = Contact { emails: ["a", "b", "c", "d"].map(|n| email(&format!("{n}@example.org"))).to_vec(), ..Default::default() };
+    // The server lets a@ go and changes b@ to b2@.
+    let sent_back = || Contact { emails: vec![email("b2@example.org"), email("c@example.org")], ..Default::default() };
+    let mut fresh = sent_back();
+    let sent = Sent::of(&fresh);
+    let server = keep_graph_overflow(&mut fresh, &old);
+    assert_ne!(server, fresh, "d@ has a place now");
+    let held = hold_graph_overflow(&fresh, &old, sent);
+    assert_eq!(values(&held), ["b2@example.org", "c@example.org", "a@example.org", "d@example.org"]);
+    // Read again, it is still kept here, not taken for one the server deleted.
+    let mut again = sent_back();
+    let server = keep_graph_overflow(&mut again, &held);
+    assert_eq!(values(&again), ["b2@example.org", "c@example.org", "d@example.org"]);
+    assert_ne!(server, again, "and it still has a place to take once that can be noted");
+
+    // Graph holds one home address, one work one and one other: a third home one is kept here.
+    let at = |street: &str| PostalAddress { label: "Home".into(), street: street.into(), ..Default::default() };
+    let old = Contact { addresses: vec![at("1 Hill Street"), at("2 Dock Road"), at("3 Mill Lane")], ..Default::default() };
+    let mut fresh = Contact { addresses: vec![at("2 Dock Road")], ..Default::default() };
+    let sent = Sent::of(&fresh);
+    let server = keep_graph_overflow(&mut fresh, &old);
+    assert_ne!(server, fresh, "3 Mill Lane has a place now");
+    let held = hold_graph_overflow(&fresh, &old, sent);
+    let streets: Vec<&str> = held.addresses.iter().map(|a| a.street.as_str()).collect();
+    assert_eq!(streets, ["2 Dock Road", "1 Hill Street", "3 Mill Lane"]);
+    // Nothing kept here has a place in the server's copy: nothing is held.
+    let plain = Contact { emails: vec![email("b2@example.org")], ..Default::default() };
+    assert_eq!(hold_graph_overflow(&plain, &plain, Sent::of(&plain)), plain);
+}

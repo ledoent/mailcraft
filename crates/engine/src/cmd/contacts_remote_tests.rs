@@ -1035,9 +1035,9 @@ fn ews_session() -> (Session, Id) {
 
 /// #2857: a number kept here that takes a place the server let go is a change to send. With no
 /// room in the queue to note it, or in a folder that may only be read, it isn't taken in: the
-/// number stays through every read (the one the server let go stays with it), and goes up once
-/// the change can be noted. Before, it was saved unnoted, and the next read took it for one the
-/// server deleted.
+/// number stays through every read (the one the server let go stays beside it, after the server's
+/// own, and holds it out of that place), and goes up once the change can be noted. Before, it was
+/// saved unnoted, and the next read took it for one the server deleted.
 #[test]
 fn a_number_whose_new_place_cant_be_noted_is_kept_not_lost() {
     #[derive(Clone, Copy, Debug)]
@@ -1095,9 +1095,10 @@ fn a_number_whose_new_place_cant_be_noted_is_kept_not_lost() {
         // The server lets the first go: the last has a place now, but can't go up. Kept, read
         // after read.
         let dropped: Vec<usize> = (1..last).collect();
+        let held: Vec<String> = dropped.iter().chain(&[0, last]).map(|&at| numbers[at].clone()).collect();
         for _ in 0..2 {
             read(&mut s, &dropped, false, "k2");
-            assert_eq!(phones(&s), numbers, "{case}");
+            assert_eq!(phones(&s), held, "{case}");
         }
         // Room again (or a folder that may be changed): it takes the place and goes up.
         if let Block::FullQueue = block {
@@ -1109,4 +1110,40 @@ fn a_number_whose_new_place_cant_be_noted_is_kept_not_lost() {
         let op = upload(&mut s, account).ops.remove(0);
         assert!(op.values.phones.iter().any(|p| p.value == numbers[last]), "{case}: {:?}", op.values.phones);
     }
+}
+
+/// Review of #3077: while a kept number waits for its place to be noted, the server's other
+/// changes to the same list are taken, and only the number it let go stays beside the kept one.
+/// Before, the whole list stayed as it was here, and an edit made before the next read, once
+/// there was room again, sent the server's old numbers back over its new ones.
+#[test]
+fn a_kept_number_waiting_for_its_place_takes_the_servers_other_changes() {
+    let (mut s, account) = session();
+    let bo = called(&s, "Bo");
+    let read = |s: &mut Session, phones: Vec<Labeled>, key: &str| {
+        let bo = RemoteContact { change_key: key.into(), phones, ..person("c-bo", "Bo") };
+        run(s, "sync.applyContacts", json!({"download": download(account, vec![bo, person("c-cy", "Cy")])}));
+    };
+    let (a, b, home, new_home, work) = ("+44 7700 900001", "+44 7700 900002", "+44 20 7946 0001", "+44 20 7946 0002", "+44 20 7946 0003");
+    let phones = |s: &Session| s.mailbox.contact(bo).unwrap().phones.iter().map(|p| p.value.clone()).collect::<Vec<_>>();
+    let mine = json!([{"label": "mobile", "value": a}, {"label": "mobile", "value": b}, {"label": "home", "value": home}]);
+    run(&mut s, "people.edit", json!({"id": bo, "phones": mine}));
+    let op = upload(&mut s, account).ops.remove(0);
+    answer(&mut s, account, &op, ContactResult::Done, "");
+    read(&mut s, vec![Labeled::new("mobile", a), Labeled::new("home", home)], "k1");
+    assert_eq!(phones(&s), [a, home, b]);
+    // No room to note anything. The server lets A go, changes the home number and adds a work one.
+    let filler = mailcraft_model::contact_sync::ContactChange { account, contact: 9_999_999, ..Default::default() };
+    s.mailbox.contact_changes = vec![filler; MAX_CONTACT_CHANGES];
+    read(&mut s, vec![Labeled::new("home", new_home), Labeled::new("work", work)], "k2");
+    assert_eq!(phones(&s), [new_home, work, a, b]);
+    // Room again, and an edit before the next read: the server's numbers go up, not the old one.
+    s.mailbox.contact_changes.clear();
+    let mut edited: Vec<Value> = s.mailbox.contact(bo).unwrap().phones.iter().map(|p| json!({"label": p.label, "value": p.value})).collect();
+    edited.push(json!({"label": "other", "value": "+44 20 7946 0009"}));
+    run(&mut s, "people.edit", json!({"id": bo, "phones": edited}));
+    let op = upload(&mut s, account).ops.remove(0);
+    let sent: Vec<&str> = op.values.phones.iter().map(|p| p.value.as_str()).collect();
+    assert!(sent.contains(&new_home) && sent.contains(&work) && sent.contains(&b), "{sent:?}");
+    assert!(!sent.contains(&home), "{sent:?}");
 }
