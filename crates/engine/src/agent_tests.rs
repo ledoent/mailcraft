@@ -424,6 +424,24 @@ fn the_sender_addresses_question_names_the_names_and_the_replacement() {
     assert!(d.contains("whole list") && d.contains("none") && !d.contains("owner's own"), "{d}");
 }
 
+/// CodeRabbit on #3058: the command replaces the whole list, so a question too long to ask can't
+/// be split into smaller ones. What an address counts as is said once, after the list, so a list of
+/// 16 addresses still fits (before #3056 said what each one does, 13 did).
+#[test]
+fn a_long_list_of_sender_addresses_still_fits_in_one_question() {
+    let mut s = Session::empty();
+    let id = s
+        .run("account.add", &json!({"email": "ada@example.org", "incoming": {"host": "imap.example.org"}, "outgoing": {"host": "smtp.example.org"}}))
+        .unwrap()["id"]
+        .as_u64()
+        .unwrap();
+    let list: Vec<Value> = (0..16).map(|n| json!({"email": format!("person{n:02}@example.org")})).collect();
+    let d = describe(&s, "account.setSenderAddresses", &json!({"id": id, "addresses": list}));
+    assert!(d.chars().count() <= MAX_QUESTION, "{} characters: {d}", d.chars().count());
+    assert!(d.contains("person00@example.org") && d.contains("person15@example.org"), "{d}");
+    assert!(d.contains("Each then counts as the owner's own address"), "{d}");
+}
+
 /// An agent's ask for keeping an account in step with Outlook (#661) names the account and what
 /// it covers, for the one question's id and the older ones that put it; `account` is read as the
 /// window reads it.
