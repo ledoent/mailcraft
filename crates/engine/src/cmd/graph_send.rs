@@ -60,8 +60,9 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
     let by_smtp = mb.account(account).is_some_and(sends_by_smtp);
     let owner = mb.account(account);
     // The alias of the mailbox a message is from (#2576): one of the account's other sender
-    // addresses, never an address that is only written in its From (a message moved into the
-    // Outbox from elsewhere), which Graph would be asked to send as.
+    // addresses (an alias, or a send-as address, #1313), never an address that is only written in
+    // its From (a message moved into the Outbox from elsewhere), which Graph would be asked to send
+    // as.
     let alias = |m: &mailcraft_model::Message| {
         mb.account(account)
             .filter(|a| a.kind == mailcraft_model::AccountKind::Microsoft)

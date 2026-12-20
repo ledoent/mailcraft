@@ -12308,6 +12308,12 @@ msgstr "Microsoft 365 或 Outlook.com（内置）"
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
+msgid "Microsoft 365 sends as one of these only when this mailbox has permission to send as it."
+msgstr "只有在此邮箱有权以其中某个地址的身份发送时，Microsoft 365 才会以该地址发送。"
+
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
 msgstr "只有在您的组织允许从别名发送时，Microsoft 365 才会从别名发送；否则，邮件将从此账户自己的地址发出。"
 

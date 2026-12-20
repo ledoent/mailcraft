@@ -39,7 +39,7 @@ fn a_microsoft_account_takes_its_aliases_and_offers_them_as_from() {
     let (mut s, id) = session();
     let shown = s.run("account.senderAddresses", &json!({"id": id})).unwrap();
     assert_eq!(shown["takes"], true);
-    assert_eq!(shown["addresses"], json!([{"email": ALIAS, "displayName": "Ada at Sales"}]));
+    assert_eq!(shown["addresses"], json!([{"email": ALIAS, "displayName": "Ada at Sales", "kind": "alias"}]));
     s.run("mail.new", &json!({"account": id, "from": "Sales@Contoso.example"})).unwrap();
     assert_eq!(s.compose.as_ref().unwrap().from, ALIAS, "as the account keeps it");
     assert!(s.run("compose.set", &json!({"from": "boss@contoso.example"})).is_err(), "not one of the account's");
@@ -125,6 +125,37 @@ fn a_message_from_an_alias_tells_the_send_so() {
     assert_eq!(from_of(OWN), None, "the mailbox's own address goes as it always has");
 }
 
+/// #1313 on a Microsoft account: a send-as address (a group or a list the mailbox may send as) is
+/// named to Microsoft as an alias is, but it isn't the owner's own: mail sent to it is answered
+/// from the account's own address.
+#[test]
+fn a_send_as_address_is_named_to_microsoft_but_isnt_the_owners_own() {
+    const TEAM: &str = "team@contoso.example";
+    let (mut s, a) = session();
+    let list = json!([{"email": ALIAS, "displayName": "Ada at Sales"}, {"email": TEAM, "displayName": "Contoso Team", "kind": "sendAs"}]);
+    s.run("account.setSenderAddresses", &json!({"id": a, "addresses": list})).unwrap();
+    s.run("mail.new", &json!({"account": a, "from": TEAM, "to": "kit@example.net", "subject": "As the team", "body": "Hello."})).unwrap();
+    s.run("compose.send", &json!({})).unwrap();
+    let sends = crate::cmd::graph_send::sends(&s, a);
+    let up = sends.iter().find(|u| u.mime.as_ref().is_some_and(|m| m.subject == "As the team")).unwrap();
+    assert_eq!(up.from.as_ref().map(|f| (f.name.as_str(), f.email.as_str())), Some(("Contoso Team", TEAM)));
+    let account = s.mailbox.account(a).unwrap();
+    assert!(account.is_own(ALIAS) && !account.is_own(TEAM));
+    let inbox = s.mailbox.folder_of_kind(a, FolderKind::Inbox).unwrap();
+    let m = Message {
+        account: a,
+        folder: inbox,
+        from: Address::new("Kit", "kit@example.net"),
+        to: vec![Address::new("", TEAM)],
+        subject: "To the team".into(),
+        message_id: "1313.1@example.net".into(),
+        ..Default::default()
+    };
+    let id = s.mailbox.add_message(m).unwrap();
+    s.run("mail.reply", &json!({"id": id})).unwrap();
+    assert_eq!(s.compose.as_ref().unwrap().from, "", "the account's own address");
+}
+
 #[test]
 fn an_address_that_is_only_written_in_from_is_never_named_to_microsoft() {
     let (mut s, a) = session();
@@ -196,6 +227,23 @@ fn a_draft_the_server_may_have_unknown_to_this_computer_names_who_it_is_from() {
     assert_eq!(up(&there).as_deref(), Some(OWN));
     // A first save from the account's own address still names nothing.
     assert_eq!(up(&draft(1, OWN, None)), None);
+}
+
+/// CodeRabbit on #3046: a shared mailbox's draft never names who it is from, saved or sent, even
+/// when what its server has isn't known: the mailbox sends from its own address only.
+#[test]
+fn a_shared_mailboxs_draft_never_names_who_it_is_from() {
+    const TEAM: &str = "team@contoso.example";
+    let shared = Account { display_name: "Team".into(), shared_of: Some(1), ..mailbox_of(TEAM) };
+    let mut again = draft(2, TEAM, None);
+    again.server_draft.as_mut().unwrap().saves = 2;
+    let mut there = draft(2, TEAM, None);
+    there.server = Some(ServerMessage { id: "AAkD7".into(), ..Default::default() });
+    let synced = draft(2, TEAM, Some(DraftState::of(&draft(2, TEAM, None))));
+    for m in [draft(2, TEAM, None), again, there, synced] {
+        assert_eq!(super::graph_drafts::draft_up(&m, &shared).unwrap().from, None, "saved");
+        assert_eq!(super::graph_drafts::draft_up_whole(&m, &shared).unwrap().from, None, "sent");
+    }
 }
 
 #[test]

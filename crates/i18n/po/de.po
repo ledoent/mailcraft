@@ -11751,6 +11751,12 @@ msgstr "Microsoft 365 oder Outlook.com (integriert)"
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
+msgid "Microsoft 365 sends as one of these only when this mailbox has permission to send as it."
+msgstr "Microsoft 365 sendet nur dann als eine dieser Adressen, wenn dieses Postfach die Berechtigung hat, als sie zu senden."
+
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
 msgstr "Microsoft 365 sendet nur dann von einem Alias, wenn Ihre Organisation das Senden von Aliassen erlaubt; andernfalls geht die Nachricht von der eigenen Adresse dieses Kontos."
 

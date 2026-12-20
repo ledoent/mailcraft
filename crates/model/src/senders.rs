@@ -151,8 +151,9 @@ impl Account {
         self.sender_addresses = kept;
     }
 
-    /// Whether the account sends from other addresses of its own: one kept in step by IMAP that
-    /// sends through SMTP, or a Microsoft account's own mailbox (its aliases, #2576). Never a
+    /// Whether the account sends from other addresses: one kept in step by IMAP that sends
+    /// through SMTP, or a Microsoft account's own mailbox (its aliases and the addresses it may
+    /// send as, #2576, #1313). Never a
     /// shared mailbox, and not yet a personal Microsoft account (Outlook.com), which sends by
     /// SMTP: whether its server keeps or rewrites an alias hasn't been tried (#2174 lifts this
     /// after a test with a real account).

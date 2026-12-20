@@ -12339,6 +12339,12 @@ msgstr "Microsoft 365 veya Outlook.com (yerleşik)"
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
+msgid "Microsoft 365 sends as one of these only when this mailbox has permission to send as it."
+msgstr "Microsoft 365, bu adreslerden biri olarak yalnızca bu posta kutusunun o adres olarak gönderme izni varsa gönderir."
+
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
 msgstr "Microsoft 365, yalnızca kuruluşunuz diğer adlardan göndermeye izin veriyorsa bir diğer addan gönderir; aksi halde ileti bu hesabın kendi adresinden gider."
 

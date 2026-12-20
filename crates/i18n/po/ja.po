@@ -12311,6 +12311,12 @@ msgstr "Microsoft 365 または Outlook.com (組み込み)"
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
+msgid "Microsoft 365 sends as one of these only when this mailbox has permission to send as it."
+msgstr "Microsoft 365 がこれらのいずれかとして送信するのは、このメールボックスにそのアドレスとして送信する権限がある場合のみです。"
+
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
 msgstr "Microsoft 365 がエイリアスから送信するのは、組織がエイリアスからの送信を許可している場合のみです。許可されていない場合、メッセージはこのアカウント自身のアドレスから送信されます。"
 

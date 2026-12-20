@@ -12357,6 +12357,12 @@ msgstr "Microsoft 365 sau Outlook.com (încorporat)"
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
+msgid "Microsoft 365 sends as one of these only when this mailbox has permission to send as it."
+msgstr "Microsoft 365 trimite ca una dintre aceste adrese doar dacă această cutie poștală are permisiunea de a trimite ca ea."
+
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
 msgstr "Microsoft 365 trimite de la un alias doar dacă organizația dvs. permite trimiterea de la aliasuri; altfel, mesajul pleacă de la adresa proprie a acestui cont."
 

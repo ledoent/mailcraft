@@ -11866,6 +11866,12 @@ msgstr "Microsoft 365 ou Outlook.com (intégré)"
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
+msgid "Microsoft 365 sends as one of these only when this mailbox has permission to send as it."
+msgstr "Microsoft 365 n’envoie en tant que l’une de ces adresses que si cette boîte aux lettres a l’autorisation d’envoyer en tant qu’elle."
+
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
 msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
 msgstr "Microsoft 365 n’envoie depuis un alias que si votre organisation autorise l’envoi depuis des alias ; sinon, le message part de l’adresse propre de ce compte."
 
