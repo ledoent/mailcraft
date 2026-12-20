@@ -198,6 +198,23 @@ fn a_draft_the_server_may_have_unknown_to_this_computer_names_who_it_is_from() {
     assert_eq!(up(&draft(1, OWN, None)), None);
 }
 
+/// CodeRabbit on #3046: a shared mailbox's draft never names who it is from, saved or sent, even
+/// when what its server has isn't known: the mailbox sends from its own address only.
+#[test]
+fn a_shared_mailboxs_draft_never_names_who_it_is_from() {
+    const TEAM: &str = "team@contoso.example";
+    let shared = Account { display_name: "Team".into(), shared_of: Some(1), ..mailbox_of(TEAM) };
+    let mut again = draft(2, TEAM, None);
+    again.server_draft.as_mut().unwrap().saves = 2;
+    let mut there = draft(2, TEAM, None);
+    there.server = Some(ServerMessage { id: "AAkD7".into(), ..Default::default() });
+    let synced = draft(2, TEAM, Some(DraftState::of(&draft(2, TEAM, None))));
+    for m in [draft(2, TEAM, None), again, there, synced] {
+        assert_eq!(super::graph_drafts::draft_up(&m, &shared).unwrap().from, None, "saved");
+        assert_eq!(super::graph_drafts::draft_up_whole(&m, &shared).unwrap().from, None, "sent");
+    }
+}
+
 #[test]
 fn a_saved_draft_goes_from_an_alias_only_while_the_account_still_has_it() {
     let (mut s, a) = session();

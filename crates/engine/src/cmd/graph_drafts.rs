@@ -110,8 +110,11 @@ pub fn draft_up(m: &Message, account: &Account) -> Option<DraftUp> {
         change_key: m.server.as_ref().filter(|s| !s.gone).map(|s| s.change_key.clone()).unwrap_or_default(),
         saves: sd.saves,
         subject: differs(&|was| was.subject == now.subject).then(|| m.subject.clone()),
-        // (One the server never had says who it is from only when that is an alias.)
-        from: if unknown {
+        // (One the server never had says who it is from only when that is an alias. A shared
+        // mailbox's never does: it sends from its own address only, which its server knows.)
+        from: if account.is_shared() {
+            None
+        } else if unknown {
             Some(from).filter(|from| !from.email.trim().is_empty())
         } else {
             from_up(&from, synced.map(|was| was.from.as_str()), own)
@@ -149,8 +152,8 @@ pub fn draft_up_whole(m: &Message, account: &Account) -> Option<DraftUp> {
         // had may be an alias whose answer was lost, so that it seems the server still has the
         // account's own, and the message would go from an alias the owner took off it (benandez
         // on #3046). A shared mailbox, which never sends from an alias, says nothing of it: its
-        // own address is what its server sends from.
-        from: if account.is_shared() { up.from } else { Some(sendable_from(m, account)) },
+        // own address is what its server sends from (CodeRabbit on #3046).
+        from: if account.is_shared() { None } else { Some(sendable_from(m, account)) },
         body: Some(DraftBody::of(m)),
         to: Some(m.to.clone()),
         cc: Some(m.cc.clone()),
