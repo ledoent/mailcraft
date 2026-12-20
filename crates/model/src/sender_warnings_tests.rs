@@ -171,7 +171,7 @@ fn a_known_name_or_the_owners_on_another_address() {
 }
 
 #[test]
-fn the_owners_other_sender_addresses_are_their_own() {
+fn the_owners_aliases_are_their_own() {
     // Avery sends from an alias too (#797), which recipients see as "Studio Desk".
     let mut me = imap("avery@lumen.example", "Avery Quinn");
     me.sender_addresses =

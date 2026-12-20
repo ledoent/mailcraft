@@ -281,7 +281,7 @@ Writes any bytes into a message: crafted MIME, HTML, headers, attachments, pictu
   Team" is a list's for its member and makes none either (nor, with the list's own `List-Id` or
   `List-Post`, does an address in it); and the External tag alone is never a warning. Mail in
   Sent Items, Drafts and the Outbox is not checked, and mail from the owner's own addresses (an
-  account's other sender addresses and a shared mailbox's too) only for a failed check, since
+  account's aliases and a shared mailbox's too) only for a failed check, since
   anybody can write them on a message. An alias's domain is the organisation's too, unless it is
   a public mail provider's, so a colleague there isn't tagged External. Junk E-mail is checked. A
   message's links are gathered in every look its style sheets give it (a
