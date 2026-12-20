@@ -1147,3 +1147,39 @@ fn a_kept_number_waiting_for_its_place_takes_the_servers_other_changes() {
     assert!(sent.contains(&new_home) && sent.contains(&work) && sent.contains(&b), "{sent:?}");
     assert!(!sent.contains(&home), "{sent:?}");
 }
+
+/// CodeRabbit on #3077: a read that lets two of Graph's three e-mail places go while nothing can
+/// be noted holds the fourth address out with both, not with neither: it stays kept here through
+/// the next read, and once there is room it takes a place.
+#[test]
+fn a_kept_address_stays_kept_when_the_server_lets_two_places_go_at_once() {
+    let (mut s, account) = session();
+    let bo = called(&s, "Bo");
+    let addresses: Vec<String> = (1..=4).map(|n| format!("bo{n}@example.org")).collect();
+    let read = |s: &mut Session, kept: &[&String], key: &str| {
+        let emails = kept.iter().map(|e| Labeled::new("", e.as_str())).collect();
+        let bo = RemoteContact { change_key: key.into(), emails, ..person("c-bo", "Bo") };
+        run(s, "sync.applyContacts", json!({"download": download(account, vec![bo, person("c-cy", "Cy")])}));
+    };
+    let emails = |s: &Session| s.mailbox.contact(bo).unwrap().emails.iter().map(|e| e.value.clone()).collect::<Vec<_>>();
+    let mine: Vec<Value> = addresses.iter().map(|e| json!({"label": "work", "value": e})).collect();
+    run(&mut s, "people.edit", json!({"id": bo, "emails": mine}));
+    let op = upload(&mut s, account).ops.remove(0);
+    answer(&mut s, account, &op, ContactResult::Done, "");
+    read(&mut s, &[&addresses[0], &addresses[1], &addresses[2]], "k1");
+    assert_eq!(emails(&s), addresses);
+    // No room to note anything, and the server lets the first two go.
+    let filler = mailcraft_model::contact_sync::ContactChange { account, contact: 9_999_999, ..Default::default() };
+    s.mailbox.contact_changes = vec![filler; MAX_CONTACT_CHANGES];
+    read(&mut s, &[&addresses[2]], "k2");
+    assert_eq!(emails(&s), [addresses[2].clone(), addresses[0].clone(), addresses[1].clone(), addresses[3].clone()]);
+    read(&mut s, &[&addresses[2]], "k2");
+    assert!(emails(&s).contains(&addresses[3]), "still kept here: {:?}", emails(&s));
+    // Room again: the fourth takes a place, and the two the server let go are gone.
+    s.mailbox.contact_changes.clear();
+    read(&mut s, &[&addresses[2]], "k2");
+    assert_eq!(emails(&s), [addresses[2].clone(), addresses[3].clone()]);
+    assert_eq!(notes(&s), [(bo, ContactChangeKind::Change, vec![ContactField::Emails])]);
+    let op = upload(&mut s, account).ops.remove(0);
+    assert!(op.values.emails.iter().any(|e| e.value == addresses[3]), "{:?}", op.values.emails);
+}

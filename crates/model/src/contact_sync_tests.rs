@@ -646,3 +646,58 @@ fn a_kept_entry_is_held_out_of_a_place_by_one_the_server_let_go_and_no_more() {
     let plain = Contact { emails: vec![email("b2@example.org")], ..Default::default() };
     assert_eq!(hold_graph_overflow(&plain, &plain, Sent::of(&plain)), plain);
 }
+
+/// CodeRabbit on #3077: a read that lets two places go at once takes two entries to hold a kept
+/// one out, though neither alone does: a fourth e-mail address when the server keeps one of the
+/// three, and a third business number when it keeps only the home one. One of another kind (the
+/// mobile number, for a business one kept here) holds nothing out and doesn't go back.
+#[test]
+fn a_kept_entry_is_held_out_by_two_when_the_server_lets_two_places_go_at_once() {
+    use crate::contact_sync::{Sent, hold_graph_overflow, keep_graph_overflow};
+    let email = |v: &str| Labeled::new("", v);
+    let emails = |c: &Contact| c.emails.iter().map(|e| e.value.clone()).collect::<Vec<_>>();
+    let old = Contact { emails: ["a", "b", "c", "d"].map(|n| email(&format!("{n}@example.org"))).to_vec(), ..Default::default() };
+    let sent_back = || Contact { emails: vec![email("c@example.org")], ..Default::default() };
+    let mut fresh = sent_back();
+    let sent = Sent::of(&fresh);
+    let server = keep_graph_overflow(&mut fresh, &old);
+    assert_ne!(server, fresh, "d@ has a place now");
+    let held = hold_graph_overflow(&fresh, &old, sent);
+    assert_eq!(emails(&held), ["c@example.org", "a@example.org", "b@example.org", "d@example.org"]);
+    // Read again, d@ is still kept here, not taken for one the server deleted.
+    let mut again = sent_back();
+    keep_graph_overflow(&mut again, &held);
+    assert_eq!(emails(&again), ["c@example.org", "d@example.org"]);
+
+    let phone = |label: &str, v: &str| Labeled::new(label, v);
+    let numbers = |c: &Contact| c.phones.iter().map(|p| p.value.clone()).collect::<Vec<_>>();
+    let old = Contact {
+        phones: vec![
+            phone("Home", "+1 555 0100"),
+            phone("Business", "+1 555 0101"),
+            phone("Business", "+1 555 0102"),
+            phone("Business", "+1 555 0103"),
+        ],
+        ..Default::default()
+    };
+    let mut fresh = Contact { phones: vec![phone("Home", "+1 555 0100")], ..Default::default() };
+    let sent = Sent::of(&fresh);
+    keep_graph_overflow(&mut fresh, &old);
+    let held = hold_graph_overflow(&fresh, &old, sent);
+    assert_eq!(numbers(&held), ["+1 555 0100", "+1 555 0101", "+1 555 0102", "+1 555 0103"]);
+
+    let old = Contact {
+        phones: vec![
+            phone("Mobile", "+1 555 0109"),
+            phone("Business", "+1 555 0101"),
+            phone("Business", "+1 555 0102"),
+            phone("Business", "+1 555 0103"),
+        ],
+        ..Default::default()
+    };
+    let mut fresh = Contact { phones: vec![phone("Business", "+1 555 0101")], ..Default::default() };
+    let sent = Sent::of(&fresh);
+    keep_graph_overflow(&mut fresh, &old);
+    let held = hold_graph_overflow(&fresh, &old, sent);
+    assert_eq!(numbers(&held), ["+1 555 0101", "+1 555 0102", "+1 555 0103"], "the mobile number doesn't go back");
+}

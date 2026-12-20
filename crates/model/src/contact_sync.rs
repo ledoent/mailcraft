@@ -829,32 +829,49 @@ struct ListOf<T> {
 }
 
 /// [`hold_overflow`] for one list: `sent` of its entries are the server's, the rest are kept
-/// here; `placed` are those of `old`'s that had a place.
+/// here; `placed` are those of `old`'s that had a place. Every one the server let go goes back
+/// between the server's entries and the kept ones, in `old`'s order; then each that the rest hold
+/// the kept ones out without goes again, the last first. Holding one out can take more than one:
+/// a read that lets two of three e-mail places go leaves a fourth address kept here with a place
+/// until both are back (CodeRabbit on #3077). One of another kind (a mobile number, for a business
+/// one kept here) never stays.
 fn hold_list<T: Clone>(out: &mut Contact, old: &Contact, sent: usize, placed: &[usize], of: &impl Fn(&Contact) -> Places, field: &ListOf<T>) {
     let sent = sent.min((field.list)(out).len());
     // How many of the kept ones (after the server's entries and `held` others) have a place.
     let placed_kept = |c: &Contact, held: usize| (field.places)(&of(c)).iter().filter(|at| **at >= sent.saturating_add(held)).count();
-    let mut held = 0;
-    let mut taking = placed_kept(out, held);
+    let taking = placed_kept(out, 0);
+    if taking == 0 {
+        return;
+    }
+    let mut trial = out.clone();
+    let mut held = 0usize;
     for (at, entry) in (field.list)(old).iter().enumerate() {
-        if taking == 0 {
-            break;
-        }
-        // One that had a place here and that the server let go, tried where it would hold one
-        // out: kept only if it does.
-        if !placed.contains(&at) || (field.list)(out).iter().any(|have| (field.same)(have, entry)) {
+        // One that had a place here and that the server let go (not one it has, nor one held already).
+        if !placed.contains(&at) || (field.list)(&trial).iter().any(|have| (field.same)(have, entry)) {
             continue;
         }
-        let mut trial = out.clone();
         let to = sent.saturating_add(held).min((field.list)(&trial).len());
         (field.list_mut)(&mut trial).insert(to, entry.clone());
-        let now = placed_kept(&trial, held.saturating_add(1));
-        if now < taking {
-            *out = trial;
-            held = held.saturating_add(1);
-            taking = now;
+        held = held.saturating_add(1);
+    }
+    let least = placed_kept(&trial, held);
+    if least >= taking {
+        return;
+    }
+    // None that the others hold the kept ones out without.
+    for at in (0..held).rev() {
+        let mut fewer = trial.clone();
+        let list = (field.list_mut)(&mut fewer);
+        if sent.saturating_add(at) >= list.len() {
+            continue;
+        }
+        list.remove(sent.saturating_add(at));
+        if placed_kept(&fewer, held.saturating_sub(1)) <= least {
+            trial = fewer;
+            held = held.saturating_sub(1);
         }
     }
+    *out = trial;
 }
 
 /// Graph's [`keep_overflow`].
