@@ -725,7 +725,9 @@ pub fn graph_places(emails: &[Labeled], phones: &[Labeled], addresses: &[PostalA
 /// Returns the server's copy to compare it with: `fresh` as the server sent it, with those of the
 /// kept entries that still have no place. One that has a place now (the server let one go) is
 /// then a change to send, so that the server holds it from now on and it isn't taken for one the
-/// server deleted on the next read.
+/// server deleted on the next read. The merge takes it in only once that change is noted
+/// (#2857): with no room for the note, or in a folder that may only be read, the entries stay as
+/// they were here.
 fn keep_overflow(fresh: &mut Contact, old: &Contact, of: impl Fn(&Contact) -> Places) -> Contact {
     let server = fresh.clone();
     let places = of(old);

@@ -1022,3 +1022,91 @@ fn a_failed_new_contact_undone_waits_for_a_later_list_and_keeps_its_categories()
     assert_eq!(note.kind, ContactChangeKind::Delete);
     assert_eq!(note.base.as_ref().map(|b| b.categories.clone()), Some(vec!["Red category".to_string()]));
 }
+
+/// The sample mailbox with an Exchange server account whose server has Bo and Cy.
+fn ews_session() -> (Session, Id) {
+    let mut s = Session::at(crate::sample::mailbox(NOW, 0), NOW, 0);
+    let ews = json!({"url": "https://exchange.example.org/EWS/Exchange.asmx", "username": "ada"});
+    let account = run(&mut s, "account.add", json!({"email": EMAIL, "kind": "exchange", "ews": ews}))["id"].as_u64().unwrap();
+    assert!(s.mailbox.account(account).unwrap().contacts_in_ews());
+    run(&mut s, "sync.applyContacts", json!({"download": download(account, vec![person("c-bo", "Bo"), person("c-cy", "Cy")])}));
+    (s, account)
+}
+
+/// #2857: a number kept here that takes a place the server let go is a change to send. With no
+/// room in the queue to note it, or in a folder that may only be read, it isn't taken in: the
+/// number stays through every read (the one the server let go stays with it), and goes up once
+/// the change can be noted. Before, it was saved unnoted, and the next read took it for one the
+/// server deleted.
+#[test]
+fn a_number_whose_new_place_cant_be_noted_is_kept_not_lost() {
+    #[derive(Clone, Copy, Debug)]
+    enum Block {
+        FullQueue,
+        ReadOnly,
+    }
+    // v0.18.0: an Exchange server's second mobile number is placed as #2302 (after v0.18.0) has it,
+    // so that case is left out of this pick.
+    let cases: [(bool, &[&str], Block); 3] = [
+        // Graph holds one mobile number: a second one stays here.
+        (false, &["mobile", "mobile"], Block::FullQueue),
+        // An Exchange server holds two home numbers.
+        (true, &["home", "home", "home"], Block::FullQueue),
+        // One "other" number: a second has no place, and the folder may only be read.
+        (true, &["other", "other"], Block::ReadOnly),
+    ];
+    for (ews, labels, block) in cases {
+        let case = format!("{} {labels:?} {block:?}", if ews { "ews" } else { "graph" });
+        let (mut s, account) = if ews { ews_session() } else { session() };
+        let numbers: Vec<String> = (1..=labels.len()).map(|n| format!("+44 7700 90000{n}")).collect();
+        let shared = matches!(block, Block::ReadOnly);
+        // The server's copy of Bo (or of Di, in a team's folder) with `held` of the numbers.
+        let read = |s: &mut Session, held: &[usize], writable: bool, key: &str| {
+            let phones = held.iter().map(|&at| Labeled::new(labels[at], numbers[at].clone())).collect();
+            let list = if shared {
+                team(writable, vec![RemoteContact { change_key: key.into(), phones, ..person("c-di", "Di") }], account)
+            } else {
+                download(account, vec![RemoteContact { change_key: key.into(), phones, ..person("c-bo", "Bo") }, person("c-cy", "Cy")])
+            };
+            run(s, "sync.applyContacts", json!({"download": list}));
+        };
+        if shared {
+            read(&mut s, &[], true, "k0");
+        }
+        let id = called(&s, if shared { "Di" } else { "Bo" });
+        let phones = |s: &Session| s.mailbox.contact(id).unwrap().phones.iter().map(|p| p.value.clone()).collect::<Vec<_>>();
+        let edited: Vec<_> = labels.iter().zip(&numbers).map(|(label, value)| json!({"label": label, "value": value})).collect();
+        run(&mut s, "people.edit", json!({"id": id, "phones": edited}));
+        let op = upload(&mut s, account).ops.remove(0);
+        answer(&mut s, account, &op, ContactResult::Done, "");
+        // The server holds all but the last, which stays here with nothing to send.
+        let last = labels.len() - 1;
+        read(&mut s, &(0..last).collect::<Vec<_>>(), true, "k1");
+        assert_eq!(phones(&s), numbers, "{case}");
+        assert!(s.mailbox.contact_changes.is_empty(), "{case}");
+        // Nothing more can be noted.
+        match block {
+            Block::FullQueue => {
+                let filler = mailcraft_model::contact_sync::ContactChange { account, contact: 9_999_999, ..Default::default() };
+                s.mailbox.contact_changes = vec![filler; MAX_CONTACT_CHANGES];
+            }
+            Block::ReadOnly => read(&mut s, &(0..last).collect::<Vec<_>>(), false, "k1"),
+        }
+        // The server lets the first go: the last has a place now, but can't go up. Kept, read
+        // after read.
+        let dropped: Vec<usize> = (1..last).collect();
+        for _ in 0..2 {
+            read(&mut s, &dropped, false, "k2");
+            assert_eq!(phones(&s), numbers, "{case}");
+        }
+        // Room again (or a folder that may be changed): it takes the place and goes up.
+        if let Block::FullQueue = block {
+            s.mailbox.contact_changes.clear();
+        }
+        read(&mut s, &dropped, true, "k2");
+        assert_eq!(phones(&s), numbers.get(1..).unwrap(), "{case}");
+        assert_eq!(notes(&s), [(id, ContactChangeKind::Change, vec![ContactField::Phones])], "{case}");
+        let op = upload(&mut s, account).ops.remove(0);
+        assert!(op.values.phones.iter().any(|p| p.value == numbers[last]), "{case}: {:?}", op.values.phones);
+    }
+}
