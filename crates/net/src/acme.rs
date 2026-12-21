@@ -348,7 +348,7 @@ pub fn read_for_fuzzing(data: &[u8]) {
     if data.len() > 262144 {
         return;
     }
-    let account = Account { kind: AccountKind::Microsoft, email: "ada@example.org".into(), ..Default::default() };
+    let account = Account { kind: AccountKind::Microsoft, email: "ada@lumen.example".into(), ..Default::default() };
     let _ = email::read(data, "id", &account, "ca@example.org", 0);
     if let Ok(text) = std::str::from_utf8(data) {
         let _ = email::subject(text);
@@ -357,6 +357,7 @@ pub fn read_for_fuzzing(data: &[u8]) {
     if let Ok(v) = object(&Reply { body: data.to_owned(), ..Default::default() }) {
         let order =
             OrderInfo { url: String::new(), auth: String::new(), finalize: String::new(), identifier: json!({"type":"email","value":account.email}) };
+        let _ = email::candidates(&v, 0);
         let _ = order.status(&v);
         let _ = order.authorization(&v);
     }

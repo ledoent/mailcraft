@@ -63,11 +63,10 @@ pub(super) fn subject(raw: &str) -> Option<String> {
     // Skip complete words, including base64 padding immediately before the terminator.
     let mut rest = raw;
     while let Some((_, word)) = rest.split_once("=?") {
-        let (_, tail) = word.split_once("?=")?;
-        rest = tail;
         let (charset, encoded) = word.split_once('?')?;
         let (kind, content) = encoded.split_once('?')?;
-        let (content, _) = content.split_once("?=")?;
+        let (content, tail) = content.split_once("?=")?;
+        rest = tail;
         if kind.eq_ignore_ascii_case("B") && STANDARD.decode(content).is_err() {
             return None;
         }
@@ -187,6 +186,45 @@ impl Challenge {
         )
     }
 }
+fn check_read(status: u16) -> Result<()> {
+    match status {
+        200 => Ok(()),
+        429 => Err(RateLimit),
+        _ => Err(Graph),
+    }
+}
+
+// Graph lists newest first. Do not follow continuation URLs or choose a challenge
+// if a candidate could be hidden beyond the bounded page.
+pub(super) fn candidates(page: &Value, since: i64) -> Result<Vec<(&str, String)>> {
+    let items = page.get("value").and_then(Value::as_array).ok_or(Graph)?;
+    if items.len() > 25 {
+        return Err(Validation);
+    }
+    let mut last = now().saturating_add(60);
+    let mut found = Vec::new();
+    for item in items {
+        let received = iso_to_timestamp(field(item, "receivedDateTime")?, 0).ok_or(Graph)?;
+        if received > last {
+            return Err(Validation);
+        }
+        last = received;
+        if received < since {
+            continue;
+        }
+        let Some(part) = item.get("subject").and_then(Value::as_str).and_then(subject) else { continue };
+        let id = field(item, "id")?;
+        if id.len() > 512 || matches!(id, "." | "..") || found.iter().any(|(other, _)| *other == id) {
+            return Err(Validation);
+        }
+        found.push((id, part));
+    }
+    if last >= since && page.get("@odata.nextLink").is_some_and(|v| !v.is_null()) {
+        return Err(Validation);
+    }
+    Ok(found)
+}
+
 pub(super) fn verify(ca: &Client<'_>, account: &Account, access: &str, base: &str, challenge: &Value, since: i64) -> Result<()> {
     let from = field(challenge, "from")?;
     let second = field(challenge, "token")?;
@@ -198,18 +236,11 @@ pub(super) fn verify(ca: &Client<'_>, account: &Account, access: &str, base: &st
     for _ in 0..40 {
         ca.check()?;
         let list = enrollment_request(base, access, path, None).map_err(|_| Graph)?;
-        if list.status != 200 {
-            return Err(Graph);
-        }
+        check_read(list.status)?;
         let mut found = None;
-        for item in object(&list)?.get("value").and_then(Value::as_array).ok_or(Graph)?.iter().take(25) {
-            if !field(item, "subject").is_ok_and(|s| s.starts_with("ACME:") || subject(s).is_some())
-                || !iso_to_timestamp(field(item, "receivedDateTime")?, 0).is_some_and(|t| t >= since && t <= now().saturating_add(60))
-            {
-                continue;
-            }
-            let id = field(item, "id")?;
-            if id.len() > 512 || id == "." || id == ".." || !seen.insert(id.to_owned()) {
+        let page = object(&list)?;
+        for (id, part) in candidates(&page, since)? {
+            if !seen.insert(id.to_owned()) {
                 continue;
             }
             if seen.len() > 32 {
@@ -218,11 +249,12 @@ pub(super) fn verify(ca: &Client<'_>, account: &Account, access: &str, base: &st
             ca.check()?;
             let path = format!("/v1.0/me/messages/{}/$value", crate::http::encode(id));
             let mime = enrollment_request(base, access, &path, None).map_err(|_| Graph)?;
-            if mime.status == 200
-                && let Some(parsed) = read(&mime.body, id, account, from, since)
-                && found.replace(parsed).is_some()
-            {
-                return Err(Validation);
+            check_read(mime.status)?;
+            if let Some(parsed) = read(&mime.body, id, account, from, since) {
+                if parsed.part != part || found.is_some() {
+                    return Err(Validation);
+                }
+                found = Some(parsed);
             }
         }
         if let Some(reply) = found {
@@ -234,6 +266,7 @@ pub(super) fn verify(ca: &Client<'_>, account: &Account, access: &str, base: &st
             let sent = enrollment_request(base, access, "/v1.0/me/sendMail", Some(&mime)).map_err(|_| Uncertain)?;
             return match sent.status {
                 202 => Ok(()),
+                429 => Err(RateLimit),
                 400..=499 => Err(Rejected),
                 _ => Err(Uncertain),
             };

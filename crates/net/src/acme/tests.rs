@@ -186,7 +186,7 @@ fn ca(pem: String) -> FakeHttp {
 
 #[test]
 fn no_retry_after_send_or_replay() {
-    for (status, expected) in [(403, Rejected), (0, Uncertain), (503, Uncertain)] {
+    for (status, expected) in [(403, Rejected), (429, RateLimit), (0, Uncertain), (503, Uncertain)] {
         let server = ca(String::new());
         let graph = graph(status);
         let signer = owner();
@@ -274,10 +274,23 @@ fn enrollment_and_detached_verification() {
     let ca = ca(format!("-----BEGIN CERTIFICATE-----\n{lines}\n-----END CERTIFICATE-----\n"));
     let graph = graph(202);
     let issued = run(&ca.url("/dir"), &account(), "test", &csr, &owner(), &graph.url("/")).unwrap();
+    // Inspect the actual JWS payload that reached the authority.
+    let finalize = ca.request(9);
+    let jws: Value = serde_json::from_str(finalize.split_once("\r\n\r\n").unwrap().1).unwrap();
+    let payload: Value = serde_json::from_slice(&B64.decode(jws["payload"].as_str().unwrap()).unwrap()).unwrap();
+    assert_eq!(payload, json!({"csr":B64.encode(&csr)}));
+    check_signing_request(&decoded);
     let sent = graph.request(2);
     let mime = String::from_utf8(STANDARD.decode(sent.split_once("\r\n\r\n").unwrap().1).unwrap()).unwrap();
     assert!(mime.contains("To: verify@example.org\r\nIn-Reply-To: <abc@example.org>"));
-    assert!(mime.contains("-----BEGIN ACME RESPONSE-----\r\n"));
+    assert!(mime.contains(&format!("From: {ADDRESS}\r\n")));
+    assert!(mime.contains(&format!("Subject: Re: ACME: {PART}\r\n")));
+    let account_request = ca.request(3);
+    let jws: Value = serde_json::from_str(account_request.split_once("\r\n\r\n").unwrap().1).unwrap();
+    let header: Value = serde_json::from_slice(&B64.decode(jws["protected"].as_str().unwrap()).unwrap()).unwrap();
+    let thumb = hash(header["jwk"].to_string());
+    let expected = hash(format!("{PART}{SECOND}.{thumb}"));
+    assert_eq!(mime.split_once("\r\n\r\n").unwrap().1, format!("-----BEGIN ACME RESPONSE-----\r\n{expected}\r\n-----END ACME RESPONSE-----\r\n"));
     let chain = enrollment::chain_from_pem(&issued).unwrap();
     assert!(enrollment::validate(&chain, ADDRESS, &point, &smime::Anchors::new(Vec::<Vec<u8>>::new()), now()).is_none());
     assert!(enrollment::validate(&chain, "other@example.org", &point, &anchors, now()).is_none());
@@ -311,4 +324,78 @@ proptest::proptest! {
         let _=email::subject(&String::from_utf8_lossy(&data));
         let _=enrollment::chain_from_pem(&data);
     }
+}
+
+#[test]
+fn an_incomplete_or_inconsistent_inbox_never_prompts_or_sends() {
+    for (case, expected) in [
+        ("different subject", Validation),
+        ("incomplete page", Validation),
+        ("duplicate", Validation),
+        ("unreadable second candidate", Graph),
+        ("rate limited", RateLimit),
+    ] {
+        let server = ca(String::new());
+        let graph = FakeHttp::start(move |_, req| {
+            if req.starts_with("GET /v1.0/me/mailFolders/") {
+                let received = mailcraft_time::format_iso_utc(now());
+                let item = |id: &str| json!({"id":id, "subject":format!("ACME: {PART}"), "receivedDateTime":received});
+                let list = match case {
+                    "incomplete page" => json!({"value":[item("one")], "@odata.nextLink":"https://other.example/next"}),
+                    "different subject" => json!({"value":[item("one")]}),
+                    _ => json!({"value":[item("one"),item("two")]}),
+                };
+                return answer(200, "", &list.to_string());
+            }
+            if req.starts_with("GET /v1.0/me/messages/one/$value") {
+                let raw = if case == "different subject" { message().replace("AAECAwQF", "BAECAwQF") } else { message() };
+                return answer(200, "", &raw);
+            }
+            if req.starts_with("GET /v1.0/me/messages/two/$value") {
+                return match case {
+                    "rate limited" => answer(429, "", ""),
+                    "duplicate" => answer(200, "", &message()),
+                    _ => answer(503, "", ""),
+                };
+            }
+            answer(202, "", "")
+        });
+        let signer = owner();
+        let result = run(&server.url("/dir"), &account(), "test", b"csr", &signer, &graph.url("/"));
+        assert!(!signer.sent.get(), "asked for approval despite {case}");
+        assert_eq!(result, Err(expected), "{case}");
+        assert_eq!(server.asked(), 6, "no acknowledgment for {case}");
+    }
+}
+
+fn check_signing_request(csr: &x509_cert::request::CertReq) {
+    use x509_cert::ext::pkix::{KeyUsage, KeyUsages, SubjectAltName, name::GeneralName};
+    let attrs = &csr.info.attributes;
+    assert_eq!(attrs.len(), 1);
+    let attribute = attrs.iter().next().unwrap();
+    assert_eq!(attribute.oid.to_string(), "1.2.840.113549.1.9.14");
+    assert_eq!(attribute.values.len(), 1);
+    let extensions = attribute.values.iter().next().unwrap().decode_as::<x509_cert::ext::Extensions>().unwrap();
+    assert_eq!(extensions.len(), 2);
+    let ext = |oid| extensions.iter().find(|e| e.extn_id.to_string() == oid).unwrap();
+    let san = SubjectAltName::from_der(ext("2.5.29.17").extn_value.as_bytes()).unwrap();
+    assert!(matches!(san.0.as_slice(), [GeneralName::Rfc822Name(addr)] if addr.as_str() == ADDRESS));
+    let usage = KeyUsage::from_der(ext("2.5.29.15").extn_value.as_bytes()).unwrap();
+    assert_eq!(usage.0, KeyUsages::DigitalSignature);
+}
+
+#[test]
+fn fuzz_seeds_reach_the_verified_challenge_and_paged_inbox_paths() {
+    let raw = include_bytes!("../../../../fuzz/seeds/acme/challenge.eml");
+    let mut page: Value = serde_json::from_slice(include_bytes!("../../../../fuzz/seeds/acme/inbox.json")).unwrap();
+    let since = mailcraft_time::iso_to_timestamp("2020-12-05T09:08:55Z", 0).unwrap();
+    let candidate = email::read(raw, "id", &account(), FROM, since).unwrap();
+    assert_eq!(candidate.part, PART);
+    page["@odata.nextLink"] = json!("https://other.example/next");
+    let mut old = page["value"][0].clone();
+    old["receivedDateTime"] = json!("2020-12-05T09:08:54Z");
+    page["value"].as_array_mut().unwrap().push(old);
+    assert_eq!(email::candidates(&page, since).unwrap(), [("id", candidate.part)]);
+    page["value"].as_array_mut().unwrap().reverse();
+    assert_eq!(email::candidates(&page, since), Err(Validation));
 }

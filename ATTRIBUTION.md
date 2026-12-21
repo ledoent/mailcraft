@@ -105,6 +105,8 @@ Generated-in-code art is original and has no file to list: the UI icon set (`cra
 | `fuzz/seeds/keylock/symmetric.bin` | MailCraft contributors | made by `public_lock_tests::write_fuzz_seeds`: a symmetric lock of the recipient key | MIT OR Apache-2.0 | Fuzz seed (#2336); throwaway test keys that protect nothing |
 | `fuzz/seeds/keylock/recovery-signature.bin` | MailCraft contributors | made by `public_lock_tests::write_fuzz_seeds`: a recovery signature by the verifier of a fixed test seed | MIT OR Apache-2.0 | Fuzz seed (#2336); throwaway test keys that protect nothing |
 | `fuzz/seeds/keylock/recovery-verifier-and-signature.bin` | MailCraft contributors | made by `public_lock_tests::write_fuzz_seeds`: that verifier, then the signature | MIT OR Apache-2.0 | Fuzz seed (#2336); throwaway test keys that protect nothing |
+| `fuzz/seeds/acme/challenge.eml` | MailCraft contributors | Synthetic DKIM challenge from the ACME tests with a fixed date | MIT OR Apache-2.0 | Fuzz seed |
+| `fuzz/seeds/acme/inbox.json` | MailCraft contributors | Synthetic Graph response listing that challenge | MIT OR Apache-2.0 | Fuzz seed |
 | `fuzz/seeds/autoconfig/document.xml` | MailCraft contributors | an autoconfig document of our own, for an invented domain | MIT OR Apache-2.0 | Fuzz seed (#1112) |
 | `fuzz/seeds/smime/detached` | MailCraft contributors | the CMS of a detached signature as `detached.eml`'s, in DER | MIT OR Apache-2.0 | Fuzz seed (#30) |
 | `fuzz/seeds/smime/opaque-ber` | MailCraft contributors | the CMS of `opaque-ber.eml` | MIT OR Apache-2.0 | Fuzz seed (#30) |
