@@ -1834,6 +1834,12 @@ msgid "Always play"
 msgstr "ყოველთვის გაშვება"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Always sign"
+msgstr "ყოველთვის ხელმოწერა"
+
+#. interface
 #: crates/ui-egui/src/agent_gate.rs
 #, fuzzy
 msgid "An Agent Is Asking"
@@ -2796,6 +2802,12 @@ msgid "Automatic bulleted and numbered lists"
 msgstr "ავტომატური ბურთულიანი და დანომრილი სიები"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Automatic certificate enrollment"
+msgstr "სერტიფიკატის ავტომატური რეგისტრაცია"
+
+#. interface
 #: crates/ui-egui/src/auto_replies.rs
 #, fuzzy
 msgid "Automatic replies are being sent for {address}"
@@ -2926,6 +2938,12 @@ msgstr "ავტომატური დაყენება ამ სერ
 #, fuzzy
 msgid "Availability only: when you are free or busy"
 msgstr "მხოლოდ ხელმისაწვდომობა: როდის ხართ თავისუფალი ან დაკავებული"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Available for a primary Microsoft 365 mailbox on macOS."
+msgstr "ხელმისაწვდომია Microsoft 365-ის ძირითადი საფოსტო ყუთისთვის macOS-ზე."
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -3402,7 +3420,7 @@ msgid "Can't sign"
 msgstr "ხელმოწერა შეუძლებელია"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/enrollment.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Cancel"
 msgstr "გაუქმება"
@@ -3464,6 +3482,12 @@ msgstr "შესვლის გაუქმება"
 #, fuzzy
 msgid "Cancel This Meeting?"
 msgstr "გავაუქმო ეს შეხვედრა?"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Cancel import"
+msgstr "იმპორტის გაუქმება"
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -3638,6 +3662,24 @@ msgstr "ზეიმი"
 #, fuzzy
 msgid "Center"
 msgstr "ცენტრში გასწორება"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Certificate authority"
+msgstr "სერტიფიკატის გამცემი"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Certificate details"
+msgstr "სერტიფიკატის დეტალები"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Certificate verified against trusted mail authorities"
+msgstr "სერტიფიკატი შემოწმდა ფოსტის სანდო გამცემების მიხედვით"
 
 #. interface
 #: crates/ui-egui/src/address_book.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/security.rs
@@ -4253,7 +4295,7 @@ msgid "Clock"
 msgstr "საათი"
 
 #. android, interface, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/IncomingLayers.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/exchange.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/find_replace.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/meeting_dialogs/share.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/reminders.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/senders.rs crates/ui-egui/src/spelling_dialog.rs crates/ui-egui/src/symbol.rs crates/ui-egui/src/sync_panel.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/view_source.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/IncomingLayers.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/exchange.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/enrollment.rs crates/ui-egui/src/find_replace.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/meeting_dialogs/share.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/reminders.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/senders.rs crates/ui-egui/src/spelling_dialog.rs crates/ui-egui/src/symbol.rs crates/ui-egui/src/sync_panel.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/view_source.rs
 #, fuzzy
 msgid "Close"
 msgstr "დახურვა"
@@ -4457,10 +4499,22 @@ msgid "Confirm Servers"
 msgstr "სერვერების დადასტურება"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Confirm removal"
+msgstr "წაშლის დადასტურება"
+
+#. interface
 #: crates/ui-egui/src/unconfirmed.rs
 #, fuzzy
 msgid "Confirm servers"
 msgstr "სერვერების დადასტურება"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Confirm verification"
+msgstr "შემოწმების დადასტურება"
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/exchange.rs crates/ui-egui/src/calendar_view.rs
@@ -4479,6 +4533,12 @@ msgstr "კალენდრისა და კონტაქტების 
 #, fuzzy
 msgid "Connect Outlook's Favorites"
 msgstr "Outlook-ის რჩეულების დაკავშირება"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Connect and confirm this mailbox to enroll."
+msgstr "რეგისტრაციისთვის დაუკავშირდით ქსელს და დაადასტურეთ საფოსტო ყუთი."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -5525,6 +5585,12 @@ msgid "Deleting it takes it out of your calendar only. The organizer is not told
 msgstr "წაშლა მას მხოლოდ თქვენი კალენდრიდან ამოიღებს. ორგანიზატორი არ შეიტყობს, რომ არ მიხვალთ, სხვა მოწვეულებს კი შეხვედრა კვლავ ექნებათ. ორგანიზატორის განახლებამ შეიძლება ის დააბრუნოს. უარის თქმა, თუ ასე აირჩევთ, ორგანიზატორს შეატყობინებს."
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Delivery is uncertain. MailCraft will not resend this verification."
+msgstr "მიწოდება გაურკვეველია. MailCraft ამ დასტურს აღარ გაგზავნის."
+
+#. interface
 #: crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs
 #, fuzzy
 msgid "Department"
@@ -6536,6 +6602,12 @@ msgid "English (United States, built-in)"
 msgstr "ინგლისური (ამერიკის შეერთებული შტატები, ჩაშენებული)"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Enrollment stopped. The previous signing preference is unchanged."
+msgstr "რეგისტრაცია შეწყდა. ხელმოწერის პარამეტრი უცვლელია."
+
+#. interface
 #: crates/ui-egui/src/dav_password_ask.rs
 #, fuzzy
 msgid "Enter Password…"
@@ -6546,6 +6618,12 @@ msgstr "პაროლის შეყვანა…"
 #, fuzzy
 msgid "Enter a date and a time."
 msgstr "შეიყვანეთ თარიღი და დრო."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Enter the full SHA-256 fingerprint from an independent source. Trust applies to all mail accounts on this Mac."
+msgstr "შეიყვანეთ დამოუკიდებელი წყაროდან მიღებული SHA-256 ანაბეჭდი სრულად. ნდობა ვრცელდება ამ Mac-ის ყველა საფოსტო ანგარიშზე."
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -6804,6 +6882,12 @@ msgstr "კალენდრების ჯგუფის გაშლა ა
 #, fuzzy
 msgid "Expand or Collapse Folder"
 msgstr "საქაღალდის გაშლა ან აკეცვა"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Experimental S/MIME signing on macOS. Revocation is not checked."
+msgstr "საცდელი S/MIME ხელმოწერა macOS-ზე. გაუქმება არ მოწმდება."
 
 #. interface
 #: crates/ui-egui/src/security.rs
@@ -7769,6 +7853,12 @@ msgstr "მხარდაჭერის მიღება"
 #, fuzzy
 msgid "Get Task"
 msgstr "დავალების მიღება"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Get signing certificate"
+msgstr "ხელმოწერის სერტიფიკატის მიღება"
 
 #. interface
 #: crates/ui-egui/src/opening.rs
@@ -8745,6 +8835,12 @@ msgid "Import a certificate (.p12)…"
 msgstr "სერტიფიკატის იმპორტი (.p12)…"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Import a mail authority"
+msgstr "ფოსტის გამცემის იმპორტი"
+
+#. interface
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Import accounts from GNOME…"
@@ -9112,6 +9208,12 @@ msgstr "ჩემი ორგანიზაციის შიგნით"
 msgid "Inspect View"
 msgstr "ხედის შემოწმება"
 
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Inspect certificate"
+msgstr "სერტიფიკატის შემოწმება"
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -9213,6 +9315,12 @@ msgstr "დროშით მონიშნულია"
 #, fuzzy
 msgid "Issued by"
 msgstr "გამცემი"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Issued by {issuer} · Expires {date}"
+msgstr "გამცემი {issuer} · ვადა {date}"
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -9839,6 +9947,12 @@ msgstr "გასაღები შეიქმნა:"
 #, fuzzy
 msgid "Keychain"
 msgstr "Keychain"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Keychain could not load or save the signing identity or mail authorities."
+msgstr "გასაღებების საცავმა ვერ ჩატვირთა ან შეინახა ხელმომწერის ვინაობა ან ფოსტის გამცემები."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -10475,6 +10589,12 @@ msgstr "ოფლაინ შესანახი ფოსტა"
 #, fuzzy
 msgid "Mail to keep offline:"
 msgstr "ოფლაინ შესანახი ფოსტა:"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Mail trust or validity check failed"
+msgstr "ნდობის ან მოქმედების ვადის შემოწმება ვერ მოხერხდა"
 
 #. interface
 #: crates/ui-egui/src/server_sync.rs
@@ -11341,6 +11461,12 @@ msgstr ""
 msgid "Microsoft Application ID"
 msgstr "Microsoft-ის აპლიკაციის ID"
 
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Microsoft Graph refused the request. Sign in again and check mail permissions."
+msgstr "Microsoft Graph-მა უარყო მოთხოვნა. ხელახლა შედით და შეამოწმეთ ფოსტის უფლებები."
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt
 #, fuzzy
@@ -11976,6 +12102,12 @@ msgstr "ჩემი მისამართი ველშია „ვის
 #, fuzzy
 msgid "My address isn't in To"
 msgstr "ჩემი მისამართი ველში „ვის“ არ არის"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "My administrator confirmed RFC 8823 outbound DKIM coverage."
+msgstr "ადმინისტრატორმა დაადასტურა გამავალი ფოსტის DKIM დაფარვა RFC 8823-ის მიხედვით."
 
 #. interface
 #: crates/ui-egui/src/account_setup/help.rs
@@ -14839,6 +14971,12 @@ msgid "Paste Text Only"
 msgstr "მხოლოდ ტექსტის ჩასმა"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Paste one PEM certificate obtained separately from the enrollment service."
+msgstr "ჩასვით რეგისტრაციის სერვისისგან დამოუკიდებლად მიღებული ერთი PEM სერტიფიკატი."
+
+#. interface
 #: crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "Paste or write the signature's HTML"
@@ -15862,7 +16000,7 @@ msgid "Reminders Window"
 msgstr "შეხსენებების ფანჯარა"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AboutPages.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs crates/ui-egui/src/open_shared.rs crates/ui-egui/src/reading/remote.rs crates/ui-egui/src/security.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AboutPages.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/enrollment.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs crates/ui-egui/src/open_shared.rs crates/ui-egui/src/reading/remote.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Remove"
 msgstr "წაშლა"
@@ -16218,6 +16356,24 @@ msgstr "კატეგორიის სახელის შეცვლა 
 #, fuzzy
 msgid "Renaming a category on the server: {done} of {total} messages"
 msgstr "კატეგორიის სახელის შეცვლა სერვერზე: {done} / {total} წერილი"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Renew certificate"
+msgstr "სერტიფიკატის განახლება"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Renew the signing certificate for {account} in File › Options › Security."
+msgstr "განაახლეთ {account} ანგარიშის ხელმოწერის სერტიფიკატი მენიუში ფაილი › პარამეტრები › უსაფრთხოება."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Renewal due"
+msgstr "განახლების დროა"
 
 #. interface
 #: crates/ui-egui/src/lib.rs
@@ -16733,6 +16889,12 @@ msgstr ""
 #, fuzzy
 msgid "Run Rules Now"
 msgstr "წესების ახლავე გაშვება"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Run Send/Receive or sign in to Microsoft 365 first."
+msgstr "ჯერ გაუშვით გაგზავნა/მიღება ან შედით Microsoft 365-ში."
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -17601,6 +17763,12 @@ msgstr "გაიგზავნოს პასუხი?"
 #, fuzzy
 msgid "Send a response?"
 msgstr "გაიგზავნოს პასუხი?"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Send a single verification reply through Microsoft Graph to"
+msgstr "ერთი დამადასტურებელი პასუხის გაგზავნა Microsoft Graph-ით მისამართზე"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -20474,6 +20642,12 @@ msgid "The address of the calendar"
 msgstr "კალენდრის მისამართი"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The address, directory or authority response is unsupported."
+msgstr "მისამართი, კატალოგი ან გამცემის პასუხი მხარდაჭერილი არ არის."
+
+#. interface
 #: crates/ui-egui/src/approval.rs
 #, fuzzy
 msgid "The approval didn't go through."
@@ -20490,6 +20664,18 @@ msgstr "დანართის წინასწარი ნახვა ვ
 #, fuzzy
 msgid "The attachment preview timed out."
 msgstr "დანართის წინასწარი ნახვის დრო ამოიწურა."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The authority asked MailCraft to try again later."
+msgstr "გამცემმა MailCraft-ს მოგვიანებით ცდა სთხოვა."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The authority receives your primary email address and public keys. MailCraft checks recent Inbox subjects and reads possible challenges. You decide whether to reply."
+msgstr "გამცემი მიიღებს თქვენს ძირითად ელფოსტის მისამართსა და საჯარო გასაღებებს. MailCraft ამოწმებს ბოლო შემოსული წერილების თემებს და კითხულობს შესაძლო დასადასტურებელ მოთხოვნებს. პასუხს თქვენ წყვეტთ."
 
 #. interface
 #: crates/ui-egui/src/files.rs
@@ -20740,6 +20926,18 @@ msgid "The category was renamed on {n} message on the server"
 msgid_plural "The category was renamed on {n} messages on the server"
 msgstr[0] "სერვერზე კატეგორიის სახელი შეიცვალა {n} წერილში"
 msgstr[1] "სერვერზე კატეგორიის სახელი შეიცვალა {n} წერილში"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The certificate authority did not respond. No signing preference changed."
+msgstr "გამცემმა არ უპასუხა. ხელმოწერის პარამეტრი უცვლელია."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The certificate failed the address, key, date, signing purpose or trust check."
+msgstr "სერტიფიკატმა ვერ გაიარა მისამართის, გასაღების, თარიღის, ხელმოწერის დანიშნულების ან ნდობის შემოწმება."
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -22975,6 +23173,12 @@ msgid "This attachment is too large to preview."
 msgstr "ეს დანართი წინასწარ სანახავად ზედმეტად დიდია."
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "This authority requires a terms agreement that the pilot cannot accept."
+msgstr "გამცემი მოითხოვს პირობებზე თანხმობას, რასაც საცდელი ვერსია ვერ გასცემს."
+
+#. interface
 #: crates/ui-egui/src/opening.rs
 #, fuzzy
 msgid "This browser didn't let the page read its storage."
@@ -24297,6 +24501,12 @@ msgid "Trouble on that page? Sign in for mail only"
 msgstr "ამ გვერდზე პრობლემაა? შედით მხოლოდ ფოსტისთვის"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Trust for mail"
+msgstr "ნდობა ფოსტისთვის"
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "Trust this certificate for this account"
@@ -24313,6 +24523,18 @@ msgstr "ენდოთ ამ სერვერის სერტიფიკ
 #, fuzzy
 msgid "Trusted certificate (SHA-256 fingerprint):"
 msgstr "სანდო სერტიფიკატი (SHA-256 ანაბეჭდი):"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Trusted for mail"
+msgstr "სანდოა ფოსტისთვის"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Trusted mail authorities"
+msgstr "ფოსტის სანდო გამცემები"
 
 #. interface
 #: crates/ui-egui/src/reading/encrypted.rs
@@ -24808,6 +25030,12 @@ msgstr "ჩემი საკუთარი იდენტობის პრ
 msgid "Use my own working hours"
 msgstr "ჩემი სამუშაო საათების გამოყენება"
 
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Use signing certificate"
+msgstr "ხელმოწერის სერტიფიკატის გამოყენება"
+
 #. name
 #: crates/ui-egui/src/motion.rs crates/ui-egui/src/theme.rs
 #, fuzzy
@@ -24891,6 +25119,12 @@ msgstr "მოქმედი:"
 #, fuzzy
 msgid "Verdana"
 msgstr "Verdana"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Verification failed. Check that both mail routes sign all required RFC 8823 headers with DKIM."
+msgstr "შემოწმება ვერ მოხერხდა. შეამოწმეთ, რომ ფოსტის ორივე გზა DKIM-ით აწერს ხელს RFC 8823-ის ყველა აუცილებელ სათაურს."
 
 #. interface
 #: crates/ui-egui/src/security.rs
@@ -25016,6 +25250,12 @@ msgstr "ველოდებით, სანამ ჯერ სხვა წ�
 #, fuzzy
 msgid "Waiting for the approval stopped unexpectedly"
 msgstr "დამტკიცების მოლოდინი მოულოდნელად შეწყდა"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Waiting for the authority and a DKIM-verified challenge…"
+msgstr "გამცემისა და DKIM-ით შემოწმებული მოთხოვნის მოლოდინი…"
 
 #. interface
 #: crates/ui-egui/src/lib.rs

@@ -1829,6 +1829,12 @@ msgid "Always play"
 msgstr "始终播放"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Always sign"
+msgstr "始终签名"
+
+#. interface
 #: crates/ui-egui/src/agent_gate.rs
 #, fuzzy
 msgid "An Agent Is Asking"
@@ -2788,6 +2794,12 @@ msgid "Automatic bulleted and numbered lists"
 msgstr "自动项目符号和编号列表"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Automatic certificate enrollment"
+msgstr "自动注册证书"
+
+#. interface
 #: crates/ui-egui/src/auto_replies.rs
 #, fuzzy
 msgid "Automatic replies are being sent for {address}"
@@ -2918,6 +2930,12 @@ msgstr "自动设置无法登录此服务器。在服务器设置中键入其地
 #, fuzzy
 msgid "Availability only: when you are free or busy"
 msgstr "仅空闲/忙碌状态"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Available for a primary Microsoft 365 mailbox on macOS."
+msgstr "适用于 macOS 上的 Microsoft 365 主邮箱。"
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -3394,7 +3412,7 @@ msgid "Can't sign"
 msgstr "无法签名"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/enrollment.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Cancel"
 msgstr "取消"
@@ -3456,6 +3474,12 @@ msgstr "取消登录"
 #, fuzzy
 msgid "Cancel This Meeting?"
 msgstr "取消本次会议？"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Cancel import"
+msgstr "取消导入"
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -3630,6 +3654,24 @@ msgstr "庆祝"
 #, fuzzy
 msgid "Center"
 msgstr "居中"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Certificate authority"
+msgstr "证书颁发机构"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Certificate details"
+msgstr "证书详情"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Certificate verified against trusted mail authorities"
+msgstr "已通过受信任的邮件证书颁发机构验证证书"
 
 #. interface
 #: crates/ui-egui/src/address_book.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/security.rs
@@ -4245,7 +4287,7 @@ msgid "Clock"
 msgstr "时钟"
 
 #. android, interface, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/IncomingLayers.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/exchange.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/find_replace.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/meeting_dialogs/share.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/reminders.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/senders.rs crates/ui-egui/src/spelling_dialog.rs crates/ui-egui/src/symbol.rs crates/ui-egui/src/sync_panel.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/view_source.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/IncomingLayers.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/exchange.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/enrollment.rs crates/ui-egui/src/find_replace.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/meeting_dialogs/share.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/reminders.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/senders.rs crates/ui-egui/src/spelling_dialog.rs crates/ui-egui/src/symbol.rs crates/ui-egui/src/sync_panel.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/view_source.rs
 #, fuzzy
 msgid "Close"
 msgstr "关闭"
@@ -4449,10 +4491,22 @@ msgid "Confirm Servers"
 msgstr "确认服务器"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Confirm removal"
+msgstr "确认移除"
+
+#. interface
 #: crates/ui-egui/src/unconfirmed.rs
 #, fuzzy
 msgid "Confirm servers"
 msgstr "确认服务器"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Confirm verification"
+msgstr "确认验证"
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/exchange.rs crates/ui-egui/src/calendar_view.rs
@@ -4471,6 +4525,12 @@ msgstr "连接日历和联系人"
 #, fuzzy
 msgid "Connect Outlook's Favorites"
 msgstr "连接 Outlook 的收藏夹"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Connect and confirm this mailbox to enroll."
+msgstr "请连接并确认此邮箱以注册。"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -5517,6 +5577,12 @@ msgid "Deleting it takes it out of your calendar only. The organizer is not told
 msgstr "删除只会将会议从您的日历中移除，不会告知组织者您不参加，其他受邀者仍保留此会议。组织者的更新可能将其重新加入。如果您选择拒绝，可以通知组织者。"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Delivery is uncertain. MailCraft will not resend this verification."
+msgstr "无法确定是否送达。MailCraft 不会重发此次验证。"
+
+#. interface
 #: crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs
 #, fuzzy
 msgid "Department"
@@ -6525,6 +6591,12 @@ msgid "English (United States, built-in)"
 msgstr "英语（美国，内置）"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Enrollment stopped. The previous signing preference is unchanged."
+msgstr "注册已停止。原有签名设置未变。"
+
+#. interface
 #: crates/ui-egui/src/dav_password_ask.rs
 #, fuzzy
 msgid "Enter Password…"
@@ -6535,6 +6607,12 @@ msgstr "输入密码…"
 #, fuzzy
 msgid "Enter a date and a time."
 msgstr "请输入日期和时间。"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Enter the full SHA-256 fingerprint from an independent source. Trust applies to all mail accounts on this Mac."
+msgstr "请输入从独立来源获得的完整 SHA-256 指纹。信任设置适用于此 Mac 上的所有邮件账户。"
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -6787,6 +6865,12 @@ msgstr "展开或折叠日历组"
 #, fuzzy
 msgid "Expand or Collapse Folder"
 msgstr "展开或折叠文件夹"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Experimental S/MIME signing on macOS. Revocation is not checked."
+msgstr "macOS 上的实验性 S/MIME 签名。不检查吊销状态。"
 
 #. interface
 #: crates/ui-egui/src/security.rs
@@ -7748,6 +7832,12 @@ msgstr "获得支持"
 #, fuzzy
 msgid "Get Task"
 msgstr "获取任务"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Get signing certificate"
+msgstr "获取签名证书"
 
 #. interface
 #: crates/ui-egui/src/opening.rs
@@ -8722,6 +8812,12 @@ msgid "Import a certificate (.p12)…"
 msgstr "导入证书 (.p12)…"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Import a mail authority"
+msgstr "导入邮件证书颁发机构"
+
+#. interface
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Import accounts from GNOME…"
@@ -9088,6 +9184,12 @@ msgstr "在我的组织内部"
 msgid "Inspect View"
 msgstr "检查视图"
 
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Inspect certificate"
+msgstr "检查证书"
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -9189,6 +9291,12 @@ msgstr "已标记"
 #, fuzzy
 msgid "Issued by"
 msgstr "颁发者"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Issued by {issuer} · Expires {date}"
+msgstr "颁发者 {issuer} · 到期时间 {date}"
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -9814,6 +9922,12 @@ msgstr "密钥已创建："
 #, fuzzy
 msgid "Keychain"
 msgstr "钥匙串"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Keychain could not load or save the signing identity or mail authorities."
+msgstr "钥匙串无法载入或保存签名身份或邮件证书颁发机构。"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -10450,6 +10564,12 @@ msgstr "要保留以供离线使用的邮件"
 #, fuzzy
 msgid "Mail to keep offline:"
 msgstr "要保留以供离线使用的邮件："
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Mail trust or validity check failed"
+msgstr "邮件信任或有效性检查失败"
 
 #. interface
 #: crates/ui-egui/src/server_sync.rs
@@ -11314,6 +11434,12 @@ msgstr ""
 msgid "Microsoft Application ID"
 msgstr "Microsoft 应用程序 ID"
 
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Microsoft Graph refused the request. Sign in again and check mail permissions."
+msgstr "Microsoft Graph 拒绝了请求。请重新登录并检查邮件权限。"
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt
 #, fuzzy
@@ -11948,6 +12074,12 @@ msgstr "我的地址在“收件人”或“抄送”中"
 #, fuzzy
 msgid "My address isn't in To"
 msgstr "我的地址不在“收件人”中"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "My administrator confirmed RFC 8823 outbound DKIM coverage."
+msgstr "管理员已确认发件 DKIM 签名范围符合 RFC 8823。"
 
 #. interface
 #: crates/ui-egui/src/account_setup/help.rs
@@ -14808,6 +14940,12 @@ msgid "Paste Text Only"
 msgstr "仅粘贴文本"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Paste one PEM certificate obtained separately from the enrollment service."
+msgstr "请粘贴一份通过注册服务以外的独立渠道获得的 PEM 证书。"
+
+#. interface
 #: crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "Paste or write the signature's HTML"
@@ -15828,7 +15966,7 @@ msgid "Reminders Window"
 msgstr "提醒窗口"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AboutPages.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs crates/ui-egui/src/open_shared.rs crates/ui-egui/src/reading/remote.rs crates/ui-egui/src/security.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AboutPages.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/enrollment.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs crates/ui-egui/src/open_shared.rs crates/ui-egui/src/reading/remote.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Remove"
 msgstr "移除"
@@ -16184,6 +16322,24 @@ msgstr "正在服务器上重命名类别"
 #, fuzzy
 msgid "Renaming a category on the server: {done} of {total} messages"
 msgstr "正在服务器上重命名类别：{done}/{total} 封邮件"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Renew certificate"
+msgstr "续订证书"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Renew the signing certificate for {account} in File › Options › Security."
+msgstr "请在文件 › 选项 › 安全性中续订 {account} 的签名证书。"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Renewal due"
+msgstr "需要续订"
 
 #. interface
 #: crates/ui-egui/src/lib.rs
@@ -16699,6 +16855,12 @@ msgstr ""
 #, fuzzy
 msgid "Run Rules Now"
 msgstr "立即运行规则"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Run Send/Receive or sign in to Microsoft 365 first."
+msgstr "请先执行发送/接收或登录 Microsoft 365。"
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -17564,6 +17726,12 @@ msgstr "发送回复？"
 #, fuzzy
 msgid "Send a response?"
 msgstr "发送回复？"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Send a single verification reply through Microsoft Graph to"
+msgstr "通过 Microsoft Graph 发送一次验证回复至"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -20431,6 +20599,12 @@ msgid "The address of the calendar"
 msgstr "日历的地址"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The address, directory or authority response is unsupported."
+msgstr "不支持此地址、目录或颁发机构的响应。"
+
+#. interface
 #: crates/ui-egui/src/approval.rs
 #, fuzzy
 msgid "The approval didn't go through."
@@ -20447,6 +20621,18 @@ msgstr "无法打开附件预览。"
 #, fuzzy
 msgid "The attachment preview timed out."
 msgstr "附件预览超时。"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The authority asked MailCraft to try again later."
+msgstr "颁发机构要求 MailCraft 稍后重试。"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The authority receives your primary email address and public keys. MailCraft checks recent Inbox subjects and reads possible challenges. You decide whether to reply."
+msgstr "颁发机构将收到你的主邮件地址和公钥。MailCraft 会检查收件箱中最近邮件的主题并读取可能的验证请求。是否回复由你决定。"
 
 #. interface
 #: crates/ui-egui/src/files.rs
@@ -20695,6 +20881,18 @@ msgstr[0] "已在服务器上为 {n} 个日历项重命名类别"
 msgid "The category was renamed on {n} message on the server"
 msgid_plural "The category was renamed on {n} messages on the server"
 msgstr[0] "已在服务器上为 {n} 封邮件重命名类别"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The certificate authority did not respond. No signing preference changed."
+msgstr "证书颁发机构未响应。签名设置未变。"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The certificate failed the address, key, date, signing purpose or trust check."
+msgstr "证书未通过地址、密钥、日期、签名用途或信任检查。"
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -22922,6 +23120,12 @@ msgid "This attachment is too large to preview."
 msgstr "此附件过大，无法预览。"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "This authority requires a terms agreement that the pilot cannot accept."
+msgstr "此颁发机构要求同意试用版无法接受的条款。"
+
+#. interface
 #: crates/ui-egui/src/opening.rs
 #, fuzzy
 msgid "This browser didn't let the page read its storage."
@@ -24234,6 +24438,12 @@ msgid "Trouble on that page? Sign in for mail only"
 msgstr "该页面出现问题？仅登录邮件"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Trust for mail"
+msgstr "信任此机构用于邮件"
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "Trust this certificate for this account"
@@ -24250,6 +24460,18 @@ msgstr "信任该服务器的证书吗？"
 #, fuzzy
 msgid "Trusted certificate (SHA-256 fingerprint):"
 msgstr "可信证书（SHA-256 指纹）："
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Trusted for mail"
+msgstr "已信任此机构用于邮件"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Trusted mail authorities"
+msgstr "受信任的邮件证书颁发机构"
 
 #. interface
 #: crates/ui-egui/src/reading/encrypted.rs
@@ -24740,6 +24962,12 @@ msgstr "使用我自己的身份提供程序"
 msgid "Use my own working hours"
 msgstr "使用我自己的工作时间"
 
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Use signing certificate"
+msgstr "使用签名证书"
+
 #. name
 #: crates/ui-egui/src/motion.rs crates/ui-egui/src/theme.rs
 #, fuzzy
@@ -24823,6 +25051,12 @@ msgstr "有效："
 #, fuzzy
 msgid "Verdana"
 msgstr "Verdana"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Verification failed. Check that both mail routes sign all required RFC 8823 headers with DKIM."
+msgstr "验证失败。请检查两条邮件路由是否都使用 DKIM 对 RFC 8823 要求的所有邮件头签名。"
 
 #. interface
 #: crates/ui-egui/src/security.rs
@@ -24948,6 +25182,12 @@ msgstr "正在等待先打开另一封邮件…"
 #, fuzzy
 msgid "Waiting for the approval stopped unexpectedly"
 msgstr "等待审批的过程意外停止"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Waiting for the authority and a DKIM-verified challenge…"
+msgstr "正在等待颁发机构和通过 DKIM 验证的请求…"
 
 #. interface
 #: crates/ui-egui/src/lib.rs
