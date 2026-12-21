@@ -33,6 +33,7 @@ mod cert;
 mod chain;
 mod decrypt;
 mod encrypt;
+pub mod enrollment;
 pub mod import;
 pub mod pkcs12;
 mod sign;

@@ -44,6 +44,9 @@ pub struct SigningChoice {
 /// The host's side of signing ([`crate::Services::signing`]): finding the owner's keys, and the
 /// PIN of a smartcard that wants one.
 pub trait SigningHost: Send + Sync {
+    fn enrollment(&self) -> Option<&dyn crate::enrollment::Enrollment> {
+        None
+    }
     /// The owner's keys that can sign mail now, found on a thread of the host's own; why there
     /// are none when they can't be looked for.
     fn keys(&self) -> Receiver<Result<Vec<SigningChoice>, String>>;
@@ -59,6 +62,7 @@ pub trait SigningHost: Send + Sync {
 /// The Digital Signatures dialog of one account.
 pub struct DigitalSignatures {
     pub account: Id,
+    pub(crate) enrollment: Option<crate::enrollment::Panel>,
     keys: Option<Result<Vec<SigningChoice>, String>>,
     waiting: Option<Receiver<Result<Vec<SigningChoice>, String>>>,
     chosen: Option<SigningKey>,
@@ -82,6 +86,7 @@ impl DigitalSignatures {
         let waiting = app.services.signing.as_ref().map(|host| host.keys());
         let keys = if waiting.is_some() { None } else { Some(Err(tl!("Digital signatures are made by the desktop program.").to_string())) };
         Some(DigitalSignatures {
+            enrollment: None,
             account,
             keys,
             waiting,
@@ -98,6 +103,16 @@ impl DigitalSignatures {
         // Another mailbox took the place of the one it was opened in: nothing of it is set there.
         if app.session.openings() != self.opening || app.session.mailbox.account(self.account).is_none() {
             return true;
+        }
+        if let Some(panel) = &mut self.enrollment {
+            if app.driven {
+                return false;
+            }
+            return panel.show(app, ui, self.account);
+        }
+        if crate::enrollment::button(app, ui, self.account) {
+            self.enrollment = Some(crate::enrollment::Panel::new(app, self.account));
+            return false;
         }
         let t = Tokens::get(ui.ctx());
         if let Some(rx) = &self.waiting {

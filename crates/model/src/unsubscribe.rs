@@ -104,6 +104,11 @@ fn dkim_tag(value: &str, name: &str) -> Option<String> {
 /// with the same `d=` can't borrow its pass. A DMARC pass alone, which may rest on SPF, or a
 /// signature that leaves the headers out, is not enough: anybody could have added them.
 pub fn signed_for_one_click(account: Option<&Account>, m: &Message) -> bool {
+    signed_headers(account, m, None, &["list-unsubscribe", "list-unsubscribe-post"])
+}
+
+/// Require one signature identified by a trusted pass to cover the entire set.
+pub fn signed_headers(account: Option<&Account>, m: &Message, required_domain: Option<&str>, fields: &[&str]) -> bool {
     let passed = crate::auth_results::dkim_passed(account, m);
     if passed.is_empty() {
         return false;
@@ -118,6 +123,9 @@ pub fn signed_for_one_click(account: Option<&Account>, m: &Message) -> bool {
         })
         .collect();
     passed.iter().any(|(domain, start)| {
+        if required_domain.is_some_and(|d| !domain.eq_ignore_ascii_case(d)) {
+            return false;
+        }
         let start = start.as_deref().map(|b| b.chars().filter(|c| !c.is_whitespace()).collect::<String>());
         if start.as_ref().is_some_and(|b| b.chars().count() < MIN_HEADER_B) {
             return false;
@@ -127,7 +135,7 @@ pub fn signed_for_one_click(account: Option<&Account>, m: &Message) -> bool {
             .filter(|(by, b, _)| by.as_ref() == Some(domain) && start.as_ref().is_none_or(|start| b.starts_with(start.as_str())))
             .map(|(_, _, signed)| signed)
             .collect();
-        matches!(named[..], [signed] if ["list-unsubscribe", "list-unsubscribe-post"].iter().all(|wanted| signed.iter().any(|s| s == wanted)))
+        matches!(named[..], [signed] if fields.iter().all(|wanted| signed.iter().any(|s| s == wanted)))
     })
 }
 

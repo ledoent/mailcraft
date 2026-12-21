@@ -691,6 +691,7 @@ fn dim(ui: &mut Ui, text: &str, t: &Tokens) {
 /// File › Options › Security.
 pub(crate) fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
     ui.label(RichText::new(tl!("Digital signatures and encryption")).font(semibold(13.5)).color(t.text));
+    crate::enrollment::options(app, ui);
     own_keys(app, ui, t);
     public_keys(app, ui, t);
 }

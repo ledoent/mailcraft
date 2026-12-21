@@ -25,6 +25,8 @@
 pub const AVAILABLE: bool = false;
 
 #[cfg(not(target_arch = "wasm32"))]
+pub mod acme;
+#[cfg(not(target_arch = "wasm32"))]
 mod anchors;
 #[cfg(any(target_os = "linux", target_os = "freebsd"))]
 mod anchors_nss;

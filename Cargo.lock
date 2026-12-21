@@ -3921,6 +3921,7 @@ name = "mailcraft-net"
 version = "0.18.0"
 dependencies = [
  "cryptoki",
+ "der 0.8.3",
  "flate2",
  "log",
  "mailcraft-charset",
@@ -3931,7 +3932,9 @@ dependencies = [
  "mailcraft-model",
  "mailcraft-names",
  "mailcraft-proto",
+ "mailcraft-smime",
  "mailcraft-time",
+ "p256 0.14.0",
  "proptest",
  "quick-xml 0.42.0",
  "rcgen",
@@ -3941,6 +3944,7 @@ dependencies = [
  "schannel",
  "serde_json",
  "thiserror 2.0.21",
+ "x509-cert",
 ]
 
 [[package]]
@@ -4083,6 +4087,7 @@ dependencies = [
  "mailcraft-net",
  "mailcraft-print",
  "mailcraft-pst",
+ "mailcraft-smime",
  "mailcraft-spell",
  "mailcraft-time",
  "resvg 0.45.1",

@@ -61,6 +61,10 @@ name = "standin"
 required-features = ["stand-in"]
 
 [dev-dependencies]
+mailcraft-smime = { workspace = true }
+p256 = { workspace = true }
+der = { workspace = true }
+x509-cert = { workspace = true }
 proptest = { workspace = true }
 # A strict in-process calendar server for the runner's tests.
 mailcraft-dav = { workspace = true, features = ["stand-in"] }

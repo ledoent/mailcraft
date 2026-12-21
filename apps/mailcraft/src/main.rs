@@ -88,6 +88,8 @@ mod gnome_accounts;
 mod encrypting;
 #[cfg(test)]
 mod encrypting_tests;
+#[cfg(target_os = "macos")]
+mod enrollment;
 #[cfg_attr(not(test), expect(dead_code, reason = "#30 part 5 signs through it"))]
 mod gpg_agent;
 #[cfg(test)]
@@ -2018,6 +2020,7 @@ fn main() -> eframe::Result {
             let reading = progress.clone();
             // The certification authorities this computer trusts, for checking Digital
             // signatures (#30): read from the system's store while the mailbox is read.
+            #[cfg(not(target_os = "macos"))]
             let anchors = trust_anchors();
             let wake = cc.egui_ctx.clone();
             let arriving = launch::start(move || launch::first_mailbox(sample, mailbox_path, &reading), move || wake.request_repaint());
@@ -2056,7 +2059,14 @@ fn main() -> eframe::Result {
                 services.claim_mailbox =
                     claimer.map(|c| Box::new(move |path: &std::path::Path| c.claim(path)) as Box<dyn Fn(&std::path::Path) -> bool>);
                 let mut app = MailApp::new(session, services);
-                app.trust_anchors_arriving = Some(anchors);
+                #[cfg(not(target_os = "macos"))]
+                {
+                    app.trust_anchors_arriving = Some(anchors);
+                }
+                #[cfg(target_os = "macos")]
+                if !sample {
+                    mailcraft_ui_egui::enrollment::load(&mut app);
+                }
                 // Nowhere to keep the mailbox (the sample, a run without preferences): don't try.
                 app.autosave = kept;
                 if let Some(path) = &app.session.path {
@@ -2166,6 +2176,7 @@ fn main() -> eframe::Result {
 /// answer comes on the channel, and the window takes it when it comes, never waiting. A read
 /// that finds none, or stops on a panic, is tried once more a little later; a panic is a store
 /// that couldn't be read, said as that.
+#[cfg(not(target_os = "macos"))]
 fn trust_anchors() -> std::sync::mpsc::Receiver<Vec<Vec<u8>>> {
     let (tx, rx) = std::sync::mpsc::channel();
     let read = move || {

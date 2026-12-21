@@ -193,7 +193,7 @@ the first people MailCraft is for. Each is a shortfall in [`docs/gaps.md`](docs/
    people outside the organisation who would see each other's addresses) and Report Phishing;
    the warnings about a sender when reading came with #508 (gap 17).
 6. The rest of Snooze, whose first part (the commands `mail.snooze`, `mail.unsnooze` and `mail.returnDue`, no menu or dialog yet) is in 0.13.0 (gap 17).
-7. Signed and encrypted mail with S/MIME and OpenPGP: signatures are checked where a message is read, mail can be signed and encrypted when it is sent, and encrypted mail is opened; what remains is in gap 16 ([#30](https://github.com/UCSLabs/mailcraft/issues/30)).
+7. Signed and encrypted mail with S/MIME and OpenPGP: signatures are checked where a message is read, mail can be signed and encrypted when it is sent, and encrypted mail is opened; an experimental macOS pilot can obtain and renew a signing certificate for Microsoft 365 through ACME. Remaining limitations are in gap 16 ([#30](https://github.com/UCSLabs/mailcraft/issues/30)).
 8. New mail the moment it arrives on IMAP accounts (IDLE), not at the next run (gap 2): done for the Inbox of accounts whose server offers IDLE (#276).
 9. Calendars and contacts beyond Microsoft (CalDAV, CardDAV, subscribed calendars) and Google
    accounts (gaps 3, 5); with the Google account, Google Keep's notes ([#232](https://github.com/UCSLabs/mailcraft/issues/232), [#233](https://github.com/UCSLabs/mailcraft/issues/233)).

@@ -160,6 +160,7 @@ mod drag_pointer_tests;
 pub mod encryption;
 #[cfg(test)]
 mod encryption_tests;
+pub mod enrollment;
 pub mod ews_calendar;
 mod ews_folder_look;
 #[cfg(test)]
@@ -2076,6 +2077,7 @@ pub struct MailApp {
     pub(crate) row_checks_wanted: bool,
     /// The owner's own keys and the work on them under way (#30, File › Options › Security).
     pub(crate) security: security::State,
+    enrollment: enrollment::State,
     /// What Encrypt will do to the message being written, worked out for the lines and keys it
     /// was (`encryption::shown`): the keys aren't read again every frame.
     pub(crate) encryption_shown: Option<(u64, mailcraft_engine::cmd::encrypting::Will)>,
@@ -2602,6 +2604,7 @@ impl MailApp {
             row_checks_left: 1,
             row_checks_wanted: false,
             security: security::State::default(),
+            enrollment: enrollment::State::default(),
             encryption_shown: None,
             ui: UiState::default(),
             spelling_ignored: Default::default(),
@@ -6780,6 +6783,7 @@ impl MailApp {
             // A full batch: more may be waiting, and nothing else may bring another frame.
             ctx.request_repaint();
         }
+        enrollment::tick(self, ctx);
         security::tick(self, ctx.input(|i| i.viewport().focused.unwrap_or(true)));
         self.data_removal_tick();
         if !self.data_removed {

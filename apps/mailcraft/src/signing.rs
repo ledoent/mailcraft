@@ -114,6 +114,10 @@ impl Host {
 }
 
 impl SigningHost for Host {
+    #[cfg(target_os = "macos")]
+    fn enrollment(&self) -> Option<&dyn mailcraft_ui_egui::enrollment::Enrollment> {
+        Some(self)
+    }
     fn keys(&self) -> Receiver<Result<Vec<SigningChoice>, String>> {
         let (tx, rx) = std::sync::mpsc::channel();
         let spawned = std::thread::Builder::new().name("signing keys".into()).spawn(move || {
@@ -436,7 +440,14 @@ fn smime(host: &Host, entity: &[u8], key: &SigningKey, now: i64) -> Result<(Vec<
     let (scheme, algorithm, cms_scheme, cms_digest) = smime_scheme(found.certificate.key).ok_or("its key isn't one that signs mail")?;
     // The authorities between the certificate and its root go with it (RFC 8551 §2.4.1), so that
     // a recipient who trusts only the root can check it.
-    let chain = key_holders::certificate::chain(&found.certificate.der, &authorities(), mailcraft_smime::MAX_CHAIN);
+    let pool = authorities();
+    #[cfg(target_os = "macos")]
+    let pool = {
+        let mut saved = crate::enrollment::intermediates(&found.certificate.der);
+        saved.extend(pool);
+        saved
+    };
+    let chain = key_holders::certificate::chain(&found.certificate.der, &pool, mailcraft_smime::MAX_CHAIN);
     let request = mailcraft_smime::SignRequest {
         content: entity,
         certificate: &found.certificate.der,

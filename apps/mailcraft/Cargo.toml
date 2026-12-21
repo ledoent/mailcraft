@@ -84,6 +84,8 @@ sha2 = { workspace = true }
 winresource = "0.1.34"
 
 [target.'cfg(target_os = "macos")'.dependencies]
+p256 = { workspace = true }
+sha2 = { workspace = true }
 # Finder double-click, Open With, Dock drops and `open -a MailCraft note.eml` arrive as a
 # kAEOpenDocuments Apple event, which winit 0.30 doesn't handle. This audited crate (also used by
 # WordCraft, PdfCraft and PhotoCraft) registers the handler (Objective-C interop needs unsafe,

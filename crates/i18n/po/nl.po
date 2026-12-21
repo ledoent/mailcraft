@@ -1794,6 +1794,12 @@ msgid "Always play"
 msgstr "Altijd afspelen"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Always sign"
+msgstr "Altijd ondertekenen"
+
+#. interface
 #: crates/ui-egui/src/agent_gate.rs
 #, fuzzy
 msgid "An Agent Is Asking"
@@ -2716,6 +2722,12 @@ msgid "Automatic bulleted and numbered lists"
 msgstr "Automatische lijsten met opsommingstekens en nummering"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Automatic certificate enrollment"
+msgstr "Automatisch certificaat aanvragen"
+
+#. interface
 #: crates/ui-egui/src/auto_replies.rs
 #, fuzzy
 msgid "Automatic replies are being sent for {address}"
@@ -2845,6 +2857,12 @@ msgstr "Automatische instelling kan zich niet aanmelden bij deze server. Typ het
 #, fuzzy
 msgid "Availability only: when you are free or busy"
 msgstr "Alleen beschikbaarheid: wanneer u vrij of bezet bent"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Available for a primary Microsoft 365 mailbox on macOS."
+msgstr "Beschikbaar voor een primair Microsoft 365-postvak op macOS."
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -3310,7 +3328,7 @@ msgid "Can't sign"
 msgstr "Kan niet ondertekenen"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/enrollment.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Cancel"
 msgstr "Annuleren"
@@ -3367,6 +3385,12 @@ msgstr "Aanmelden annuleren"
 #, fuzzy
 msgid "Cancel This Meeting?"
 msgstr "Deze vergadering annuleren?"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Cancel import"
+msgstr "Importeren annuleren"
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -3540,6 +3564,24 @@ msgstr "Vieren"
 #, fuzzy
 msgid "Center"
 msgstr "Centreren"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Certificate authority"
+msgstr "Certificeringsinstantie"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Certificate details"
+msgstr "Certificaatgegevens"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Certificate verified against trusted mail authorities"
+msgstr "Certificaat gecontroleerd met vertrouwde e-mailinstanties"
 
 #. interface
 #: crates/ui-egui/src/address_book.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/security.rs
@@ -4135,7 +4177,7 @@ msgid "Clock"
 msgstr "Klok"
 
 #. android, interface, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/IncomingLayers.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/exchange.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/find_replace.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/meeting_dialogs/share.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/reminders.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/senders.rs crates/ui-egui/src/spelling_dialog.rs crates/ui-egui/src/symbol.rs crates/ui-egui/src/sync_panel.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/view_source.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/IncomingLayers.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/exchange.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/enrollment.rs crates/ui-egui/src/find_replace.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/meeting_dialogs/share.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/reminders.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/senders.rs crates/ui-egui/src/spelling_dialog.rs crates/ui-egui/src/symbol.rs crates/ui-egui/src/sync_panel.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/view_source.rs
 msgid "Close"
 msgstr "Sluiten"
 
@@ -4328,10 +4370,22 @@ msgid "Confirm Servers"
 msgstr "Servers bevestigen"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Confirm removal"
+msgstr "Verwijdering bevestigen"
+
+#. interface
 #: crates/ui-egui/src/unconfirmed.rs
 #, fuzzy
 msgid "Confirm servers"
 msgstr "Servers bevestigen"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Confirm verification"
+msgstr "Verificatie bevestigen"
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/exchange.rs crates/ui-egui/src/calendar_view.rs
@@ -4349,6 +4403,12 @@ msgstr "Agenda en contactpersonen verbinden"
 #, fuzzy
 msgid "Connect Outlook's Favorites"
 msgstr "Favorieten van Outlook verbinden"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Connect and confirm this mailbox to enroll."
+msgstr "Maak verbinding en bevestig dit postvak om een certificaat aan te vragen."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -5358,6 +5418,12 @@ msgid "Deleting it takes it out of your calendar only. The organizer is not told
 msgstr "Als u dit verwijdert, verdwijnt het alleen uit uw agenda. De organisator wordt niet meegedeeld dat u niet komt, en de andere genodigden houden de vergadering. Een update van de organisator kan het terugzetten. Als u het afwijst, wordt de organisator geïnformeerd, als u daarvoor kiest."
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Delivery is uncertain. MailCraft will not resend this verification."
+msgstr "Bezorging onzeker. MailCraft verstuurt deze verificatie niet opnieuw."
+
+#. interface
 #: crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs
 #, fuzzy
 msgid "Department"
@@ -6330,6 +6396,12 @@ msgid "English (United States, built-in)"
 msgstr "Engels (Verenigde Staten, ingebouwd)"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Enrollment stopped. The previous signing preference is unchanged."
+msgstr "Aanvraag gestopt. De bestaande ondertekeningsvoorkeur blijft behouden."
+
+#. interface
 #: crates/ui-egui/src/dav_password_ask.rs
 #, fuzzy
 msgid "Enter Password…"
@@ -6340,6 +6412,12 @@ msgstr "Wachtwoord invoeren…"
 #, fuzzy
 msgid "Enter a date and a time."
 msgstr "Voer een datum en een tijd in."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Enter the full SHA-256 fingerprint from an independent source. Trust applies to all mail accounts on this Mac."
+msgstr "Voer de volledige SHA-256-vingerafdruk uit een onafhankelijke bron in. Vertrouwen geldt voor alle e-mailaccounts op deze Mac."
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -6594,6 +6672,12 @@ msgstr "Agendagroep uitvouwen of samenvouwen"
 #: crates/ui-egui/src/lib.rs
 msgid "Expand or Collapse Folder"
 msgstr "Map uitvouwen of samenvouwen"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Experimental S/MIME signing on macOS. Revocation is not checked."
+msgstr "Experimentele S/MIME-ondertekening op macOS. Intrekking wordt niet gecontroleerd."
 
 #. interface
 #: crates/ui-egui/src/security.rs
@@ -7504,6 +7588,12 @@ msgstr "Ondersteuning krijgen"
 #: crates/engine/src/cmd/tasks.rs
 msgid "Get Task"
 msgstr "Taak ophalen"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Get signing certificate"
+msgstr "Ondertekeningscertificaat aanvragen"
 
 #. interface
 #: crates/ui-egui/src/opening.rs
@@ -8453,6 +8543,12 @@ msgid "Import a certificate (.p12)…"
 msgstr "Een certificaat (.p12) importeren…"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Import a mail authority"
+msgstr "E-mailinstantie importeren"
+
+#. interface
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Import accounts from GNOME…"
@@ -8812,6 +8908,12 @@ msgstr "Binnen mijn organisatie"
 msgid "Inspect View"
 msgstr "Weergave inspecteren"
 
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Inspect certificate"
+msgstr "Certificaat bekijken"
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 msgid "Install Updates Automatically"
@@ -8909,6 +9011,12 @@ msgstr "Is gemarkeerd"
 #, fuzzy
 msgid "Issued by"
 msgstr "Uitgegeven door"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Issued by {issuer} · Expires {date}"
+msgstr "Uitgegeven door {issuer} · Verloopt op {date}"
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -9529,6 +9637,12 @@ msgid "Keychain"
 msgstr "Sleutelhanger"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Keychain could not load or save the signing identity or mail authorities."
+msgstr "Sleutelhanger kon de ondertekeningsidentiteit of e-mailinstanties niet laden of opslaan."
+
+#. interface
 #: crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Label"
@@ -10145,6 +10259,12 @@ msgstr "E-mail om offline te bewaren"
 #, fuzzy
 msgid "Mail to keep offline:"
 msgstr "E-mail om offline te bewaren:"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Mail trust or validity check failed"
+msgstr "Controle op vertrouwen of geldigheid mislukt"
 
 #. interface
 #: crates/ui-egui/src/server_sync.rs
@@ -10986,6 +11106,12 @@ msgstr ""
 msgid "Microsoft Application ID"
 msgstr "Toepassings-id van Microsoft"
 
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Microsoft Graph refused the request. Sign in again and check mail permissions."
+msgstr "Microsoft Graph heeft het verzoek geweigerd. Meld u opnieuw aan en controleer de e-mailmachtigingen."
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt
 #, fuzzy
@@ -11605,6 +11731,12 @@ msgstr "Mijn adres staat in Aan of CC"
 #, fuzzy
 msgid "My address isn't in To"
 msgstr "Mijn adres staat niet in Aan"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "My administrator confirmed RFC 8823 outbound DKIM coverage."
+msgstr "Mijn beheerder heeft uitgaande DKIM-dekking volgens RFC 8823 bevestigd."
 
 #. interface
 #: crates/ui-egui/src/account_setup/help.rs
@@ -14412,6 +14544,12 @@ msgid "Paste Text Only"
 msgstr "Alleen tekst plakken"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Paste one PEM certificate obtained separately from the enrollment service."
+msgstr "Plak één PEM-certificaat dat u buiten de aanvraagdienst om hebt verkregen."
+
+#. interface
 #: crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "Paste or write the signature's HTML"
@@ -15400,7 +15538,7 @@ msgid "Reminders Window"
 msgstr "Herinneringenvenster"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AboutPages.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs crates/ui-egui/src/open_shared.rs crates/ui-egui/src/reading/remote.rs crates/ui-egui/src/security.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AboutPages.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/enrollment.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs crates/ui-egui/src/open_shared.rs crates/ui-egui/src/reading/remote.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Remove"
 msgstr "Verwijderen"
@@ -15742,6 +15880,24 @@ msgstr "Categorie wordt hernoemd op de server"
 #, fuzzy
 msgid "Renaming a category on the server: {done} of {total} messages"
 msgstr "Categorie wordt hernoemd op de server: {done} van {total} berichten"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Renew certificate"
+msgstr "Certificaat vernieuwen"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Renew the signing certificate for {account} in File › Options › Security."
+msgstr "Vernieuw het ondertekeningscertificaat voor {account} via Bestand › Opties › Beveiliging."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Renewal due"
+msgstr "Vernieuwing nodig"
 
 #. interface
 #: crates/ui-egui/src/lib.rs
@@ -16230,6 +16386,12 @@ msgstr ""
 #: crates/engine/src/cmd/rules.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/nav.rs crates/ui-egui/src/ribbon.rs
 msgid "Run Rules Now"
 msgstr "Regels nu uitvoeren"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Run Send/Receive or sign in to Microsoft 365 first."
+msgstr "Voer eerst Verzenden/ontvangen uit of meld u aan bij Microsoft 365."
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -17063,6 +17225,12 @@ msgstr "Een antwoord verzenden?"
 #, fuzzy
 msgid "Send a response?"
 msgstr "Een antwoord verzenden?"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Send a single verification reply through Microsoft Graph to"
+msgstr "Eenmalig verificatieantwoord via Microsoft Graph sturen naar"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -19878,6 +20046,12 @@ msgid "The address of the calendar"
 msgstr "Het adres van de agenda"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The address, directory or authority response is unsupported."
+msgstr "Het adres, de directory of het antwoord van de instantie wordt niet ondersteund."
+
+#. interface
 #: crates/ui-egui/src/approval.rs
 #, fuzzy
 msgid "The approval didn't go through."
@@ -19894,6 +20068,18 @@ msgstr "Het voorbeeld van de bijlage kon niet worden geopend."
 #, fuzzy
 msgid "The attachment preview timed out."
 msgstr "Het voorbeeld van de bijlage is verlopen."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The authority asked MailCraft to try again later."
+msgstr "De instantie vroeg MailCraft het later opnieuw te proberen."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The authority receives your primary email address and public keys. MailCraft checks recent Inbox subjects and reads possible challenges. You decide whether to reply."
+msgstr "De instantie ontvangt uw primaire e-mailadres en openbare sleutels. MailCraft controleert recente onderwerpen in Postvak IN en leest mogelijke verificatieverzoeken. U beslist of u antwoordt."
 
 #. interface
 #: crates/ui-egui/src/files.rs
@@ -20144,6 +20330,18 @@ msgid "The category was renamed on {n} message on the server"
 msgid_plural "The category was renamed on {n} messages on the server"
 msgstr[0] "Categorie hernoemd bij berichten op de server: {n}"
 msgstr[1] "Categorie hernoemd bij berichten op de server: {n}"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The certificate authority did not respond. No signing preference changed."
+msgstr "De instantie heeft niet gereageerd. De ondertekeningsvoorkeur is ongewijzigd."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The certificate failed the address, key, date, signing purpose or trust check."
+msgstr "Controle van adres, sleutel, datum, ondertekeningsdoel of vertrouwen mislukt."
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -22372,6 +22570,12 @@ msgid "This attachment is too large to preview."
 msgstr "Deze bijlage is te groot voor een voorbeeld."
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "This authority requires a terms agreement that the pilot cannot accept."
+msgstr "Deze instantie vereist akkoord met voorwaarden die de proefversie niet kan accepteren."
+
+#. interface
 #: crates/ui-egui/src/opening.rs
 #, fuzzy
 msgid "This browser didn't let the page read its storage."
@@ -23679,6 +23883,12 @@ msgid "Trouble on that page? Sign in for mail only"
 msgstr "Problemen op die pagina? Alleen voor e-mail aanmelden"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Trust for mail"
+msgstr "Vertrouwen voor e-mail"
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "Trust this certificate for this account"
@@ -23695,6 +23905,18 @@ msgstr "Het certificaat van deze server vertrouwen?"
 #, fuzzy
 msgid "Trusted certificate (SHA-256 fingerprint):"
 msgstr "Vertrouwd certificaat (SHA-256-vingerafdruk):"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Trusted for mail"
+msgstr "Vertrouwd voor e-mail"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Trusted mail authorities"
+msgstr "Vertrouwde e-mailinstanties"
 
 #. interface
 #: crates/ui-egui/src/reading/encrypted.rs
@@ -24182,6 +24404,12 @@ msgstr "Mijn eigen identiteitsprovider gebruiken"
 msgid "Use my own working hours"
 msgstr "Mijn eigen werktijden gebruiken"
 
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Use signing certificate"
+msgstr "Ondertekeningscertificaat gebruiken"
+
 #. name
 #: crates/ui-egui/src/motion.rs crates/ui-egui/src/theme.rs
 #, fuzzy
@@ -24264,6 +24492,12 @@ msgstr "Geldig:"
 #, fuzzy
 msgid "Verdana"
 msgstr "Verdana"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Verification failed. Check that both mail routes sign all required RFC 8823 headers with DKIM."
+msgstr "Verificatie mislukt. Controleer of beide e-mailroutes alle door RFC 8823 vereiste koppen met DKIM ondertekenen."
 
 #. interface
 #: crates/ui-egui/src/security.rs
@@ -24386,6 +24620,12 @@ msgstr "Wachten tot eerst een ander bericht is geopend…"
 #, fuzzy
 msgid "Waiting for the approval stopped unexpectedly"
 msgstr "Het wachten op de goedkeuring is onverwacht gestopt"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Waiting for the authority and a DKIM-verified challenge…"
+msgstr "Wachten op de instantie en een door DKIM geverifieerd verzoek…"
 
 #. interface
 #: crates/ui-egui/src/lib.rs

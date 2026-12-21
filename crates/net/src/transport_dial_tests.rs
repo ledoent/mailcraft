@@ -5,11 +5,13 @@
 use super::*;
 
 #[test]
-fn an_address_that_never_answers_leaves_time_for_the_next() {
+fn a_failed_loopback_connection_falls_back_to_the_next_address() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     let here = listener.local_addr().unwrap();
-    // TEST-NET-1 goes nowhere: it times out, or the network says at once it can't get there.
-    let nowhere = SocketAddr::from(([192, 0, 2, 1], here.port()));
+    // Port zero cannot have a listener. Never send a test connection off the machine or
+    // depend on its routing table. The silent-peer deadline and the exact share left for
+    // fallback are exercised with a controlled clock in transport_connect_tests.rs.
+    let nowhere = SocketAddr::new(here.ip(), 0);
     let budget = Duration::from_secs(2);
     let started = Instant::now();
     let tcp = connect_first(&[nowhere, here], budget).expect("the second address was never tried");

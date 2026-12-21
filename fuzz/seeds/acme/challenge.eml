@@ -1,0 +1,15 @@
+Received: from AM9PR01MB1234.eurprd01.prod.outlook.com by DB9PR01MB5678.eurprd01.prod.outlook.com with HTTPS; Sat, 05 Dec 2020 09:08:55 +0000
+Authentication-Results: mx.microsoft.com 1; dkim=pass header.d=example.org
+Received: from mail.example.org (192.0.2.10) by AM3PEPF0000A001.mail.protection.outlook.com (10.167.16.1) with Microsoft SMTP Server id 15.20.1 via Frontend Transport; Sat, 05 Dec 2020 09:08:55 +0000
+DKIM-Signature: v=1; d=example.org; s=mail; b=AAAA; h=From:Sender:Reply-To:To:Cc:Subject:Date:In-Reply-To:References:Message-ID:Auto-Submitted:Content-Type:Content-Transfer-Encoding
+From: ca@example.org
+Reply-To: verify@example.org
+To: ada@lumen.example
+Date: Sat, 05 Dec 2020 09:08:55 +0000
+Subject: ACME: AAECAwQF
+ BgcICQoLDA0ODw==
+Message-ID: <abc@example.org>
+Auto-Submitted: auto-generated; type=acme
+X-MS-Exchange-Organization-MessageDirectionality: Incoming
+X-MS-Exchange-Organization-AuthAs: Anonymous
+

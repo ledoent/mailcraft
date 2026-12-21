@@ -1835,6 +1835,12 @@ msgid "Always play"
 msgstr "Mindig játssz"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Always sign"
+msgstr "Mindig írja alá"
+
+#. interface
 #: crates/ui-egui/src/agent_gate.rs
 #, fuzzy
 msgid "An Agent Is Asking"
@@ -2795,6 +2801,12 @@ msgid "Automatic bulleted and numbered lists"
 msgstr "Automatikus felsorolások és számozott listák"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Automatic certificate enrollment"
+msgstr "Automatikus tanúsítványigénylés"
+
+#. interface
 #: crates/ui-egui/src/auto_replies.rs
 #, fuzzy
 msgid "Automatic replies are being sent for {address}"
@@ -2925,6 +2937,12 @@ msgstr "Automatikus beállítás nem tud bejelentkezni a szerverre. Írja be a c
 #, fuzzy
 msgid "Availability only: when you are free or busy"
 msgstr "Csak akkor érhető el: ha szabad vagy elfoglalt"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Available for a primary Microsoft 365 mailbox on macOS."
+msgstr "Az elsődleges Microsoft 365-postafiókhoz érhető el macOS rendszeren."
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -3401,7 +3419,7 @@ msgid "Can't sign"
 msgstr "Nem tudom aláírni."
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MovePerson.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PersonEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingScreen.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/help.rs crates/ui-egui/src/chrome.rs crates/ui-egui/src/close_to_tray.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/enrollment.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/gnome_accounts.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/import_tree.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/printing.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Cancel"
 msgstr "Mégse"
@@ -3463,6 +3481,12 @@ msgstr "Bejelentkezés törlése"
 #, fuzzy
 msgid "Cancel This Meeting?"
 msgstr "Lemondani ezt a találkozót?"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Cancel import"
+msgstr "Importálás megszakítása"
 
 #. interface
 #: crates/ui-egui/src/dialogs.rs
@@ -3637,6 +3661,24 @@ msgstr "Ünneplés"
 #, fuzzy
 msgid "Center"
 msgstr "Középre igazítás"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Certificate authority"
+msgstr "Hitelesítésszolgáltató"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Certificate details"
+msgstr "Tanúsítvány részletei"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Certificate verified against trusted mail authorities"
+msgstr "A tanúsítványt megbízható levelezési hitelesítésszolgáltatók alapján ellenőriztük"
 
 #. interface
 #: crates/ui-egui/src/address_book.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/security.rs
@@ -4250,7 +4292,7 @@ msgid "Clock"
 msgstr "Óra"
 
 #. android, interface, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/IncomingLayers.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/exchange.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/find_replace.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/meeting_dialogs/share.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/reminders.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/senders.rs crates/ui-egui/src/spelling_dialog.rs crates/ui-egui/src/symbol.rs crates/ui-egui/src/sync_panel.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/view_source.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AttachmentsView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/IncomingLayers.kt crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/exchange.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/enrollment.rs crates/ui-egui/src/find_replace.rs crates/ui-egui/src/folder_properties.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/import_pst.rs crates/ui-egui/src/meeting_dialogs.rs crates/ui-egui/src/meeting_dialogs/share.rs crates/ui-egui/src/merge_contacts.rs crates/ui-egui/src/reminders.rs crates/ui-egui/src/report_problem.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/senders.rs crates/ui-egui/src/spelling_dialog.rs crates/ui-egui/src/symbol.rs crates/ui-egui/src/sync_panel.rs crates/ui-egui/src/tasks_view.rs crates/ui-egui/src/view_source.rs
 #, fuzzy
 msgid "Close"
 msgstr "Bezárás"
@@ -4454,10 +4496,22 @@ msgid "Confirm Servers"
 msgstr "A kiszolgálók megerősítése"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Confirm removal"
+msgstr "Eltávolítás megerősítése"
+
+#. interface
 #: crates/ui-egui/src/unconfirmed.rs
 #, fuzzy
 msgid "Confirm servers"
 msgstr "A kiszolgálók megerősítése"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Confirm verification"
+msgstr "Ellenőrzés jóváhagyása"
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/account_setup/exchange.rs crates/ui-egui/src/calendar_view.rs
@@ -4476,6 +4530,12 @@ msgstr "Csatlakozási naptár és kapcsolatok"
 #, fuzzy
 msgid "Connect Outlook's Favorites"
 msgstr "Csatlakoztassa az Outlook kedvenceit"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Connect and confirm this mailbox to enroll."
+msgstr "Az igényléshez csatlakozzon és erősítse meg a postafiókot."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -5516,6 +5576,12 @@ msgid "Deleting it takes it out of your calendar only. The organizer is not told
 msgstr "A szervező nem mondta, hogy nem jön el, és a többi meghívott még mindig ott van a találkozón. A szervező frissítője visszateheti. Declining azt mondja a szervezőnek, ha úgy döntesz, hogy nem jössz el."
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Delivery is uncertain. MailCraft will not resend this verification."
+msgstr "A kézbesítés bizonytalan. A MailCraft nem küldi el újra az ellenőrzést."
+
+#. interface
 #: crates/ui-egui/src/forms.rs crates/ui-egui/src/merge_contacts.rs
 #, fuzzy
 msgid "Department"
@@ -6525,6 +6591,12 @@ msgid "English (United States, built-in)"
 msgstr "Angol (Egyesült Államok, beépített)"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Enrollment stopped. The previous signing preference is unchanged."
+msgstr "Az igénylés leállt. Az aláírás beállítása nem változott."
+
+#. interface
 #: crates/ui-egui/src/dav_password_ask.rs
 #, fuzzy
 msgid "Enter Password…"
@@ -6535,6 +6607,12 @@ msgstr "Jelszó megadása…"
 #, fuzzy
 msgid "Enter a date and a time."
 msgstr "Adjon meg dátumot és időpontot."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Enter the full SHA-256 fingerprint from an independent source. Trust applies to all mail accounts on this Mac."
+msgstr "Adja meg a független forrásból kapott teljes SHA-256-ujjlenyomatot. A bizalom ezen a Macen minden levelezési fiókra érvényes."
 
 #. ribbon
 #: crates/ui-egui/src/ribbon.rs
@@ -6793,6 +6871,12 @@ msgstr "A naptárcsoport kiterjesztése vagy összecsukása"
 #, fuzzy
 msgid "Expand or Collapse Folder"
 msgstr "Mappa kibontása vagy összecsukása"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Experimental S/MIME signing on macOS. Revocation is not checked."
+msgstr "Kísérleti S/MIME-aláírás macOS rendszeren. A visszavonást nem ellenőrizzük."
 
 #. interface
 #: crates/ui-egui/src/security.rs
@@ -7750,6 +7834,12 @@ msgstr "Támogatás megszerzése"
 #, fuzzy
 msgid "Get Task"
 msgstr "Feladatok"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Get signing certificate"
+msgstr "Aláíró tanúsítvány igénylése"
 
 #. interface
 #: crates/ui-egui/src/opening.rs
@@ -8726,6 +8816,12 @@ msgid "Import a certificate (.p12)…"
 msgstr "Tanúsítvány importálása (p12)…"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Import a mail authority"
+msgstr "Levelezési hitelesítésszolgáltató importálása"
+
+#. interface
 #: crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "Import accounts from GNOME…"
@@ -9093,6 +9189,12 @@ msgstr "A szervezetemben"
 msgid "Inspect View"
 msgstr "Megtekintés"
 
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Inspect certificate"
+msgstr "Tanúsítvány megtekintése"
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -9194,6 +9296,12 @@ msgstr "Meg van jelölve"
 #, fuzzy
 msgid "Issued by"
 msgstr "Kibocsátó:"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Issued by {issuer} · Expires {date}"
+msgstr "Kibocsátó {issuer} · Lejárat {date}"
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -9820,6 +9928,12 @@ msgstr "Kulcs:"
 #, fuzzy
 msgid "Keychain"
 msgstr "Kulcstartó"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Keychain could not load or save the signing identity or mail authorities."
+msgstr "A kulcskarika nem tudta betölteni vagy menteni az aláíró azonosítót vagy a hitelesítésszolgáltatókat."
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -10456,6 +10570,12 @@ msgstr "Levelek, hogy ne kapcsoljanak ki"
 #, fuzzy
 msgid "Mail to keep offline:"
 msgstr "Kapcsolat nélkül elérhető levelek:"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Mail trust or validity check failed"
+msgstr "A bizalom vagy érvényesség ellenőrzése sikertelen"
 
 #. interface
 #: crates/ui-egui/src/server_sync.rs
@@ -11322,6 +11442,12 @@ msgstr ""
 msgid "Microsoft Application ID"
 msgstr "Microsoft alkalmazásazonosító"
 
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Microsoft Graph refused the request. Sign in again and check mail permissions."
+msgstr "A Microsoft Graph elutasította a kérést. Jelentkezzen be újra és ellenőrizze a levelezési engedélyeket."
+
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountScreens.kt
 #, fuzzy
@@ -11955,6 +12081,12 @@ msgstr "A címem a Címzett vagy a Másolat mezőben van"
 #, fuzzy
 msgid "My address isn't in To"
 msgstr "A címem nincs a Címzett mezőben"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "My administrator confirmed RFC 8823 outbound DKIM coverage."
+msgstr "A rendszergazda megerősítette az RFC 8823 szerinti kimenő DKIM-lefedettséget."
 
 #. interface
 #: crates/ui-egui/src/account_setup/help.rs
@@ -14816,6 +14948,12 @@ msgid "Paste Text Only"
 msgstr "Csak a szöveg beillesztése"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Paste one PEM certificate obtained separately from the enrollment service."
+msgstr "Illesszen be egy, az igénylési szolgáltatástól függetlenül beszerzett PEM-tanúsítványt."
+
+#. interface
 #: crates/ui-egui/src/signatures.rs
 #, fuzzy
 msgid "Paste or write the signature's HTML"
@@ -15835,7 +15973,7 @@ msgid "Reminders Window"
 msgstr "Emlékeztető ablak"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AboutPages.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs crates/ui-egui/src/open_shared.rs crates/ui-egui/src/reading/remote.rs crates/ui-egui/src/security.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AboutPages.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/AccountDialogs.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ComposerScreen.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/compose.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/encryption.rs crates/ui-egui/src/enrollment.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/forms/junk.rs crates/ui-egui/src/open_shared.rs crates/ui-egui/src/reading/remote.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Remove"
 msgstr "Eltávolítás"
@@ -16189,6 +16327,24 @@ msgstr "Kategória átnevezése a kiszolgálón"
 #, fuzzy
 msgid "Renaming a category on the server: {done} of {total} messages"
 msgstr "Kategória átnevezése a kiszolgálón: {done} / {total} üzenet"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Renew certificate"
+msgstr "Tanúsítvány megújítása"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Renew the signing certificate for {account} in File › Options › Security."
+msgstr "Újítsa meg a(z) {account} aláíró tanúsítványát a Fájl › Beállítások › Biztonság lapon."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Renewal due"
+msgstr "Megújítás esedékes"
 
 #. interface
 #: crates/ui-egui/src/lib.rs
@@ -16704,6 +16860,12 @@ msgstr ""
 #, fuzzy
 msgid "Run Rules Now"
 msgstr "Szabályok futtatása most"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Run Send/Receive or sign in to Microsoft 365 first."
+msgstr "Előbb futtassa a Küldés/fogadás parancsot vagy jelentkezzen be a Microsoft 365-be."
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -17570,6 +17732,12 @@ msgstr "Küldjem a választ?"
 #, fuzzy
 msgid "Send a response?"
 msgstr "Küld választ?"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Send a single verification reply through Microsoft Graph to"
+msgstr "Egyetlen ellenőrző válasz küldése a Microsoft Graphon át ide"
 
 #. interface
 #: crates/ui-egui/src/backstage.rs
@@ -20441,6 +20609,12 @@ msgid "The address of the calendar"
 msgstr "A naptár címe"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The address, directory or authority response is unsupported."
+msgstr "A cím, a címtár vagy a szolgáltató válasza nem támogatott."
+
+#. interface
 #: crates/ui-egui/src/approval.rs
 #, fuzzy
 msgid "The approval didn't go through."
@@ -20457,6 +20631,18 @@ msgstr "A csatoló előnézete nem sikerült megnyitni."
 #, fuzzy
 msgid "The attachment preview timed out."
 msgstr "A csatoló előzetese időzített."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The authority asked MailCraft to try again later."
+msgstr "A szolgáltató későbbi újrapróbálkozást kért a MailCrafttól."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The authority receives your primary email address and public keys. MailCraft checks recent Inbox subjects and reads possible challenges. You decide whether to reply."
+msgstr "A szolgáltató megkapja az elsődleges e-mail-címét és a nyilvános kulcsait. A MailCraft átnézi a friss levelek tárgyát és elolvassa a lehetséges ellenőrző kéréseket. Ön dönt a válaszról."
 
 #. interface
 #: crates/ui-egui/src/files.rs
@@ -20707,6 +20893,18 @@ msgid "The category was renamed on {n} message on the server"
 msgid_plural "The category was renamed on {n} messages on the server"
 msgstr[0] "Átnevezett kategória a kiszolgáló üzenetein: {n}"
 msgstr[1] "Átnevezett kategória a kiszolgáló üzenetein: {n}"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The certificate authority did not respond. No signing preference changed."
+msgstr "A szolgáltató nem válaszolt. Az aláírás beállítása nem változott."
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "The certificate failed the address, key, date, signing purpose or trust check."
+msgstr "Nem sikerült ellenőrizni a címet, a kulcsot, a dátumot, az aláírási célt vagy a bizalmat."
 
 #. interface
 #: crates/ui-egui/src/reading/signature.rs
@@ -22943,6 +23141,12 @@ msgid "This attachment is too large to preview."
 msgstr "Ez a melléklet túl nagy ahhoz, hogy megtekintse."
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "This authority requires a terms agreement that the pilot cannot accept."
+msgstr "A szolgáltató olyan feltételek elfogadását kéri, amelyeket a próbaverzió nem fogadhat el."
+
+#. interface
 #: crates/ui-egui/src/opening.rs
 #, fuzzy
 msgid "This browser didn't let the page read its storage."
@@ -24263,6 +24467,12 @@ msgid "Trouble on that page? Sign in for mail only"
 msgstr "Gond van ezen az oldalon? Csak a levelekért jelentkezzen be"
 
 #. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Trust for mail"
+msgstr "Megbízhatóvá tétel levelezéshez"
+
+#. interface
 #: crates/ui-egui/src/account_setup/exchange.rs
 #, fuzzy
 msgid "Trust this certificate for this account"
@@ -24279,6 +24489,18 @@ msgstr "Bízz a szerver tanúsítványában?"
 #, fuzzy
 msgid "Trusted certificate (SHA-256 fingerprint):"
 msgstr "Megbízható tanúsítvány (SHA-256 ujjlenyomat):"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Trusted for mail"
+msgstr "Levelezéshez megbízható"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Trusted mail authorities"
+msgstr "Megbízható levelezési hitelesítésszolgáltatók"
 
 #. interface
 #: crates/ui-egui/src/reading/encrypted.rs
@@ -24774,6 +24996,12 @@ msgstr "Saját identitásszolgáltató használata"
 msgid "Use my own working hours"
 msgstr "Saját munkaidő használata"
 
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Use signing certificate"
+msgstr "Aláíró tanúsítvány használata"
+
 #. name
 #: crates/ui-egui/src/motion.rs crates/ui-egui/src/theme.rs
 #, fuzzy
@@ -24857,6 +25085,12 @@ msgstr "Érvényes:"
 #, fuzzy
 msgid "Verdana"
 msgstr "Verdana"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Verification failed. Check that both mail routes sign all required RFC 8823 headers with DKIM."
+msgstr "Sikertelen ellenőrzés. Ellenőrizze, hogy mindkét levelezési útvonal DKIM-aláírással látja-e el az RFC 8823 összes kötelező fejlécét."
 
 #. interface
 #: crates/ui-egui/src/security.rs
@@ -24982,6 +25216,12 @@ msgstr "Várakozás egy másik levél előzetes megnyitására…"
 #, fuzzy
 msgid "Waiting for the approval stopped unexpectedly"
 msgstr "Várva a jóváhagyás váratlanul leállt"
+
+#. interface
+#: crates/ui-egui/src/enrollment.rs
+#, fuzzy
+msgid "Waiting for the authority and a DKIM-verified challenge…"
+msgstr "Várakozás a szolgáltatóra és a DKIM-mel ellenőrzött kérésre…"
 
 #. interface
 #: crates/ui-egui/src/lib.rs
