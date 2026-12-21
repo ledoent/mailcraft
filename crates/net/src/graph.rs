@@ -2470,6 +2470,13 @@ mod tasks;
 
 mod contacts;
 pub use contacts::{ContactsRead, MAX_DEPTH, MAX_FOLDER_CONTACTS, push_contacts, read_contacts};
+/// Dedicated one-shot MIME reply. No retry path, queue or mailbox draft.
+pub(crate) fn enrollment_request(base: &str, token: &str, path: &str, body: Option<&str>) -> Result<Reply, NetError> {
+    let graph = Graph::at(base, token)?;
+    let (kind, method) = if body.is_some() { (pace::Kind::Once, "POST") } else { (pace::Kind::Read, "GET") };
+    graph.ask_as(kind, &graph.url(path), method, &[("Content-Type", "text/plain")], body, Duration::from_secs(15), 262144)
+}
+
 #[cfg(test)]
 mod contacts_tests;
 pub use tasks::{push_tasks, tasks};

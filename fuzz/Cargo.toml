@@ -345,3 +345,10 @@ path = "fuzz_targets/zimbra.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "acme"
+path = "fuzz_targets/acme.rs"
+test = false
+doc = false
+bench = false

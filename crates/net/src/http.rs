@@ -170,6 +170,8 @@ pub(crate) struct Reply {
     /// The compliance classes its `DAV` headers name (RFC 4918 §10.1): one entry for each, however
     /// the server wrote them (one header with a long list, or several).
     pub(crate) dav: Vec<String>,
+    /// A single bounded ACME nonce. Duplicates are unusable.
+    pub(crate) replay_nonce: Option<String>,
     /// Its `ETag` header, as written.
     pub(crate) etag: Option<String>,
     /// Its `Date` header (the server's clock), as Unix seconds; none when it has none or it isn't
@@ -532,6 +534,7 @@ pub(crate) fn exchange_streaming<S: Read + Write>(
         policy_reason: head.policy_reason.clone(),
         content_type: head.content_type.clone(),
         dav: head.dav.clone(),
+        replay_nonce: head.replay_nonce.clone(),
         etag: head.etag.clone(),
         date: head.date,
     };
@@ -855,6 +858,7 @@ struct Head {
     /// A `Content-Type` was read, kept or not: only the first counts.
     saw_content_type: bool,
     dav: Vec<String>,
+    replay_nonce: Option<String>,
     etag: Option<String>,
     date: Option<i64>,
     content_range: Option<String>,
@@ -907,6 +911,7 @@ pub(crate) fn read_reply_kept<R: Read>(stream: &mut R, started: Instant, patienc
         policy_reason: head.policy_reason,
         content_type: head.content_type,
         dav: head.dav,
+        replay_nonce: head.replay_nonce,
         etag: head.etag,
         date: head.date,
     };
@@ -986,6 +991,8 @@ fn read_head<R: Read>(reader: &mut Reader<'_, R>) -> Result<Head, NetError> {
                     head.dav.push(class.to_owned());
                 }
             }
+        } else if name.eq_ignore_ascii_case("replay-nonce") {
+            head.replay_nonce = Some(if head.replay_nonce.is_none() && value.len() <= 512 { value.to_string() } else { String::new() });
         } else if name.eq_ignore_ascii_case("etag") {
             // (Kept whole or not at all: a cut ETag is another ETag.)
             // (The line was read lossily: a replacement character marks bytes that were no UTF-8, and

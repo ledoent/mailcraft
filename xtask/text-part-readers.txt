@@ -104,6 +104,8 @@ crates/ews/src/http.rs 2  # an HTTP request's or reply's bytes, not a message's
 crates/html/src/quote.rs 1  # a quote's own flag named body
 crates/jmap/src/http.rs 3  # an HTTP request's or reply's bytes, not a message's
 crates/model/src/search/advanced.rs 2  # the Advanced Find form's body field (the words asked for)
+crates/net/src/acme.rs 2  # HTTP replies with ACME JSON and PEM certificates
+crates/net/src/acme/email.rs 1  # Graph HTTP response, only the MIME header block is inspected
 crates/net/src/autoconfig.rs 1  # an HTTP reply's bytes (picture, update, sign-in, report), not a message's
 crates/net/src/dns.rs 1  # an HTTP reply's bytes (picture, update, sign-in, report), not a message's
 crates/net/src/dns_srv.rs 1  # an HTTP reply's bytes (picture, update, sign-in, report), not a message's
