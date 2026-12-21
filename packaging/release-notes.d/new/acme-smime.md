@@ -1,0 +1,1 @@
+- On macOS, File › Options › Security can request and renew an S/MIME signing certificate for your primary Microsoft 365 address. This experimental feature requires a compatible ACME authority and outbound DKIM route. You confirm the verification reply and choose when to start signing.
