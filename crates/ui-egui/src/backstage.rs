@@ -7,6 +7,7 @@ use mailcraft_model::{AccountKind, Security};
 use mailcraft_time::Weekday;
 use serde_json::json;
 
+use crate::options_find::Finder;
 use crate::theme::{Tokens, regular, semibold};
 use crate::{MailApp, icons};
 
@@ -97,7 +98,7 @@ fn heading(ui: &mut Ui, text: &str, t: &Tokens) {
     ui.add_space(4.0);
 }
 
-fn section(ui: &mut Ui, text: &str, t: &Tokens) {
+pub(crate) fn section(ui: &mut Ui, text: &str, t: &Tokens) {
     ui.add_space(10.0);
     ui.label(egui::RichText::new(text).font(semibold(14.0)).color(t.accent_text));
 }
@@ -798,7 +799,7 @@ fn choice_row<T: Copy + PartialEq>(
 }
 
 /// A labelled row: the label on the left, the control after it.
-fn row(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui)) {
+pub(crate) fn row(ui: &mut Ui, label: &str, add: impl FnOnce(&mut Ui)) {
     crate::rtl::line(ui, |ui| {
         let t = Tokens::get(ui.ctx());
         // A label longer than the column, as a translation can be, pushes its control along.
@@ -1000,9 +1001,16 @@ fn spelling_options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
 
 fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
     heading(ui, tl!("Options"), t);
-    section(ui, tl!("General"), t);
+    // (Custom Dictionary… leads to Spelling, which a search could have hidden.)
+    let to_spelling = ui.ctx().data(|d| d.get_temp::<bool>(egui::Id::unique("backstage-show-spelling")).unwrap_or(false));
+    let mut find = Finder::field(ui, to_spelling);
+    if find.leave {
+        let _ = app.run("ui.backstage", json!({"value": false}));
+        return;
+    }
+    find.section(ui, tl!("General"), t);
     #[cfg(not(target_arch = "wasm32"))]
-    {
+    if find.shows(ui, &[tl!("Close to system tray")]) {
         let mut on = app.ui.close_to_tray;
         let switch = ui.checkbox(&mut on, tl!("Close to system tray")).on_hover_text(tl!(
             "Keep MailCraft running for mail and reminders when you close its window. Click its icon beside the clock to show it again, or choose Quit from the icon's menu. If no system tray is available, closing exits MailCraft."
@@ -1016,7 +1024,7 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
     }
     // The number on the Dock icon (#2859): the unread mail in the Inboxes of the owner's accounts.
     #[cfg(target_os = "macos")]
-    {
+    if find.shows(ui, &[tl!("Show the unread count on the Dock icon")]) {
         let mut on = app.ui.dock_badge;
         let switch = ui.checkbox(&mut on, tl!("Show the unread count on the Dock icon")).on_hover_text(tl!(
             "The number of unread messages in the Inboxes of your own accounts, on MailCraft's icon in the Dock. Shared mailboxes, mail on this computer, Junk and other folders aren't counted. macOS's notification settings for MailCraft can hide it too."
@@ -1026,17 +1034,19 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             let _ = app.run("ui.dockBadge", json!({"value": on}));
         }
     }
-    // Mail, or what was open when MailCraft was closed (#1400).
-    let pick = Choice {
-        id: "opt_start_view",
-        hit: "optionStartView",
-        command: "ui.startView",
-        all: &crate::start_view::StartView::ALL,
-        cur: app.ui.start_view,
-    };
-    let hover = tl!("Mail, or the module that was open when MailCraft was closed: Mail, Calendar, People or Tasks.");
-    choice_row(app, ui, tl!("When MailCraft starts, show"), hover, pick, |s| (s.label(), s.code()));
-    row(ui, tl!("Clock"), |ui| {
+    if find.shows(ui, &[tl!("When MailCraft starts, show")]) {
+        // Mail, or what was open when MailCraft was closed (#1400).
+        let pick = Choice {
+            id: "opt_start_view",
+            hit: "optionStartView",
+            command: "ui.startView",
+            all: &crate::start_view::StartView::ALL,
+            cur: app.ui.start_view,
+        };
+        let hover = tl!("Mail, or the module that was open when MailCraft was closed: Mail, Calendar, People or Tasks.");
+        choice_row(app, ui, tl!("When MailCraft starts, show"), hover, pick, |s| (s.label(), s.code()));
+    }
+    find.row(ui, tl!("Clock"), &[tl!("time format")], |ui| {
         let (chosen, twelve) = (app.session.prefs.clock_chosen, app.session.prefs.twelve_hour);
         let now = (chosen == Some(true)).then_some(twelve);
         let name = |c: Option<bool>| match c {
@@ -1052,7 +1062,7 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             }
         });
     });
-    row(ui, tl!("Interface theme"), |ui| {
+    find.row(ui, tl!("Interface theme"), &[tl!("appearance dark mode light mode")], |ui| {
         let cur = app.ui.theme;
         egui::ComboBox::from_id_salt("opt_theme").selected_text(tl!(cur.label())).show_ui(ui, |ui| {
             for a in crate::theme::Appearance::ALL {
@@ -1062,44 +1072,66 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             }
         });
     });
-    // The greys of the dark theme (#1384): neutral, or tinted blue as before #1242.
-    let pick =
-        Choice { id: "opt_dark_style", hit: "optionDarkStyle", command: "ui.darkStyle", all: &crate::theme::DarkStyle::ALL, cur: app.ui.dark_style };
-    let hover = tl!("The greys the dark theme is drawn in: neutral, or tinted blue. The light theme stays as it is.");
-    choice_row(app, ui, tl!("Dark theme"), hover, pick, |s| (s.label(), s.code()));
-    let pick =
-        Choice { id: "opt_animations", hit: "optionAnimations", command: "ui.animations", all: &crate::motion::Motion::ALL, cur: app.ui.animations };
-    let hover = tl!(
-        "Use system setting follows Animation effects in Windows' settings. Where MailCraft can't read the system's setting yet, animations play until you choose Never play."
-    );
-    choice_row(app, ui, tl!("Animations"), hover, pick, |m| (m.label(), m.code()));
-    let mut strong = app.ui.high_contrast;
-    if ui.checkbox(&mut strong, tl!("High contrast")).on_hover_text(tl!("Stronger text and edges, in the light or the dark theme.")).changed() {
-        let _ = app.run("ui.highContrast", json!({"on": strong}));
+    if find.shows(ui, &[tl!("Dark theme"), tl!("appearance dark mode light mode")]) {
+        // The greys of the dark theme (#1384): neutral, or tinted blue as before #1242.
+        let pick = Choice {
+            id: "opt_dark_style",
+            hit: "optionDarkStyle",
+            command: "ui.darkStyle",
+            all: &crate::theme::DarkStyle::ALL,
+            cur: app.ui.dark_style,
+        };
+        let hover = tl!("The greys the dark theme is drawn in: neutral, or tinted blue. The light theme stays as it is.");
+        choice_row(app, ui, tl!("Dark theme"), hover, pick, |s| (s.label(), s.code()));
     }
-    // The swatches wrap under the label in a narrow window rather than widening the page.
-    crate::rtl::line_wrapped(ui, |ui| {
-        let (r, _) = ui.allocate_exact_size(vec2(210.0, 24.0), Sense::hover());
-        ui.painter().text(pos2(crate::rtl::x_at(r, 0.0), r.center().y), crate::rtl::anchor(), tl!("Accent"), regular(12.5), t.text);
-        accent_swatches(app, ui, t);
-    });
-    let mut light = app.ui.light_messages;
-    if ui
-        .checkbox(&mut light, tl!("Show messages on a light background in the dark theme"))
-        .on_hover_text(tl!("Messages keep the colours their senders chose, on a white page, while the rest of the window stays dark."))
-        .changed()
-    {
-        let _ = app.run("ui.lightMessages", json!({"value": light}));
+    if find.shows(ui, &[tl!("Animations")]) {
+        let pick = Choice {
+            id: "opt_animations",
+            hit: "optionAnimations",
+            command: "ui.animations",
+            all: &crate::motion::Motion::ALL,
+            cur: app.ui.animations,
+        };
+        let hover = tl!(
+            "Use system setting follows Animation effects in Windows' settings. Where MailCraft can't read the system's setting yet, animations play until you choose Never play."
+        );
+        choice_row(app, ui, tl!("Animations"), hover, pick, |m| (m.label(), m.code()));
     }
-    let mut light = app.ui.light_compose;
-    if ui
+    if find.shows(ui, &[tl!("High contrast"), tl!("Stronger text and edges, in the light or the dark theme.")]) {
+        let mut strong = app.ui.high_contrast;
+        if ui.checkbox(&mut strong, tl!("High contrast")).on_hover_text(tl!("Stronger text and edges, in the light or the dark theme.")).changed() {
+            let _ = app.run("ui.highContrast", json!({"on": strong}));
+        }
+    }
+    if find.shows(ui, &[tl!("Accent"), tl!("Custom color")]) {
+        // The swatches wrap under the label in a narrow window rather than widening the page.
+        crate::rtl::line_wrapped(ui, |ui| {
+            let (r, _) = ui.allocate_exact_size(vec2(210.0, 24.0), Sense::hover());
+            ui.painter().text(pos2(crate::rtl::x_at(r, 0.0), r.center().y), crate::rtl::anchor(), tl!("Accent"), regular(12.5), t.text);
+            accent_swatches(app, ui, t);
+        });
+    }
+    if find.shows(ui, &[tl!("Show messages on a light background in the dark theme")]) {
+        let mut light = app.ui.light_messages;
+        if ui
+            .checkbox(&mut light, tl!("Show messages on a light background in the dark theme"))
+            .on_hover_text(tl!("Messages keep the colours their senders chose, on a white page, while the rest of the window stays dark."))
+            .changed()
+        {
+            let _ = app.run("ui.lightMessages", json!({"value": light}));
+        }
+    }
+    if find.shows(ui, &[tl!("Write messages on a light background in the dark theme")]) {
+        let mut light = app.ui.light_compose;
+        if ui
         .checkbox(&mut light, tl!("Write messages on a light background in the dark theme"))
         .on_hover_text(tl!("The message you write, its signature and the original under a reply are shown on a white page, while the rest of the window stays dark. What is sent doesn't change."))
         .changed()
     {
         let _ = app.run("ui.lightCompose", json!({"value": light}));
     }
-    row(ui, tl!("Language"), |ui| {
+    }
+    find.row(ui, tl!("Language"), &[], |ui| {
         // Each language by its own name, so the owner finds theirs whatever the window speaks.
         let name = |l: crate::i18n::Lang| l.picker_name();
         let auto = app.ui.language == crate::i18n::AUTO;
@@ -1116,7 +1148,7 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             }
         });
     });
-    row(ui, tl!("Interface size"), |ui| {
+    find.row(ui, tl!("Interface size"), &[tl!("zoom font size")], |ui| {
         let cur = app.ui.interface_size.percent();
         egui::ComboBox::from_id_salt("opt_size").selected_text(format!("{cur}%")).show_ui(ui, |ui| {
             for p in crate::theme::InterfaceSize::PRESETS {
@@ -1130,31 +1162,47 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
     let set = |app: &mut MailApp, params: serde_json::Value| {
         let _ = app.run("file.options", params);
     };
-    section(ui, tl!("Mail"), t);
-    ui.label(tl!("Swipe horizontally over a message to run its chosen action. On Windows, a horizontal mouse wheel can also trigger it."));
-    for (direction, label, current) in
-        [("left", tl!("Swipe to the left"), app.ui.swipe_left), ("right", tl!("Swipe to the right"), app.ui.swipe_right)]
-    {
-        row(ui, label, |ui| {
-            let combo = egui::ComboBox::from_id_salt(("opt_swipe", direction)).selected_text(current.label()).show_ui(ui, |ui| {
-                for action in crate::swipe::Action::ALL {
-                    if ui.selectable_label(action == current, action.label()).clicked() {
-                        let _ = app.run("ui.swipeAction", json!({"direction": direction, "action": action.code()}));
+    find.section(ui, tl!("Mail"), t);
+    if find.shows(
+        ui,
+        &[
+            tl!("Swipe horizontally over a message to run its chosen action. On Windows, a horizontal mouse wheel can also trigger it."),
+            tl!("Swipe to the left"),
+            tl!("Swipe to the right"),
+            tl!("gesture trackpad touchpad"),
+            tl!("Delete"),
+            tl!("Archive"),
+            tl!("Mark as read"),
+            tl!("Flag"),
+        ],
+    ) {
+        ui.label(tl!("Swipe horizontally over a message to run its chosen action. On Windows, a horizontal mouse wheel can also trigger it."));
+        for (direction, label, current) in
+            [("left", tl!("Swipe to the left"), app.ui.swipe_left), ("right", tl!("Swipe to the right"), app.ui.swipe_right)]
+        {
+            row(ui, label, |ui| {
+                let combo = egui::ComboBox::from_id_salt(("opt_swipe", direction)).selected_text(current.label()).show_ui(ui, |ui| {
+                    for action in crate::swipe::Action::ALL {
+                        if ui.selectable_label(action == current, action.label()).clicked() {
+                            let _ = app.run("ui.swipeAction", json!({"direction": direction, "action": action.code()}));
+                        }
                     }
-                }
+                });
+                combo.response.widget_info(|| {
+                    let mut info = egui::WidgetInfo::labeled(egui::Role::ComboBox, true, label);
+                    info.current_text_value = Some(current.label().to_string());
+                    info
+                });
             });
-            combo.response.widget_info(|| {
-                let mut info = egui::WidgetInfo::labeled(egui::Role::ComboBox, true, label);
-                info.current_text_value = Some(current.label().to_string());
-                info
-            });
-        });
+        }
     }
     let mut mark = prefs.mark_read_on_open;
-    if ui.checkbox(&mut mark, tl!("Mark a message as read when it is opened in the reading pane")).changed() {
+    if find.shows(ui, &[tl!("Mark a message as read when it is opened in the reading pane")])
+        && ui.checkbox(&mut mark, tl!("Mark a message as read when it is opened in the reading pane")).changed()
+    {
         set(app, json!({"markReadOnOpen": mark}));
     }
-    row(ui, tl!("After moving or deleting"), |ui| {
+    find.row(ui, tl!("After moving or deleting"), &[], |ui| {
         use mailcraft_engine::AfterRemoval;
         let label = |w: AfterRemoval| match w {
             AfterRemoval::Below => tl!("Go to the message below"),
@@ -1174,61 +1222,71 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             info
         });
     });
-    // How long it stays in the pane first (#1757): greyed while nothing is marked.
-    ui.add_enabled_ui(mark, |ui| {
-        let label = tl!("Mark it as read");
-        let when = |n: u32| if n == 0 { tl!("At once").to_string() } else { tln!(n, "After {n} second", "After {n} seconds") };
-        row(ui, label, |ui| {
-            let mut choices = vec![0u32, 2, 5, 10, 30, 60];
-            if !choices.contains(&prefs.read_delay) {
-                choices.push(prefs.read_delay);
-                choices.sort_unstable();
-            }
-            let combo = egui::ComboBox::from_id_salt("opt_read_delay").selected_text(when(prefs.read_delay)).show_ui(ui, |ui| {
-                for n in choices {
-                    if ui.selectable_label(n == prefs.read_delay, when(n)).clicked() {
-                        set(app, json!({"readDelay": n}));
-                    }
+    if find.shows(ui, &[tl!("Mark it as read")]) {
+        // How long it stays in the pane first (#1757): greyed while nothing is marked.
+        ui.add_enabled_ui(mark, |ui| {
+            let label = tl!("Mark it as read");
+            let when = |n: u32| if n == 0 { tl!("At once").to_string() } else { tln!(n, "After {n} second", "After {n} seconds") };
+            row(ui, label, |ui| {
+                let mut choices = vec![0u32, 2, 5, 10, 30, 60];
+                if !choices.contains(&prefs.read_delay) {
+                    choices.push(prefs.read_delay);
+                    choices.sort_unstable();
                 }
-            });
-            combo.response.widget_info(|| {
-                let mut info = egui::WidgetInfo::labeled(egui::Role::ComboBox, mark, label);
-                info.current_text_value = Some(when(prefs.read_delay));
-                info
+                let combo = egui::ComboBox::from_id_salt("opt_read_delay").selected_text(when(prefs.read_delay)).show_ui(ui, |ui| {
+                    for n in choices {
+                        if ui.selectable_label(n == prefs.read_delay, when(n)).clicked() {
+                            set(app, json!({"readDelay": n}));
+                        }
+                    }
+                });
+                combo.response.widget_info(|| {
+                    let mut info = egui::WidgetInfo::labeled(egui::Role::ComboBox, mark, label);
+                    info.current_text_value = Some(when(prefs.read_delay));
+                    info
+                });
             });
         });
-    });
-    let mut quote = prefs.quote_on_reply;
-    if ui.checkbox(&mut quote, tl!("Include the original message when replying")).changed() {
-        set(app, json!({"quoteOnReply": quote}));
     }
-    let mut lists = prefs.auto_lists;
-    if ui
-        .checkbox(&mut lists, tl!("Automatic bulleted and numbered lists"))
-        .on_hover_text(tl!(
-            "Typing * or - and a space at the start of a line starts a bulleted list, 1. or 1) a numbered one. Undo puts what you typed back."
-        ))
-        .changed()
-    {
-        set(app, json!({"autoLists": lists}));
+    if find.shows(ui, &[tl!("Include the original message when replying")]) {
+        let mut quote = prefs.quote_on_reply;
+        if ui.checkbox(&mut quote, tl!("Include the original message when replying")).changed() {
+            set(app, json!({"quoteOnReply": quote}));
+        }
     }
-    let mut capitalize = prefs.auto_capitalize;
-    if ui
-        .checkbox(&mut capitalize, tl!("Capitalize the first word of sentences"))
-        .on_hover_text(tl!("Capitalizes after you finish typing a word. Undo restores what you typed."))
-        .changed()
-    {
-        set(app, json!({"autoCapitalize": capitalize}));
+    if find.shows(ui, &[tl!("Automatic bulleted and numbered lists")]) {
+        let mut lists = prefs.auto_lists;
+        if ui
+            .checkbox(&mut lists, tl!("Automatic bulleted and numbered lists"))
+            .on_hover_text(tl!(
+                "Typing * or - and a space at the start of a line starts a bulleted list, 1. or 1) a numbered one. Undo puts what you typed back."
+            ))
+            .changed()
+        {
+            set(app, json!({"autoLists": lists}));
+        }
     }
-    let mut in_window = app.ui.replies_in_window;
-    let switch = ui
-        .checkbox(&mut in_window, tl!("Open new messages, replies and forwards in a new window"))
-        .on_hover_text(tl!("Otherwise they start in the reading pane, where Pop Out moves them into a window of their own."));
-    app.hit.add("optionRepliesInWindow", 0, switch.rect);
-    if switch.changed() {
-        let _ = app.run("ui.repliesInWindow", json!({"value": in_window}));
+    if find.shows(ui, &[tl!("Capitalize the first word of sentences")]) {
+        let mut capitalize = prefs.auto_capitalize;
+        if ui
+            .checkbox(&mut capitalize, tl!("Capitalize the first word of sentences"))
+            .on_hover_text(tl!("Capitalizes after you finish typing a word. Undo restores what you typed."))
+            .changed()
+        {
+            set(app, json!({"autoCapitalize": capitalize}));
+        }
     }
-    row(ui, tl!("Preview lines in the message list"), |ui| {
+    if find.shows(ui, &[tl!("Open new messages, replies and forwards in a new window")]) {
+        let mut in_window = app.ui.replies_in_window;
+        let switch = ui
+            .checkbox(&mut in_window, tl!("Open new messages, replies and forwards in a new window"))
+            .on_hover_text(tl!("Otherwise they start in the reading pane, where Pop Out moves them into a window of their own."));
+        app.hit.add("optionRepliesInWindow", 0, switch.rect);
+        if switch.changed() {
+            let _ = app.run("ui.repliesInWindow", json!({"value": in_window}));
+        }
+    }
+    find.row(ui, tl!("Preview lines in the message list"), &[], |ui| {
         egui::ComboBox::from_id_salt("opt_preview").selected_text(prefs.preview_lines.to_string()).show_ui(ui, |ui| {
             for n in 0u8..=3 {
                 if ui.selectable_label(n == prefs.preview_lines, n.to_string()).clicked() {
@@ -1237,56 +1295,105 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             }
         });
     });
-    row(ui, tl!("Messages to download per folder"), |ui| {
-        egui::ComboBox::from_id_salt("opt_sync")
-            .selected_text(if prefs.sync_limit == 0 { tl!("All").to_string() } else { prefs.sync_limit.to_string() })
-            .show_ui(ui, |ui| {
-                for n in [100u32, 500, 2000, 10_000, 0] {
-                    if ui.selectable_label(n == prefs.sync_limit, if n == 0 { tl!("All").to_string() } else { n.to_string() }).clicked() {
-                        set(app, json!({"syncLimit": n}));
+    find.row(
+        ui,
+        tl!("Messages to download per folder"),
+        &[tl!("For IMAP accounts. Microsoft and Exchange server accounts keep mail by Mail to keep offline, in File › Info.")],
+        |ui| {
+            egui::ComboBox::from_id_salt("opt_sync")
+                .selected_text(if prefs.sync_limit == 0 { tl!("All").to_string() } else { prefs.sync_limit.to_string() })
+                .show_ui(ui, |ui| {
+                    for n in [100u32, 500, 2000, 10_000, 0] {
+                        if ui.selectable_label(n == prefs.sync_limit, if n == 0 { tl!("All").to_string() } else { n.to_string() }).clicked() {
+                            set(app, json!({"syncLimit": n}));
+                        }
                     }
-                }
-            })
-            .response
-            .on_hover_text(tl!("For IMAP accounts. Microsoft and Exchange server accounts keep mail by Mail to keep offline, in File › Info."));
-    });
+                })
+                .response
+                .on_hover_text(tl!("For IMAP accounts. Microsoft and Exchange server accounts keep mail by Mail to keep offline, in File › Info."));
+        },
+    );
     // Undo Send (#950): how long a message waits in the Outbox after Send, so that it can still be taken back.
-    row(ui, tl!("Wait before sending"), |ui| {
-        let wait = |n: u8| match n {
-            0 => tl!("Off").to_string(),
-            // (A whole number of minutes from a minute on, #1799.)
-            n if n >= 60 && n % 60 == 0 => tln!(u64::from(n / 60), "{n} minute", "{n} minutes"),
-            n => tln!(u64::from(n), "{n} second", "{n} seconds"),
-        };
-        egui::ComboBox::from_id_salt("opt_wait_before_sending")
-            .selected_text(wait(prefs.undo_send()))
-            .show_ui(ui, |ui| {
-                for n in mailcraft_engine::Prefs::UNDO_SEND_CHOICES {
-                    if ui.selectable_label(n == prefs.undo_send(), wait(n)).clicked() {
-                        let _ = app.run("sync.waitBeforeSending", json!({"seconds": n}));
+    find.row(
+        ui,
+        tl!("Wait before sending"),
+        &[
+            tl!("undo send delay"),
+            tl!("After Send, a message waits in the Outbox for this long and shows Undo. Off sends it with the next Send/Receive."),
+        ],
+        |ui| {
+            let wait = |n: u8| match n {
+                0 => tl!("Off").to_string(),
+                // (A whole number of minutes from a minute on, #1799.)
+                n if n >= 60 && n % 60 == 0 => tln!(u64::from(n / 60), "{n} minute", "{n} minutes"),
+                n => tln!(u64::from(n), "{n} second", "{n} seconds"),
+            };
+            egui::ComboBox::from_id_salt("opt_wait_before_sending")
+                .selected_text(wait(prefs.undo_send()))
+                .show_ui(ui, |ui| {
+                    for n in mailcraft_engine::Prefs::UNDO_SEND_CHOICES {
+                        if ui.selectable_label(n == prefs.undo_send(), wait(n)).clicked() {
+                            let _ = app.run("sync.waitBeforeSending", json!({"seconds": n}));
+                        }
                     }
-                }
-            })
-            .response
-            .on_hover_text(tl!("After Send, a message waits in the Outbox for this long and shows Undo. Off sends it with the next Send/Receive."));
-    });
+                })
+                .response
+                .on_hover_text(tl!(
+                    "After Send, a message waits in the Outbox for this long and shows Undo. Off sends it with the next Send/Receive."
+                ));
+        },
+    );
     // (Whose Favorites the folder pane shows, for an account that signs in with Microsoft.)
-    crate::favorites_sync::options(app, ui, t);
-    section(ui, tl!("Spelling"), t);
-    spelling_options(app, ui, t);
+    if app.session.mailbox.accounts.iter().any(|a| app.is_microsoft(a.id))
+        && find.shows(ui, &[tl!("Show the Favorites from Outlook in the folder pane")])
+    {
+        crate::favorites_sync::options(app, ui, t);
+    }
+    find.section(ui, tl!("Spelling"), t);
+    if find.shows(
+        ui,
+        &[
+            tl!("Check spelling as you type"),
+            tl!("Default spelling language"),
+            tl!("Ignore words in UPPERCASE"),
+            tl!("Ignore words that contain numbers"),
+            tl!("Custom dictionary"),
+        ],
+    ) {
+        spelling_options(app, ui, t);
+    }
     // Where the system can show them (not in the browser).
     if app.services.alert.is_some() {
-        section(ui, tl!("Desktop alerts"), t);
-        crate::alerts::options(app, ui, t);
+        find.section(ui, tl!("Desktop alerts"), t);
+        if find.shows(ui, &[tl!("Show a desktop alert when new mail arrives"), tl!("Show a desktop alert for reminders"), tl!("notifications")]) {
+            crate::alerts::options(app, ui, t);
+        }
     }
-    section(ui, tl!("Pictures in mail"), t);
-    crate::reading::remote::options(app, ui, t);
-    crate::sender_images::options(app, ui, t);
-    crate::reading::attachment_pictures::options(app, ui);
-    crate::attachment_preview::options(app, ui);
-    section(ui, tl!("Accounts"), t);
-    let mut remember = app.ui.remember_sign_in;
-    if ui
+    find.section(ui, tl!("Pictures in mail"), t);
+    if find.shows(
+        ui,
+        &[
+            tl!("Download pictures in mail automatically"),
+            tl!("Download pictures in mail from people in my contacts"),
+            tl!("Keep downloaded pictures on this computer"),
+            tl!("images"),
+        ],
+    ) {
+        crate::reading::remote::options(app, ui, t);
+    }
+    if find.shows(ui, &[tl!("Show sender images from Gravatar, favicon.im and Google")]) {
+        crate::sender_images::options(app, ui, t);
+    }
+    if find.shows(ui, &[tl!("Show picture attachments as pictures"), tl!("images")]) {
+        crate::reading::attachment_pictures::options(app, ui);
+    }
+    if app.services.attachment_preview.is_some() && find.shows(ui, &[tl!("Preview attachments with local PdfCraft and PhotoCraft")]) {
+        crate::attachment_preview::options(app, ui);
+    }
+    find.section(ui, tl!("Accounts"), t);
+    if find.shows(ui, &[tl!("Remember passwords and sign-ins on this computer")]) {
+        let mut remember = app.ui.remember_sign_in;
+        if ui
         .checkbox(&mut remember, tl!("Remember passwords and sign-ins on this computer"))
         .on_hover_text(tl!(
             "Kept in the system's credential store, never in the mailbox or its settings. Without it you sign in again each time MailCraft starts."
@@ -1295,22 +1402,23 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
     {
         let _ = app.run("ui.rememberSignIn", json!({"value": remember}));
     }
-    // Said in the status bar once; kept in sight here for as long as the session lasts.
-    if remember && let Some(trouble) = app.secrets_trouble {
-        ui.label(egui::RichText::new(crate::store_trouble_notice(trouble)).color(t.text_dim));
-    } else if let Some(said) = app.kept_notice() {
-        ui.label(egui::RichText::new(said).color(t.text_dim));
-        ui.horizontal(|ui| {
-            if ui.button(tl!("Remove Sign-ins")).clicked() {
-                let _ = app.run("ui.rememberSignIn", json!({"value": false}));
-            }
-            // (For entries that aren't there any more, or in a store that is gone.)
-            if ui.button(tl!("Stop Tracking")).on_hover_text(crate::names_forgotten()).clicked() {
-                let _ = app.run("ui.rememberSignIn", json!({"forgetNames": true}));
-            }
-        });
+        // Said in the status bar once; kept in sight here for as long as the session lasts.
+        if remember && let Some(trouble) = app.secrets_trouble {
+            ui.label(egui::RichText::new(crate::store_trouble_notice(trouble)).color(t.text_dim));
+        } else if let Some(said) = app.kept_notice() {
+            ui.label(egui::RichText::new(said).color(t.text_dim));
+            ui.horizontal(|ui| {
+                if ui.button(tl!("Remove Sign-ins")).clicked() {
+                    let _ = app.run("ui.rememberSignIn", json!({"value": false}));
+                }
+                // (For entries that aren't there any more, or in a store that is gone.)
+                if ui.button(tl!("Stop Tracking")).on_hover_text(crate::names_forgotten()).clicked() {
+                    let _ = app.run("ui.rememberSignIn", json!({"forgetNames": true}));
+                }
+            });
+        }
     }
-    row(ui, tl!("Microsoft application ID"), |ui| {
+    find.row(ui, tl!("Microsoft application ID"), &[], |ui| {
         // What Microsoft knows this installation by when an account signs in on its page; an
         // identifier from an app registration, not a secret.
         let built_in = !app.services.microsoft_client_id.is_empty();
@@ -1321,7 +1429,7 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             let _ = app.execute("ui.microsoftClientId", json!({"value": id.trim()}));
         }
     });
-    row(ui, tl!("Google Desktop application ID"), |ui| {
+    find.row(ui, tl!("Google Desktop application ID"), &[], |ui| {
         let mut id = app.ui.google_client_id.clone();
         let hint = if app.services.google_client_id.is_empty() {
             tl!("Waiting for MailCraft's Google registration")
@@ -1332,7 +1440,7 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             let _ = app.execute("ui.googleClientId", json!({"value": id.trim()}));
         }
     });
-    row(ui, tl!("Send and receive automatically"), |ui| {
+    find.row(ui, tl!("Send and receive automatically"), &[tl!("check for new mail")], |ui| {
         let label = |n: u32| match n {
             0 => tl!("Only when I ask").to_string(),
             1 => tl!("Every minute").to_string(),
@@ -1346,10 +1454,21 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             }
         });
     });
-    section(ui, tl!("Security"), t);
-    crate::security::options(app, ui, t);
-    section(ui, tl!("Calendar"), t);
-    row(ui, tl!("Week starts on"), |ui| {
+    find.section(ui, tl!("Security"), t);
+    if find.shows(
+        ui,
+        &[
+            tl!("Digital signatures and encryption"),
+            tl!("Your certificates and keys"),
+            tl!("Public keys of other people"),
+            tl!("An S/MIME certificate with its private key, in a .p12 or .pfx file"),
+            tl!("An OpenPGP secret key, protected by a passphrase"),
+        ],
+    ) {
+        crate::security::options(app, ui, t);
+    }
+    find.section(ui, tl!("Calendar"), t);
+    find.row(ui, tl!("Week starts on"), &[], |ui| {
         egui::ComboBox::from_id_salt("opt_week").selected_text(tl!(prefs.week_start.name())).show_ui(ui, |ui| {
             for d in Weekday::ALL {
                 if ui.selectable_label(d == prefs.week_start, tl!(d.name())).clicked() {
@@ -1358,7 +1477,7 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             }
         });
     });
-    row(ui, tl!("Working hours"), |ui| {
+    find.row(ui, tl!("Working hours"), &[], |ui| {
         let hour = |h: u8| crate::dates::time(h % 24, 0, prefs.twelve_hour);
         egui::ComboBox::from_id_salt("opt_work_start").selected_text(hour(prefs.work_start)).show_ui(ui, |ui| {
             for h in 0u8..prefs.work_end.min(23) {
@@ -1377,8 +1496,10 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
         });
     });
     // (The mailbox's own working hours are the ones in effect unless this says otherwise.)
-    crate::calendar_view::work_hours_option(app, ui);
-    row(ui, tl!("Reminder for new appointments"), |ui| {
+    if find.shows(ui, &[tl!("Use my own working hours")]) {
+        crate::calendar_view::work_hours_option(app, ui);
+    }
+    find.row(ui, tl!("Reminder for new appointments"), &[], |ui| {
         let label = |m: Option<u32>| match m {
             None => tl!("None").to_string(),
             Some(0) => tl!("At start time").to_string(),
@@ -1392,7 +1513,7 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             }
         });
     });
-    row(ui, tl!("Time scale"), |ui| {
+    find.row(ui, tl!("Time scale"), &[], |ui| {
         // What one row of the calendar's hours stands for.
         let current = mailcraft_engine::cmd::calendar_extra::time_scale(&app.session);
         let label = |minutes: u8| tln!(minutes, "{n} minute", "{n} minutes");
@@ -1404,12 +1525,19 @@ fn options(app: &mut MailApp, ui: &mut Ui, t: &Tokens) {
             }
         });
     });
-    let mut numbers = prefs.week_numbers;
-    if ui.checkbox(&mut numbers, tl!("Show week numbers in the Month view and the date navigator")).changed() {
-        let _ = app.run("view.weekNumbers", json!({"value": numbers}));
+    if find.shows(ui, &[tl!("Show week numbers in the Month view and the date navigator")]) {
+        let mut numbers = prefs.week_numbers;
+        if ui.checkbox(&mut numbers, tl!("Show week numbers in the Month view and the date navigator")).changed() {
+            let _ = app.run("view.weekNumbers", json!({"value": numbers}));
+        }
     }
-    crate::reading::invitation_options(app, ui);
-    time_zones(app, ui, &prefs);
+    if find.shows(ui, &[tl!("Delete meeting requests from the Inbox after responding")]) {
+        crate::reading::invitation_options(app, ui);
+    }
+    if find.shows(ui, &[tl!("Time zone"), tl!("Second time zone"), tl!("Show in the time bar"), tl!("This computer's, wherever it goes")]) {
+        time_zones(app, ui, &prefs);
+    }
+    find.finish(ui, t);
 }
 
 /// The time zone the calendar is shown in, and a second one for its time bar, each with a label

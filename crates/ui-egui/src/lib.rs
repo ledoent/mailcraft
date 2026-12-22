@@ -284,6 +284,9 @@ mod opened_message;
 #[cfg(test)]
 mod opened_message_tests;
 pub mod opening;
+mod options_find;
+#[cfg(test)]
+mod options_find_tests;
 pub mod out_of_sight;
 #[cfg(test)]
 mod out_of_sight_tests;
