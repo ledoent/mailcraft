@@ -1984,7 +1984,7 @@ msgid "An HTML signature file is at most 64 KB."
 msgstr "A HTML aláírásfájl legfeljebb 64 KB lehet."
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "An OpenPGP secret key, protected by a passphrase"
 msgstr "OpenPGP titkos kulcs, jelszóval védett"
@@ -1996,7 +1996,7 @@ msgid "An S/MIME certificate is trusted through its certification authority and 
 msgstr "A S/MIME tanúsítvány megbízható a tanúsító hatóság és nincs jelölve"
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "An S/MIME certificate with its private key, in a .p12 or .pfx file"
 msgstr "S/MIME tanúsítvány a saját kulcsával, .p12 vagy .pfx fájlban"
@@ -2450,7 +2450,7 @@ msgid "Aqua"
 msgstr "Akvamarin"
 
 #. android, command label, interface, name, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/cmd/mail.rs crates/model/src/mailbox.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/swipe.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/cmd/mail.rs crates/model/src/mailbox.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/swipe.rs
 #, fuzzy
 msgid "Archive"
 msgstr "Archiválás"
@@ -4279,7 +4279,7 @@ msgid "Clean Up"
 msgstr "Takarítás"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/reading/remote.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/options_find.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Clear"
 msgstr "Tiszta"
@@ -5495,7 +5495,7 @@ msgid "Delayed until {when}"
 msgstr "Késleltetve eddig: {when}"
 
 #. android, command label, interface, name, ribbon, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
 #, fuzzy
 msgid "Delete"
 msgstr "Törlés"
@@ -5623,7 +5623,7 @@ msgid "Delete and tell the people"
 msgstr "Törlés, és az érintettek értesítése"
 
 #. interface
-#: crates/ui-egui/src/reading/invitation.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/invitation.rs
 #, fuzzy
 msgid "Delete meeting requests from the Inbox after responding"
 msgstr "A találati kérelmek törlése a válasz után"
@@ -5779,7 +5779,7 @@ msgid "Digital signature can't be checked"
 msgstr "A digitális aláírás nem ellenőrizhető"
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Digital signatures and encryption"
 msgstr "Digitális aláírások és titkosítás"
@@ -6145,13 +6145,13 @@ msgid "Download pictures in every message without asking, except in Junk E-mail.
 msgstr "Minden üzenet képeit megkérdezés nélkül letölti, a Levélszemét mappa kivételével. Bekapcsoláskor először rákérdez; a Fájl › Beállítások újra kikapcsolja."
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/reading/remote.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Download pictures in mail automatically"
 msgstr "Képek automatikus letöltése"
 
 #. interface
-#: crates/ui-egui/src/reading/remote.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Download pictures in mail from people in my contacts"
 msgstr "Képek letöltése a névjegyzékemben szereplő személyek leveleiben"
@@ -7321,7 +7321,7 @@ msgid "First save Google's standard IMAP and SMTP settings and a matching email 
 msgstr "Először mentse el a Google szokásos IMAP és SMTP beállításait és a megfelelő e-mail felhasználónevet, mielőtt bejelentkezési módszereket váltana."
 
 #. android, interface, name
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailRowView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/session.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/swipe.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailRowView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/swipe.rs
 #, fuzzy
 msgid "Flag"
 msgstr "Jelölő"
@@ -9820,7 +9820,7 @@ msgid "Keep data"
 msgstr "Adatok megtartása"
 
 #. interface
-#: crates/ui-egui/src/reading/remote.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Keep downloaded pictures on this computer"
 msgstr "A letöltött képek megtartása ezen a számítógépen"
@@ -11282,7 +11282,7 @@ msgid "Mark as Unread"
 msgstr "Megjelölés olvasatlanként"
 
 #. android, interface, name
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailRowView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/swipe.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailRowView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/swipe.rs
 #, fuzzy
 msgid "Mark as read"
 msgstr "Megjelölés olvasottként"
@@ -13044,6 +13044,11 @@ msgstr "Nincs üzenet."
 #, fuzzy
 msgid "No new version is ready to install."
 msgstr "Nincs új verzió telepíthető."
+
+#. interface
+#: crates/ui-egui/src/options_find.rs
+msgid "No options match \"{query}\"."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt
@@ -15424,7 +15429,7 @@ msgid "Preview attachments with local PdfCraft"
 msgstr "Előnézeti mellékletok helyi PdfCraft"
 
 #. interface
-#: crates/ui-egui/src/attachment_preview.rs
+#: crates/ui-egui/src/attachment_preview.rs crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Preview attachments with local PdfCraft and PhotoCraft"
 msgstr "Előnézeti mellékletok helyi PdfCraft és PhotoCraft"
@@ -15666,7 +15671,7 @@ msgid "Public keys kept ({n}):"
 msgstr "Nyilvános kulcsok ({n}):"
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Public keys of other people"
 msgstr "Más emberek nyilvános kulcsai"
@@ -17560,6 +17565,11 @@ msgstr "Keresés a levelekben"
 msgid "Search mail (try from:, has:attachment, is:unread)"
 msgstr "Keresés a levelekben (pl. from:, has:attachment, is:unread)"
 
+#. interface
+#: crates/ui-egui/src/options_find.rs
+msgid "Search options"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt crates/ui-egui/src/chrome.rs
 #, fuzzy
@@ -18689,13 +18699,13 @@ msgid "Show a desktop alert"
 msgstr "Asztali értesítés megjelenítése"
 
 #. interface
-#: crates/ui-egui/src/alerts.rs
+#: crates/ui-egui/src/alerts.rs crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Show a desktop alert for reminders"
 msgstr "Asztali értesítés az emlékeztetőkről"
 
 #. interface
-#: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/alerts.rs
+#: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Show a desktop alert when new mail arrives"
 msgstr "Asztali értesítés új levél érkezésekor"
@@ -18807,13 +18817,13 @@ msgid "Show password"
 msgstr "Jelszó megjelenítése"
 
 #. interface
-#: crates/ui-egui/src/reading/attachment_pictures.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/attachment_pictures.rs
 #, fuzzy
 msgid "Show picture attachments as pictures"
 msgstr "Képmellékletek megjelenítése képként"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/sender_images.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/sender_images.rs
 #, fuzzy
 msgid "Show sender images from Gravatar, favicon.im and Google"
 msgstr "Feladóképek megjelenítése a Gravatarról, a favicon.im-ről és a Google-ről"
@@ -18831,7 +18841,7 @@ msgid "Show the Copy under Shared Calendars"
 msgstr "Másolat megjelenítése a Megosztott naptárak alatt"
 
 #. interface
-#: crates/ui-egui/src/favorites_sync.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/favorites_sync.rs
 #, fuzzy
 msgid "Show the Favorites from Outlook in the folder pane"
 msgstr "A kedvencek megjelenítése az Outlook mappában"
@@ -25167,7 +25177,7 @@ msgid "Use my own identity provider"
 msgstr "Saját identitásszolgáltató használata"
 
 #. interface
-#: crates/ui-egui/src/calendar_view.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "Use my own working hours"
 msgstr "Saját munkaidő használata"
@@ -26155,7 +26165,7 @@ msgid "Your calendar: {day}"
 msgstr "A naptárad: {day}"
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Your certificates and keys"
 msgstr "A tanúsítványod és kulcsaid"
@@ -27105,6 +27115,11 @@ msgstr[0] "és még {n}, amelyek most nem lesznek egyesítve"
 msgstr[1] "és még {n}, amelyek most nem lesznek egyesítve"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "appearance dark mode light mode"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/encryption.rs
 #, fuzzy
 msgid "arrived {date}"
@@ -27170,6 +27185,11 @@ msgstr "a kategória: {words}"
 #, fuzzy
 msgid "changes to contacts on a contacts server are not sent in this version"
 msgstr "a névjegykiszolgálón lévő névjegyek módosításait ez a verzió nem küldi el"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "check for new mail"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/send_later.rs
@@ -27462,6 +27482,11 @@ msgid "from {words}"
 msgstr "feladó: {words}"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "gesture trackpad touchpad"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "has an attachment"
@@ -27508,6 +27533,11 @@ msgstr "Az iCloud alkalmazásspecifikus jelszót kér, nem az Apple-fiók jelsza
 #, fuzzy
 msgid "icloud.com, me.com and mac.com"
 msgstr "icloud.com, me.com és mac.com"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "images"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -28360,6 +28390,11 @@ msgstr "Nincs mit visszacsinálni."
 #, fuzzy
 msgid "nothing to undo in the message"
 msgstr "nincs visszavonható művelet az üzenetben"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "notifications"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/reminders.rs
@@ -30846,6 +30881,11 @@ msgstr[0] "alkalom"
 msgstr[1] "alkalom"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "time format"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
 msgid "to {n} person"
@@ -30900,6 +30940,11 @@ msgstr "Túl sok zászló egy parancshoz"
 #, fuzzy
 msgid "type an address, such as someone@example.org, or a domain, such as @example.org"
 msgstr "Írjon be egy címet, például valaki@pream.org vagy egy domain, mint például @pream.org"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "undo send delay"
+msgstr ""
 
 #. why a mail server couldn't be used
 #: crates/proto/src/lib.rs
@@ -31132,6 +31177,11 @@ msgstr "az identitásszolgáltató címeinek https://-sel kell kezdődniük"
 #, fuzzy
 msgid "your server"
 msgstr "az Ön szervere"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "zoom font size"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/graph_switch.rs

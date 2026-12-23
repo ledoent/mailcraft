@@ -1982,7 +1982,7 @@ msgid "An HTML signature file is at most 64 KB."
 msgstr "Un archivo de firma HTML ocupa como máximo 64 KB."
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "An OpenPGP secret key, protected by a passphrase"
 msgstr "Una clave secreta OpenPGP, protegida por una frase de contraseña"
@@ -1994,7 +1994,7 @@ msgid "An S/MIME certificate is trusted through its certification authority and 
 msgstr "Un certificado S/MIME es de confianza a través de su entidad de certificación y no se marca como Verificado"
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "An S/MIME certificate with its private key, in a .p12 or .pfx file"
 msgstr "Un certificado S/MIME con su clave privada, en un archivo .p12 o .pfx"
@@ -2448,7 +2448,7 @@ msgid "Aqua"
 msgstr "Aguamarina"
 
 #. android, command label, interface, name, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/cmd/mail.rs crates/model/src/mailbox.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/swipe.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/cmd/mail.rs crates/model/src/mailbox.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/swipe.rs
 #, fuzzy
 msgid "Archive"
 msgstr "Archivar"
@@ -4278,7 +4278,7 @@ msgid "Clean Up"
 msgstr "Limpiar"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/reading/remote.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/options_find.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Clear"
 msgstr "Borrar"
@@ -5497,7 +5497,7 @@ msgid "Delayed until {when}"
 msgstr "Retrasado hasta {when}"
 
 #. android, command label, interface, name, ribbon, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
 #, fuzzy
 msgid "Delete"
 msgstr "Eliminar"
@@ -5627,7 +5627,7 @@ msgid "Delete and tell the people"
 msgstr "Eliminar y avisar a los asistentes"
 
 #. interface
-#: crates/ui-egui/src/reading/invitation.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/invitation.rs
 #, fuzzy
 msgid "Delete meeting requests from the Inbox after responding"
 msgstr "Eliminar las convocatorias de reunión de la Bandeja de entrada después de responder"
@@ -5783,7 +5783,7 @@ msgid "Digital signature can't be checked"
 msgstr "No se puede comprobar la firma digital"
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Digital signatures and encryption"
 msgstr "Firmas digitales y cifrado"
@@ -6149,13 +6149,13 @@ msgid "Download pictures in every message without asking, except in Junk E-mail.
 msgstr "Descarga las imágenes de cada mensaje sin preguntar, excepto en Correo no deseado. Pregunta antes; Archivo › Opciones lo desactiva de nuevo."
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/reading/remote.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Download pictures in mail automatically"
 msgstr "Descargar imágenes del correo automáticamente"
 
 #. interface
-#: crates/ui-egui/src/reading/remote.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Download pictures in mail from people in my contacts"
 msgstr "Descargar imágenes en correos de personas de mis contactos"
@@ -7329,7 +7329,7 @@ msgid "First save Google's standard IMAP and SMTP settings and a matching email 
 msgstr "Primero guarde la configuración IMAP y SMTP estándar de Google y un nombre de usuario de correo coincidente antes de cambiar de método de inicio de sesión."
 
 #. android, interface, name
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailRowView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/session.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/swipe.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailRowView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/swipe.rs
 #, fuzzy
 msgid "Flag"
 msgstr "Marca"
@@ -9825,7 +9825,7 @@ msgid "Keep data"
 msgstr "Conservar los datos"
 
 #. interface
-#: crates/ui-egui/src/reading/remote.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Keep downloaded pictures on this computer"
 msgstr "Conservar las imágenes descargadas en este equipo"
@@ -11287,7 +11287,7 @@ msgid "Mark as Unread"
 msgstr "Marcar como no leído"
 
 #. android, interface, name
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailRowView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/swipe.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailRowView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/swipe.rs
 #, fuzzy
 msgid "Mark as read"
 msgstr "Marcar como leído"
@@ -13052,6 +13052,11 @@ msgstr "Sin mensajes."
 #, fuzzy
 msgid "No new version is ready to install."
 msgstr "No hay ninguna versión nueva lista para instalar."
+
+#. interface
+#: crates/ui-egui/src/options_find.rs
+msgid "No options match \"{query}\"."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt
@@ -15432,7 +15437,7 @@ msgid "Preview attachments with local PdfCraft"
 msgstr "Ver vista previa de los datos adjuntos con PdfCraft local"
 
 #. interface
-#: crates/ui-egui/src/attachment_preview.rs
+#: crates/ui-egui/src/attachment_preview.rs crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Preview attachments with local PdfCraft and PhotoCraft"
 msgstr "Ver vista previa de los datos adjuntos con PdfCraft y PhotoCraft locales"
@@ -15674,7 +15679,7 @@ msgid "Public keys kept ({n}):"
 msgstr "Claves públicas guardadas ({n}):"
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Public keys of other people"
 msgstr "Claves públicas de otras personas"
@@ -17569,6 +17574,11 @@ msgstr "Buscar en el correo"
 msgid "Search mail (try from:, has:attachment, is:unread)"
 msgstr "Buscar en el correo (pruebe from:, has:attachment, is:unread)"
 
+#. interface
+#: crates/ui-egui/src/options_find.rs
+msgid "Search options"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt crates/ui-egui/src/chrome.rs
 #, fuzzy
@@ -18701,13 +18711,13 @@ msgid "Show a desktop alert"
 msgstr "Mostrar una alerta de escritorio"
 
 #. interface
-#: crates/ui-egui/src/alerts.rs
+#: crates/ui-egui/src/alerts.rs crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Show a desktop alert for reminders"
 msgstr "Mostrar una alerta de escritorio para los avisos"
 
 #. interface
-#: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/alerts.rs
+#: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Show a desktop alert when new mail arrives"
 msgstr "Mostrar una alerta de escritorio cuando llegue correo nuevo"
@@ -18818,13 +18828,13 @@ msgid "Show password"
 msgstr "Mostrar contraseña"
 
 #. interface
-#: crates/ui-egui/src/reading/attachment_pictures.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/attachment_pictures.rs
 #, fuzzy
 msgid "Show picture attachments as pictures"
 msgstr "Mostrar los datos adjuntos de imagen como imágenes"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/sender_images.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/sender_images.rs
 #, fuzzy
 msgid "Show sender images from Gravatar, favicon.im and Google"
 msgstr "Mostrar imágenes de remitentes de Gravatar, favicon.im y Google"
@@ -18842,7 +18852,7 @@ msgid "Show the Copy under Shared Calendars"
 msgstr "Mostrar la copia en Calendarios compartidos"
 
 #. interface
-#: crates/ui-egui/src/favorites_sync.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/favorites_sync.rs
 #, fuzzy
 msgid "Show the Favorites from Outlook in the folder pane"
 msgstr "Mostrar los Favoritos de Outlook en el panel de carpetas"
@@ -25171,7 +25181,7 @@ msgid "Use my own identity provider"
 msgstr "Usar mi propio proveedor de identidad"
 
 #. interface
-#: crates/ui-egui/src/calendar_view.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "Use my own working hours"
 msgstr "Usar mi propio horario laboral"
@@ -26162,7 +26172,7 @@ msgid "Your calendar: {day}"
 msgstr "Su calendario: {day}"
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Your certificates and keys"
 msgstr "Sus certificados y claves"
@@ -27111,6 +27121,11 @@ msgstr[0] "y {n} más, no combinado ahora"
 msgstr[1] "y {n} más, no combinados ahora"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "appearance dark mode light mode"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/encryption.rs
 #, fuzzy
 msgid "arrived {date}"
@@ -27176,6 +27191,11 @@ msgstr "la categoría es {words}"
 #, fuzzy
 msgid "changes to contacts on a contacts server are not sent in this version"
 msgstr "en esta versión no se envían los cambios de los contactos de un servidor de contactos"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "check for new mail"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/send_later.rs
@@ -27467,6 +27487,11 @@ msgid "from {words}"
 msgstr "de {words}"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "gesture trackpad touchpad"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "has an attachment"
@@ -27513,6 +27538,11 @@ msgstr "iCloud necesita una contraseña específica para la app, no la contrase�
 #, fuzzy
 msgid "icloud.com, me.com and mac.com"
 msgstr "icloud.com, me.com y mac.com"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "images"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -28365,6 +28395,11 @@ msgstr "no hay nada que deshacer"
 #, fuzzy
 msgid "nothing to undo in the message"
 msgstr "no hay nada que deshacer en el mensaje"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "notifications"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/reminders.rs
@@ -30850,6 +30885,11 @@ msgstr[0] "vez"
 msgstr[1] "veces"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "time format"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
 msgid "to {n} person"
@@ -30904,6 +30944,11 @@ msgstr "demasiadas marcas para un solo comando"
 #, fuzzy
 msgid "type an address, such as someone@example.org, or a domain, such as @example.org"
 msgstr "escriba una dirección, como alguien@example.org, o un dominio, como @example.org"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "undo send delay"
+msgstr ""
 
 #. why a mail server couldn't be used
 #: crates/proto/src/lib.rs
@@ -31136,6 +31181,11 @@ msgstr "las direcciones de su proveedor de identidad deben empezar por https://"
 #, fuzzy
 msgid "your server"
 msgstr "su servidor"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "zoom font size"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/graph_switch.rs

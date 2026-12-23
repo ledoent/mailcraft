@@ -1977,7 +1977,7 @@ msgid "An HTML signature file is at most 64 KB."
 msgstr "HTML 签名文件最大 64 KB。"
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "An OpenPGP secret key, protected by a passphrase"
 msgstr "由密码短语保护的 OpenPGP 私钥"
@@ -1989,7 +1989,7 @@ msgid "An S/MIME certificate is trusted through its certification authority and 
 msgstr "S/MIME 证书通过证书颁发机构建立信任，不会标记为“已验证”"
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "An S/MIME certificate with its private key, in a .p12 or .pfx file"
 msgstr ".p12 或 .pfx 文件中的 S/MIME 证书及其私钥"
@@ -2441,7 +2441,7 @@ msgid "Aqua"
 msgstr "水绿色"
 
 #. android, command label, interface, name, ribbon
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/cmd/mail.rs crates/model/src/mailbox.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/swipe.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/cmd/mail.rs crates/model/src/mailbox.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/swipe.rs
 #, fuzzy
 msgid "Archive"
 msgstr "归档"
@@ -4273,7 +4273,7 @@ msgid "Clean Up"
 msgstr "清理"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/reading/remote.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/options_find.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Clear"
 msgstr "清除"
@@ -5493,7 +5493,7 @@ msgid "Delayed until {when}"
 msgstr "延迟至{when}"
 
 #. android, command label, interface, name, ribbon, ribbon location
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/CalendarEditor.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/TaskEditorScreen.kt crates/engine/src/cmd/calendar.rs crates/engine/src/cmd/junk.rs crates/engine/src/cmd/mail.rs crates/engine/src/cmd/people.rs crates/engine/src/cmd/tasks.rs crates/ui-egui/src/agent_gate.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/calendar_view.rs crates/ui-egui/src/dialogs.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/people_view.rs crates/ui-egui/src/ribbon.rs crates/ui-egui/src/signatures.rs crates/ui-egui/src/swipe.rs crates/ui-egui/src/tasks_view.rs
 #, fuzzy
 msgid "Delete"
 msgstr "删除"
@@ -5623,7 +5623,7 @@ msgid "Delete and tell the people"
 msgstr "删除并通知相关人员"
 
 #. interface
-#: crates/ui-egui/src/reading/invitation.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/invitation.rs
 #, fuzzy
 msgid "Delete meeting requests from the Inbox after responding"
 msgstr "回复后从收件箱中删除会议请求"
@@ -5779,7 +5779,7 @@ msgid "Digital signature can't be checked"
 msgstr "无法验证数字签名"
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Digital signatures and encryption"
 msgstr "数字签名和加密"
@@ -6145,13 +6145,13 @@ msgid "Download pictures in every message without asking, except in Junk E-mail.
 msgstr "无需逐封询问即可下载邮件中的图片，垃圾邮件除外。开启此功能前会先征求您的同意；可在“文件 › 选项”中关闭。"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/reading/remote.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Download pictures in mail automatically"
 msgstr "自动下载邮件中的图片"
 
 #. interface
-#: crates/ui-egui/src/reading/remote.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Download pictures in mail from people in my contacts"
 msgstr "下载来自我的联系人的邮件中的图片"
@@ -7316,7 +7316,7 @@ msgid "First save Google's standard IMAP and SMTP settings and a matching email 
 msgstr "在切换登录方法之前，首先保存 Google 的标准 IMAP 和 SMTP 设置以及匹配的电子邮件用户名。"
 
 #. android, interface, name
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailRowView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/session.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/swipe.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailListModel.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailRowView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt crates/engine/src/session.rs crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view/columns.rs crates/ui-egui/src/swipe.rs
 #, fuzzy
 msgid "Flag"
 msgstr "标记"
@@ -9813,7 +9813,7 @@ msgid "Keep data"
 msgstr "保留数据"
 
 #. interface
-#: crates/ui-egui/src/reading/remote.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/remote.rs
 #, fuzzy
 msgid "Keep downloaded pictures on this computer"
 msgstr "在此计算机上保留已下载的图片"
@@ -11274,7 +11274,7 @@ msgid "Mark as Unread"
 msgstr "标记为未读"
 
 #. android, interface, name
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailRowView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/swipe.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/MailRowView.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/NoticeButtons.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/ReadingToolbar.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/RowActionsSheet.kt apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/SettingsScreen.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/forms.rs crates/ui-egui/src/mail_view.rs crates/ui-egui/src/swipe.rs
 #, fuzzy
 msgid "Mark as read"
 msgstr "标记为已读"
@@ -13036,6 +13036,11 @@ msgstr "没有邮件。"
 #, fuzzy
 msgid "No new version is ready to install."
 msgstr "没有新版本可供安装。"
+
+#. interface
+#: crates/ui-egui/src/options_find.rs
+msgid "No options match \"{query}\"."
+msgstr ""
 
 #. android
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt
@@ -15413,7 +15418,7 @@ msgid "Preview attachments with local PdfCraft"
 msgstr "使用本地 PdfCraft 预览附件"
 
 #. interface
-#: crates/ui-egui/src/attachment_preview.rs
+#: crates/ui-egui/src/attachment_preview.rs crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Preview attachments with local PdfCraft and PhotoCraft"
 msgstr "使用本地 PdfCraft 和 PhotoCraft 预览附件"
@@ -15654,7 +15659,7 @@ msgid "Public keys kept ({n}):"
 msgstr "已保存的公钥（{n}）："
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Public keys of other people"
 msgstr "其他人的公钥"
@@ -17551,6 +17556,11 @@ msgstr "搜索邮件"
 msgid "Search mail (try from:, has:attachment, is:unread)"
 msgstr "搜索邮件（可尝试 from:、has:attachment、is:unread）"
 
+#. interface
+#: crates/ui-egui/src/options_find.rs
+msgid "Search options"
+msgstr ""
+
 #. android, interface
 #: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PeopleScreen.kt crates/ui-egui/src/chrome.rs
 #, fuzzy
@@ -18680,13 +18690,13 @@ msgid "Show a desktop alert"
 msgstr "显示桌面通知"
 
 #. interface
-#: crates/ui-egui/src/alerts.rs
+#: crates/ui-egui/src/alerts.rs crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Show a desktop alert for reminders"
 msgstr "提醒到期时显示桌面通知"
 
 #. interface
-#: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/alerts.rs
+#: crates/ui-egui/src/account_setup.rs crates/ui-egui/src/alerts.rs crates/ui-egui/src/backstage.rs
 #, fuzzy
 msgid "Show a desktop alert when new mail arrives"
 msgstr "新邮件到达时显示桌面通知"
@@ -18798,13 +18808,13 @@ msgid "Show password"
 msgstr "显示密码"
 
 #. interface
-#: crates/ui-egui/src/reading/attachment_pictures.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/reading/attachment_pictures.rs
 #, fuzzy
 msgid "Show picture attachments as pictures"
 msgstr "将图片附件显示为图片"
 
 #. android, interface
-#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/sender_images.rs
+#: apps/mailcraft-android/app/src/main/kotlin/work/mailcraft/android/PicturesSettings.kt crates/ui-egui/src/backstage.rs crates/ui-egui/src/sender_images.rs
 #, fuzzy
 msgid "Show sender images from Gravatar, favicon.im and Google"
 msgstr "显示来自 Gravatar、favicon.im 和 Google 的发件人图像"
@@ -18822,7 +18832,7 @@ msgid "Show the Copy under Shared Calendars"
 msgstr "在共享日历下显示副本"
 
 #. interface
-#: crates/ui-egui/src/favorites_sync.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/favorites_sync.rs
 #, fuzzy
 msgid "Show the Favorites from Outlook in the folder pane"
 msgstr "在文件夹窗格中显示 Outlook 中的收藏夹"
@@ -25129,7 +25139,7 @@ msgid "Use my own identity provider"
 msgstr "使用我自己的身份提供程序"
 
 #. interface
-#: crates/ui-egui/src/calendar_view.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/calendar_view.rs
 #, fuzzy
 msgid "Use my own working hours"
 msgstr "使用我自己的工作时间"
@@ -26123,7 +26133,7 @@ msgid "Your calendar: {day}"
 msgstr "您的日历：{day}"
 
 #. interface
-#: crates/ui-egui/src/security.rs
+#: crates/ui-egui/src/backstage.rs crates/ui-egui/src/security.rs
 #, fuzzy
 msgid "Your certificates and keys"
 msgstr "您的证书和密钥"
@@ -27069,6 +27079,11 @@ msgid_plural "and {n} more, not merged now"
 msgstr[0] "还有 {n} 项，本次未合并"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "appearance dark mode light mode"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/encryption.rs
 #, fuzzy
 msgid "arrived {date}"
@@ -27134,6 +27149,11 @@ msgstr "类别为 {words}"
 #, fuzzy
 msgid "changes to contacts on a contacts server are not sent in this version"
 msgstr "此版本不发送对联系人服务器上联系人的更改"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "check for new mail"
+msgstr ""
 
 #. what a command says
 #: crates/engine/src/cmd/send_later.rs
@@ -27426,6 +27446,11 @@ msgid "from {words}"
 msgstr "来自 {words}"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "gesture trackpad touchpad"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/forms.rs
 #, fuzzy
 msgid "has an attachment"
@@ -27472,6 +27497,11 @@ msgstr "iCloud 需要 App 专用密码，而不是您的 Apple 账户密码。"
 #, fuzzy
 msgid "icloud.com, me.com and mac.com"
 msgstr "icloud.com、me.com 和 mac.com"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "images"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/forms.rs
@@ -28324,6 +28354,11 @@ msgstr "没有可撤销的操作"
 #, fuzzy
 msgid "nothing to undo in the message"
 msgstr "邮件中没有可撤销的操作"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "notifications"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/reminders.rs
@@ -30809,6 +30844,11 @@ msgid_plural "times"
 msgstr[0] "次"
 
 #. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "time format"
+msgstr ""
+
+#. interface
 #: crates/ui-egui/src/dialogs.rs
 #, fuzzy
 msgid "to {n} person"
@@ -30862,6 +30902,11 @@ msgstr "单条命令中的标志过多"
 #, fuzzy
 msgid "type an address, such as someone@example.org, or a domain, such as @example.org"
 msgstr "输入地址，例如 someone@example.org；或输入域，例如 @example.org"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "undo send delay"
+msgstr ""
 
 #. why a mail server couldn't be used
 #: crates/proto/src/lib.rs
@@ -31094,6 +31139,11 @@ msgstr "你的身份提供程序的地址必须以 https:// 开头"
 #, fuzzy
 msgid "your server"
 msgstr "您的服务器"
+
+#. interface
+#: crates/ui-egui/src/backstage.rs
+msgid "zoom font size"
+msgstr ""
 
 #. interface
 #: crates/ui-egui/src/graph_switch.rs
