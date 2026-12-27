@@ -173,6 +173,9 @@ fn an_address_that_is_only_written_in_from_is_never_named_to_microsoft() {
     s.mailbox.add_message(m).unwrap();
     let sends = crate::cmd::graph_send::sends(&s, a);
     assert!(sends.iter().all(|u| u.from.is_none()), "{sends:?}");
+    // It goes from the account's own address, as a saved draft does.
+    let from: Vec<_> = sends.iter().filter_map(|u| u.mime.as_ref()).map(|m| m.from.email.as_str()).collect();
+    assert_eq!(from, [OWN]);
 }
 
 #[test]
@@ -412,6 +415,25 @@ fn a_saved_draft_goes_from_an_alias_only_while_the_account_still_has_it() {
     // address, as the message window would show it (CodeRabbit on #3046).
     s.run("account.setSenderAddresses", &json!({"id": a, "addresses": []})).unwrap();
     assert_eq!(from_of(&s), Some(("Ada".to_string(), OWN.to_string())));
+}
+
+/// benandez on #3046: a message that was never saved as a draft goes from an alias only while the
+/// account still has it, as a saved one does.
+#[test]
+fn a_message_never_saved_goes_from_an_alias_only_while_the_account_still_has_it() {
+    let (mut s, a) = session();
+    s.run("mail.new", &json!({"account": a, "from": ALIAS, "to": "kit@example.net", "subject": "Queued", "body": "Hello."})).unwrap();
+    s.run("compose.send", &json!({})).unwrap();
+    // What is told to the send beside the message, and what the message itself says.
+    let from_of = |s: &Session| {
+        let sends = crate::cmd::graph_send::sends(s, a);
+        let [up] = sends.as_slice() else { panic!("{sends:?}") };
+        assert!(up.draft.is_none(), "it was never saved");
+        (up.from.as_ref().map(|f| f.email.clone()), up.mime.as_ref().map(|m| (m.from.name.clone(), m.from.email.clone())).unwrap())
+    };
+    assert_eq!(from_of(&s), (Some(ALIAS.to_string()), ("Ada at Sales".to_string(), ALIAS.to_string())));
+    s.run("account.setSenderAddresses", &json!({"id": a, "addresses": []})).unwrap();
+    assert_eq!(from_of(&s), (None, ("Ada".to_string(), OWN.to_string())));
 }
 
 /// benandez on #3046: the alias went up to the server's draft but the answer was lost, so this

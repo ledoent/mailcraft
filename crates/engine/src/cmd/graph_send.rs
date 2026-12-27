@@ -144,7 +144,16 @@ pub fn sends(s: &Session, account: Id) -> Vec<SendUp> {
             // Graph documents it, by `from` (#2576): for either the network side makes this MIME
             // into a draft, sets them, and sends that, instead of `sendMail`.
             _ => {
-                SendUp { message: m.id, draft: None, from: alias(&m), mime: Some(Box::new(m.clone())), discard: String::new(), ..Default::default() }
+                let mut whole = Box::new(m);
+                // As a saved draft goes: from an alias only while the account still has it, else
+                // from the mailbox's own address (benandez on #3046). One Digitally signed or
+                // Encrypted goes as its own bytes, and a shared mailbox's is from its own address.
+                if let Some(owner) = owner.filter(|a| a.kind == mailcraft_model::AccountKind::Microsoft && !a.is_shared())
+                    && !(whole.sign_with.is_some() || whole.encrypt_with.is_some() || whole.encrypt == Some(true))
+                {
+                    whole.from = super::graph_drafts::sendable_from(&whole, owner);
+                }
+                SendUp { message: whole.id, draft: None, from: alias(&whole), mime: Some(whole), discard: String::new(), ..Default::default() }
             }
         })
         .collect()
