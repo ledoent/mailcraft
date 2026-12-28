@@ -12470,6 +12470,12 @@ msgid "Microsoft mail authorization unavailable; check your sign-in"
 msgstr "Autorización de correo de Microsoft no disponible; compruebe su inicio de sesión"
 
 #. interface
+#: crates/ui-egui/src/compose/from_list.rs
+#, fuzzy
+msgid "Microsoft may send this from the mailbox's main address instead, if your organisation doesn't allow sending from aliases."
+msgstr "Si su organización no permite enviar desde alias, es posible que Microsoft envíe este mensaje desde la dirección principal del buzón."
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
 msgid "Microsoft needs an application ID"

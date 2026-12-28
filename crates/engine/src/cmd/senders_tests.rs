@@ -352,8 +352,10 @@ fn a_send_as_address_is_never_the_owners_own_and_an_alias_is() {
 /// and add it to `a_send_as_address_is_never_the_owners_own_and_an_alias_is`; else count it here.
 const SENDER_ADDRESS_READERS: [(&str, usize); 10] = [
     ("crates/engine/src/cmd/compose.rs", 4),
-    // Who a Microsoft account's draft or send names as From (#2576): either kind.
-    ("crates/engine/src/cmd/graph_drafts.rs", 1),
+    // Who a Microsoft account's draft or send names as From (#2576): either kind. (And whether its
+    // server's copy may be from one, as it is fetched, saved or queued: either kind too.)
+    ("crates/engine/src/cmd/graph_down.rs", 1),
+    ("crates/engine/src/cmd/graph_drafts.rs", 3),
     ("crates/engine/src/cmd/graph_send.rs", 1),
     ("crates/engine/src/cmd/senders.rs", 2),
     ("crates/engine/src/cmd/signature.rs", 2),
@@ -363,7 +365,8 @@ const SENDER_ADDRESS_READERS: [(&str, usize); 10] = [
     ("crates/model/src/senders.rs", 12),
     ("crates/net/src/send.rs", 1),
     ("crates/ui-egui/src/account_setup/senders.rs", 1),
-    ("crates/ui-egui/src/compose/from_list.rs", 2),
+    // (The third reads which kind the From chosen is, for the note under it, #2576.)
+    ("crates/ui-egui/src/compose/from_list.rs", 3),
 ];
 
 /// `.sender_addresses` (the list or the method) and `.sender_address(` in `text`.

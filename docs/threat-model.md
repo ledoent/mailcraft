@@ -409,7 +409,7 @@ Writes any bytes into a message: crafted MIME, HTML, headers, attachments, pictu
   takes none yet: whether its server keeps or rewrites one hasn't been tried (#2174). A From that
   isn't one of them never reaches SMTP's `MAIL FROM`, which falls back to the account's own
   (`crates/net/src/send.rs`, `Envelope::of`), nor Graph's `from`: when a draft is saved and when
-  it is sent, that names only one of them, else the account's own address
+  it is sent, that names only one of them, or the account's own address once a draft had one of them
   (`crates/engine/src/cmd/graph_drafts.rs`, `sendable_from`; Microsoft itself refuses an address
   the mailbox may not send as). A message being written from an address taken off the list isn't
   sent. A reply's From is picked from the original's To, Cc,

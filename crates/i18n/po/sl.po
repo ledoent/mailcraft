@@ -12534,6 +12534,12 @@ msgid "Microsoft mail authorization unavailable; check your sign-in"
 msgstr "Pooblastilo za Microsoftovo pošto ni na voljo; preverite svojo prijavo"
 
 #. interface
+#: crates/ui-egui/src/compose/from_list.rs
+#, fuzzy
+msgid "Microsoft may send this from the mailbox's main address instead, if your organisation doesn't allow sending from aliases."
+msgstr "Če vaša organizacija ne dovoli pošiljanja z vzdevkov, lahko Microsoft to sporočilo pošlje z glavnega naslova nabiralnika."
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
 msgid "Microsoft needs an application ID"

@@ -2180,6 +2180,8 @@ fn fields(t: &Message, a: &Message, c: &Arc<Message>, now: &Mailbox, g: &BTreeSe
     if let Some(sd) = m.server_draft.as_mut().filter(|_| differs) {
         sd.pending = true;
         sd.saves = sd.saves.saturating_add(1);
+        // (Back from an alias, the server may have it from the alias again, #2576.)
+        sd.aliased |= t.server_draft.as_ref().is_some_and(|then| then.aliased);
     }
     Some(Arc::new(m))
 }

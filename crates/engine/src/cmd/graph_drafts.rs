@@ -65,11 +65,24 @@ fn to_be_encrypted(m: &Message) -> bool {
     m.encrypt == Some(true) || m.encrypt_with.is_some()
 }
 
+/// Whether the server's copy of a draft of `account` may be from an alias (#2576): it was saved or
+/// queued here from one ([`ServerDraft::aliased`]), or the server has it so.
+fn may_be_aliased(sd: &ServerDraft, account: &Account) -> bool {
+    let has = |was: &DraftState| was.from == mailcraft_model::sync::FROM_UNKNOWN || account.sender_address(&was.from).is_some();
+    sd.aliased || sd.synced.as_ref().is_some_and(has)
+}
+
+/// Note on `sd`, as a draft of `account` is saved or queued from the address `from`, that the
+/// server's copy may be from an alias from now on (#2576), when `from` is one, or the server has it
+/// from one already: also should the alias be taken off the list, or the answer never come.
+pub(super) fn note_alias(sd: &mut ServerDraft, account: Option<&Account>, from: &str) {
+    sd.aliased |= account.is_some_and(|account| account.sender_address(from).is_some() || may_be_aliased(sd, account));
+}
+
 /// What of `m`, a draft of `account`, goes up: what differs from what the server last had. A draft
 /// from the account's own address names its From only after an alias (#2576).
 pub fn draft_up(m: &Message, account: &Account) -> Option<DraftUp> {
     let sd = m.server_draft.as_ref()?;
-    let own = account.email.as_str();
     // Who it may go up as from: never an address only written in it (benandez on #3046).
     let from = sendable_from(m, account);
     let id = m.server.as_ref().filter(|s| !s.gone).map(|s| s.id.clone()).unwrap_or_default();
@@ -78,11 +91,6 @@ pub fn draft_up(m: &Message, account: &Account) -> Option<DraftUp> {
     let on_server = !id.is_empty();
     let now = DraftState::of(m);
     let synced = sd.synced.as_ref();
-    // What the server has of it isn't known, and it may have one: on the server with no baseline,
-    // or saved again after a save whose answer never came (the run finds that draft by its marker).
-    // Who it is from is then named whatever it is, so that an alias the server may hold is never
-    // left there (CodeRabbit on #3046). A first save names only an alias.
-    let unknown = synced.is_none() && (on_server || sd.saves > 1);
     let differs = |same: &dyn Fn(&DraftState) -> bool| !synced.is_some_and(same);
     let names = |state: &DraftState| {
         let mut all: Vec<(String, u64)> = state.attachments.iter().map(|a| (a.name.clone(), a.hash)).collect();
@@ -105,15 +113,7 @@ pub fn draft_up(m: &Message, account: &Account) -> Option<DraftUp> {
         change_key: m.server.as_ref().filter(|s| !s.gone).map(|s| s.change_key.clone()).unwrap_or_default(),
         saves: sd.saves,
         subject: differs(&|was| was.subject == now.subject).then(|| m.subject.clone()),
-        // (One the server never had says who it is from only when that is an alias. A shared
-        // mailbox's never does: it sends from its own address only, which its server knows.)
-        from: if account.is_shared() {
-            None
-        } else if unknown {
-            Some(from).filter(|from| !from.email.trim().is_empty())
-        } else {
-            from_up(&from, synced.map(|was| was.from.as_str()), own)
-        },
+        from: from_up(from, sd, account),
         body: differs(&|was| was.body == now.body).then(|| DraftBody::of(m)),
         to: differs(&|was| was.to == now.to).then(|| m.to.clone()),
         cc: differs(&|was| was.cc == now.cc).then(|| m.cc.clone()),
@@ -143,12 +143,12 @@ pub fn draft_up_whole(m: &Message, account: &Account) -> Option<DraftUp> {
     let synced = m.server_draft.as_ref().and_then(|sd| sd.synced.as_ref()).map(|was| was.attachments.clone()).unwrap_or_default();
     Some(DraftUp {
         subject: Some(m.subject.clone()),
-        // Who it is from goes whole too, the account's own address included: what the server last
-        // had may be an alias whose answer was lost, so that it seems the server still has the
-        // account's own, and the message would go from an alias the owner took off it (benandez
-        // on #3046). A shared mailbox, which never sends from an alias, says nothing of it: its
-        // own address is what its server sends from (CodeRabbit on #3046).
-        from: if account.is_shared() { None } else { Some(sendable_from(m, account)) },
+        // Who it is from goes whole too, an alias whatever the server last had. The account's own
+        // address only while the server's copy may be from an alias, also one whose answer was
+        // lost: else the message would go from an alias the owner took off it. One that never had
+        // an alias goes as it always has, from the address Microsoft gives the mailbox, which
+        // needn't be the one the owner signs in with (benandez on #3046).
+        from: m.server_draft.as_ref().and_then(|sd| from_whole(sendable_from(m, account), sd, account)),
         body: Some(DraftBody::of(m)),
         to: Some(m.to.clone()),
         cc: Some(m.cc.clone()),
@@ -162,11 +162,22 @@ pub fn draft_up_whole(m: &Message, account: &Account) -> Option<DraftUp> {
     })
 }
 
-/// Who a draft is `from` ([`sendable_from`]), for the server, when that says something to it
-/// (#2576): an alias of the mailbox that `was` (what the server last had; `None` for a draft it
-/// never had) doesn't say, or the mailbox's own address `own` again after an alias.
-fn from_up(from: &Address, was: Option<&str>, own: &str) -> Option<Address> {
-    from_differs(was.unwrap_or(""), &from.email, own).then(|| from.clone())
+/// Who a draft is `from` ([`sendable_from`]), for the server, when it is sent whole (#2576): an
+/// alias, or the account's own address while the server's copy may be from an alias. A shared
+/// mailbox's never says: it sends from its own address only, which its server knows (CodeRabbit on
+/// #3046).
+fn from_whole(from: Address, sd: &ServerDraft, account: &Account) -> Option<Address> {
+    let named = !account.is_shared() && !from.email.trim().is_empty();
+    Some(from).filter(|from| named && (from_differs("", &from.email, &account.email) || may_be_aliased(sd, account)))
+}
+
+/// Who a draft is `from`, for the server, when it is saved: what [`from_whole`] says, but an alias
+/// the server is known to have it from already. (The account's own address is said until the
+/// server has taken it, whatever it last had: an alias may have gone up since, unheard.)
+fn from_up(from: Address, sd: &ServerDraft, account: &Account) -> Option<Address> {
+    let own = !from_differs("", &from.email, &account.email);
+    let known = |from: &Address| sd.synced.as_ref().is_some_and(|was| !from_differs(&was.from, &from.email, &account.email));
+    from_whole(from, sd, account).filter(|from| own || !known(from))
 }
 
 /// Who `m` may go up to `account`'s server as from (#2576): its From when that is the account's
@@ -443,6 +454,7 @@ pub fn draft_done(mb: &mut Mailbox, account: Id, done: &DraftDone, lang: mailcra
     let Some(sd) = m.server_draft.clone().filter(|sd| sd.marker == change.marker) else { return false };
     let subject: String = m.subject.chars().filter(|c| !c.is_control()).take(60).collect();
     let subject = if subject.trim().is_empty() { lang.t("(no subject)").to_string() } else { subject };
+    let own = mb.account(account).map(|a| a.email.clone()).unwrap_or_default();
     let drafts_there =
         mb.folder_of_kind(account, FolderKind::Drafts).and_then(|f| mb.folder(f)).and_then(|f| f.server.as_ref()).map(|s| s.id.clone());
     if done.conflict {
@@ -557,7 +569,14 @@ pub fn draft_done(mb: &mut Mailbox, account: Id, done: &DraftDone, lang: mailcra
         synced.get_or_insert_with(DraftState::default).attachments = attachments.clone();
     }
     let complete = !done.id.is_empty() && done.fields && (change.attachments.is_none() || done.attachments.is_some());
-    let sd = ServerDraft { synced, pending: sd.pending && !(complete && sd.saves == change.saves), ..sd };
+    // Whether the server's copy may be from an alias: once one was named to it, whatever was heard,
+    // until it has taken the account's own address again (and an alias chosen since still waits).
+    let aliased = match &change.from {
+        Some(from) if from_differs("", &from.email, &own) => true,
+        Some(_) if done.fields => from_differs("", &m.from.email, &own),
+        _ => sd.aliased,
+    };
+    let sd = ServerDraft { synced, aliased, pending: sd.pending && !(complete && sd.saves == change.saves), ..sd };
     m.server_draft = Some(sd);
     true
 }

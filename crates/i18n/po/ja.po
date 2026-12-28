@@ -12459,6 +12459,12 @@ msgid "Microsoft mail authorization unavailable; check your sign-in"
 msgstr "Microsoft のメール認可を利用できません。サインインを確認してください"
 
 #. interface
+#: crates/ui-egui/src/compose/from_list.rs
+#, fuzzy
+msgid "Microsoft may send this from the mailbox's main address instead, if your organisation doesn't allow sending from aliases."
+msgstr "組織がエイリアスからの送信を許可していない場合、Microsoft はこのメッセージをメールボックスのメイン アドレスから送信することがあります。"
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
 msgid "Microsoft needs an application ID"

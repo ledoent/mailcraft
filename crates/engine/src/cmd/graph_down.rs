@@ -1042,12 +1042,13 @@ pub fn take_fetched_as(mb: &mut Mailbox, index: &mut ServerIndex, account: Id, i
     let words_alone = mb.message(here).is_some_and(check_again::wants_words);
     // Whole, not only the bytes it came as: a draft as the server has it now, what a change made
     // here is worked out from.
-    if take_mime(mb, here, account, mime, true)?
-        && let Ok(m) = mb.message_mut(here)
-        && m.draft
-    {
+    if take_mime(mb, here, account, mime, true)? {
+        // (From an alias there: known also once the alias is off the account's list, #2576.)
+        let alias = mb.message(here).is_some_and(|m| mb.account(account).is_some_and(|a| a.sender_address(&m.from.email).is_some()));
+        let Some(m) = mb.message_mut(here).ok().filter(|m| m.draft) else { return Some(here) };
         let state = mailcraft_model::sync::DraftState::of(m);
         let sd = m.server_draft.get_or_insert_with(Default::default);
+        sd.aliased |= alias;
         if words_alone {
             // (The words are the server's, the rest its owner's.)
             if let Some(synced) = sd.synced.as_mut() {

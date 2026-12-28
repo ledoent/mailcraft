@@ -5,7 +5,7 @@
 
 use mailcraft_model::{Account, AccountKind, Mailbox, SenderAddress};
 
-use super::from_list::{FromChoice, choices, current, has_choice, is_current};
+use super::from_list::{FromChoice, alias_note, choices, current, has_choice, is_current};
 
 fn sender(email: &str, name: &str) -> SenderAddress {
     SenderAddress { email: email.into(), display_name: name.into(), ..Default::default() }
@@ -69,6 +69,62 @@ fn each_account_is_followed_by_its_other_addresses_in_the_folder_panes_order() {
     );
     let list = choices(&mb);
     assert!(is_current(&list[3], first, "Support@Product.example") && !is_current(&list[1], first, "support@product.example"));
+}
+
+/// benandez on #3046: Microsoft may send a message from the mailbox's main address without a word
+/// when the organisation doesn't allow aliases, so it is said where the alias is chosen: for an
+/// alias of a Microsoft account, and for no other address.
+#[test]
+fn only_an_alias_of_a_microsoft_account_says_what_may_become_of_it() {
+    let mut mb = Mailbox::default();
+    let list = SenderAddress { kind: mailcraft_model::SenderKind::SendAs, ..sender("list@contoso.example", "") };
+    let addresses = vec![sender("sales@contoso.example", ""), list];
+    let graph = mb.add_account(Account { kind: AccountKind::Microsoft, ..imap("jorgen@contoso.example", addresses.clone()) });
+    let other = mb.add_account(imap("jorgen@company.example", addresses));
+    assert!(alias_note(&mb, graph, "Sales@contoso.example").is_some_and(|note| note.contains("main address")));
+    for (account, from) in [
+        (graph, ""),
+        (graph, "jorgen@contoso.example"),
+        (graph, "list@contoso.example"),
+        (graph, "boss@contoso.example"),
+        (other, "sales@contoso.example"),
+    ] {
+        assert_eq!(alias_note(&mb, account, from), None, "{from}");
+    }
+}
+
+/// It is under the From line, whole, over the line that ends it and above To; and gone again with
+/// the account's own address, the lines below where they were.
+#[test]
+fn the_note_on_an_alias_is_under_the_from_line_while_the_alias_is_chosen() {
+    use egui_kittest::kittest::Queryable as _;
+    use serde_json::json;
+
+    const NOTE: &str = "Microsoft may send this from the mailbox's main address instead";
+    let mut a = super::tests::app();
+    let acc = a.session.mailbox.accounts[0].id;
+    let account = a.session.mailbox.account_mut(acc).unwrap();
+    (account.kind, account.oauth) = (AccountKind::Microsoft, None);
+    account.sender_addresses = vec![sender("sales@contoso.example", "")];
+    a.execute("mail.new", json!({"account": acc})).unwrap();
+    let mut h = super::tests::window(a);
+    h.state_mut().execute("ui.dismissReminder", json!({"all": true})).unwrap();
+    h.run_steps(3);
+    let to = |h: &egui_kittest::Harness<'_, crate::MailApp>| {
+        let compose = h.state().session.compose_id().unwrap();
+        h.ctx.read_response(super::header_id(compose, "to")).unwrap().rect
+    };
+    let before = to(&h);
+    assert!(h.query_by_label_contains(NOTE).is_none());
+    h.state_mut().execute("compose.set", json!({"from": "sales@contoso.example"})).unwrap();
+    h.run_steps(3);
+    let from = h.state().hit.rect("composeFrom", 0).unwrap();
+    let note = h.get_by_label_contains(NOTE).rect();
+    assert!(note.min.y >= from.max.y && note.max.y <= to(&h).min.y, "{from:?} {note:?} {:?}", to(&h));
+    h.state_mut().execute("compose.set", json!({"from": ""})).unwrap();
+    h.run_steps(3);
+    assert!(h.query_by_label_contains(NOTE).is_none());
+    assert_eq!(to(&h), before);
 }
 
 #[test]

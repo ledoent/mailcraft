@@ -12014,6 +12014,12 @@ msgid "Microsoft mail authorization unavailable; check your sign-in"
 msgstr "Autorisation de messagerie Microsoft indisponible ; vérifiez votre connexion"
 
 #. interface
+#: crates/ui-egui/src/compose/from_list.rs
+#, fuzzy
+msgid "Microsoft may send this from the mailbox's main address instead, if your organisation doesn't allow sending from aliases."
+msgstr "Si votre organisation n’autorise pas l’envoi depuis des alias, Microsoft peut envoyer ce message depuis l’adresse principale de la boîte aux lettres."
+
+#. interface
 #: crates/ui-egui/src/account_setup.rs
 #, fuzzy
 msgid "Microsoft needs an application ID"

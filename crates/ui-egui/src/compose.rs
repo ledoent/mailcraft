@@ -807,7 +807,18 @@ fn header_fields(app: &mut MailApp, ui: &mut Ui, c: &Shown, focus_to: bool) {
             });
             app.hit.add("composeFromMenu", 0, out.inner_rect);
         });
-        ui.painter().line_segment([pos2(r.min.x + 16.0, r.max.y), pos2(r.max.x - 12.0, r.max.y)], Stroke::new(1.0, t.border));
+        // Under an alias of a Microsoft account, what may become of it: whole, on as many lines as
+        // it takes (#2576).
+        let mut bottom = r.max.y;
+        if let Some(note) = from_list::alias_note(&app.session.mailbox, c.account, &c.from) {
+            let text = ui.painter().layout(note.to_owned(), regular(11.5), t.text_dim, pick.width());
+            let (under, said) = ui.allocate_exact_size(vec2(ui.available_width(), text.size().y + 6.0), Sense::hover());
+            said.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Label, true, note));
+            app.hit.add("composeFromNote", 0, under);
+            ui.painter().galley(pos2(pick.min.x, under.min.y), text, t.text_dim);
+            bottom = under.max.y;
+        }
+        ui.painter().line_segment([pos2(r.min.x + 16.0, bottom), pos2(r.max.x - 12.0, bottom)], Stroke::new(1.0, t.border));
     }
     // Cc and Bcc are shown when asked for (Options › Show Fields), when the message has such
     // recipients, or while the line is edited.

@@ -167,6 +167,11 @@ pub struct ServerDraft {
     /// until it is saved again (#3255). The rest of it is as it was made here.
     #[serde(skip_serializing_if = "is_false")]
     pub earlier: bool,
+    /// The server's copy may be from an alias (#2576): it was saved or queued here from one of the
+    /// account's other sender addresses, and the server hasn't said since that it has it from the
+    /// account's own. Only then is the account's own address named to it (benandez on #3046).
+    #[serde(skip_serializing_if = "is_false")]
+    pub aliased: bool,
 }
 
 impl ServerDraft {
@@ -274,10 +279,9 @@ pub struct DraftUp {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub subject: Option<String>,
     /// Who it is from (Graph's `from`): one of the account's other sender addresses, an alias of
-    /// the mailbox (#2576), or the account's own address. A save names it only for an alias, or
-    /// when it went back from one to the account's own; a draft sent whole always names it, since
-    /// what the server last had may be an alias whose answer was lost (a shared mailbox, which
-    /// sends from no alias, never does).
+    /// the mailbox (#2576), or the account's own address. That is named only while the server's
+    /// copy may be from an alias ([`ServerDraft::aliased`]): a message that never had one says
+    /// nothing of it, saved or sent (nor does a shared mailbox's, which sends from no alias).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub from: Option<Address>,
     #[serde(skip_serializing_if = "Option::is_none")]

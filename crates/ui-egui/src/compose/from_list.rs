@@ -3,7 +3,7 @@
 //! What the From line of a message offers (#797): each account's own address, in the order of
 //! the folder pane (#702), each followed by its other sender addresses.
 
-use mailcraft_model::{Id, Mailbox};
+use mailcraft_model::{AccountKind, Id, Mailbox, SenderKind};
 
 /// One choice of From: the account, the sender address (`""` for its own) and how it is shown.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -34,6 +34,15 @@ pub(crate) fn has_choice(mb: &Mailbox) -> bool {
 /// The From line as it is shown for a message from `account`'s sender address `from`.
 pub(crate) fn current(mb: &Mailbox, account: Id, from: &str) -> String {
     mb.account(account).map(|a| a.from_address(from).full()).unwrap_or_default()
+}
+
+/// What is said under the From line while a message of a Microsoft account is from one of its
+/// aliases (#2576, benandez on #3046): Microsoft may send it from the main address without a word.
+/// (An address the mailbox may send as is refused instead, which the message says once it is.)
+pub(crate) fn alias_note(mb: &Mailbox, account: Id, from: &str) -> Option<&'static str> {
+    let account = mb.account(account).filter(|a| a.kind == AccountKind::Microsoft)?;
+    let alias = account.sender_address(from)?.kind == SenderKind::Alias;
+    alias.then(|| tl!("Microsoft may send this from the mailbox's main address instead, if your organisation doesn't allow sending from aliases."))
 }
 
 /// Whether `choice` is what a message from `account`'s `from` is from.
