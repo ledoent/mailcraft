@@ -12310,6 +12310,18 @@ msgstr "Microsoft 365 메일은 Microsoft 계정으로 추가됩니다. 브라�
 msgid "Microsoft 365 or Outlook.com (built in)"
 msgstr "Microsoft 365 또는 Outlook.com(기본 제공)"
 
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
+msgid "Microsoft 365 sends as one of these only when this mailbox has permission to send as it."
+msgstr "Microsoft 365는 이 사서함에 해당 주소로 보낼 권한이 있을 때만 이 주소 중 하나로 보냅니다."
+
+#. interface
+#: crates/ui-egui/src/account_setup/senders.rs
+#, fuzzy
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from the mailbox's main address."
+msgstr "Microsoft 365는 조직에서 별칭으로 보내기를 허용할 때만 별칭으로 보냅니다. 그렇지 않으면 메시지는 사서함의 기본 주소로 전송됩니다."
+
 #. command label
 #: crates/ui-egui/src/lib.rs
 #, fuzzy
@@ -12447,6 +12459,12 @@ msgstr "Microsoft 메일 권한 부여를 일시적으로 사용할 수 없습�
 #, fuzzy
 msgid "Microsoft mail authorization unavailable; check your sign-in"
 msgstr "Microsoft 메일 권한 부여를 사용할 수 없습니다. 로그인을 확인하세요"
+
+#. interface
+#: crates/ui-egui/src/compose/from_list.rs
+#, fuzzy
+msgid "Microsoft may send this from the mailbox's main address instead, if your organisation doesn't allow sending from aliases."
+msgstr "조직에서 별칭으로 보내기를 허용하지 않으면 Microsoft가 이 메시지를 사서함의 기본 주소로 대신 보낼 수 있습니다."
 
 #. interface
 #: crates/ui-egui/src/account_setup.rs
@@ -28754,12 +28772,6 @@ msgstr "JMAP 계정은 서버가 나열한 주소에서 보냅니다. 주소는 
 msgid "a JMAP account's server and address can't be changed once its mail is here: remove it and add the other one"
 msgstr "JMAP 메일이 여기에 있으면 계정의 서버와 주소를 변경할 수 없습니다. 해당 메일을 제거하고 다른 메일을 추가하세요."
 
-#. what a command says
-#: crates/engine/src/cmd/senders.rs
-#, fuzzy
-msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
-msgstr "Microsoft 또는 Exchange 계정은 서버가 허용하는 경우에만 다른 주소에서 전송하며 MailCraft에서는 아직 요청하지 않습니다."
-
 #. why a mail server couldn't be used
 #: crates/net/src/sync.rs
 #, fuzzy
@@ -28961,6 +28973,12 @@ msgid "a message that isn't on the server has no flags there"
 msgstr "서버에 없는 메시지에는 플래그가 없습니다."
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "a personal Microsoft account (Outlook.com) doesn't send from other addresses in MailCraft yet: that hasn't been tested"
+msgstr "개인 Microsoft 계정(Outlook.com)은 아직 MailCraft에서 다른 주소로 보내지 않습니다. 테스트되지 않았습니다"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a personal Microsoft account (Outlook.com) has no shared mailboxes: they are Microsoft 365's"
@@ -29099,6 +29117,12 @@ msgid "a shared mailbox keeps as much mail offline as the account it is opened t
 msgstr "공유 사서함은 열려 있는 계정만큼 많은 메일을 오프라인으로 유지합니다. 해당 계정의 이름을 지정하세요."
 
 #. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "a shared mailbox sends from its own address only"
+msgstr "공유 사서함은 자체 주소로만 보냅니다"
+
+#. what a command says
 #: crates/model/src/mailbox.rs
 #, fuzzy
 msgid "a shared mailbox stays under the account it is opened through: move that account"
@@ -29211,6 +29235,12 @@ msgstr "수신자를 한 명 이상 추가하세요."
 #, fuzzy
 msgid "an Encrypted message is open in the window: its text isn't shown to agents, so there is no screenshot until it is closed"
 msgstr "창에 암호화된 메시지가 열려 있습니다. 그 내용은 에이전트에게 보여 주지 않으므로 닫기 전까지 스크린샷을 찍을 수 없습니다"
+
+#. what a command says
+#: crates/engine/src/cmd/senders.rs
+#, fuzzy
+msgid "an Exchange server account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
+msgstr "Exchange 서버 계정은 서버가 허용하는 경우에만 다른 주소로 보내며, MailCraft는 아직 이를 요청하지 않습니다"
 
 #. what a command says
 #: crates/engine/src/cmd/account.rs
@@ -30832,8 +30862,8 @@ msgstr "여기에서는 Exchange 서버 계정만 온라인 보관함을 가집�
 #. what a command says
 #: crates/engine/src/cmd/senders.rs
 #, fuzzy
-msgid "only an IMAP account sends from other addresses"
-msgstr "IMAP 계정만 다른 주소에서 전송됩니다."
+msgid "only an IMAP or Microsoft account sends from other addresses"
+msgstr "IMAP 또는 Microsoft 계정만 다른 주소로 보냅니다"
 
 #. why a command can't run
 #: crates/engine/src/gmail.rs
@@ -36164,4 +36194,12 @@ msgstr "−빈"
 #, fuzzy
 msgid "−Lines"
 msgstr "−라인"
+
+#, fuzzy
+#~ msgid "a Microsoft or Exchange account sends from other addresses only as its server allows, which MailCraft doesn't ask for yet"
+#~ msgstr "Microsoft 또는 Exchange 계정은 서버가 허용하는 경우에만 다른 주소에서 전송하며 MailCraft에서는 아직 요청하지 않습니다."
+
+#, fuzzy
+#~ msgid "only an IMAP account sends from other addresses"
+#~ msgstr "IMAP 계정만 다른 주소에서 전송됩니다."
 
