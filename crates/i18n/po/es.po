@@ -12328,8 +12328,8 @@ msgstr "Microsoft 365 envía como una de estas direcciones solo si este buzón t
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
-msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr "Microsoft 365 envía desde un alias solo si su organización permite enviar desde alias; de lo contrario, el mensaje sale desde la dirección propia de esta cuenta."
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from the mailbox's main address."
+msgstr "Microsoft 365 envía desde un alias solo si su organización permite enviar desde alias; de lo contrario, el mensaje sale desde la dirección principal del buzón."
 
 #. command label
 #: crates/ui-egui/src/lib.rs

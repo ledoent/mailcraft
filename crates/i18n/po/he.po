@@ -12341,8 +12341,8 @@ msgstr "Microsoft 365 שולח בשם אחת מהכתובות האלה רק כא
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
-msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr "Microsoft 365 שולח מכינוי רק כאשר הארגון מתיר שליחה מכינויים; אחרת ההודעה נשלחת מהכתובת של החשבון עצמו."
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from the mailbox's main address."
+msgstr "Microsoft 365 שולח מכינוי רק כאשר הארגון מתיר שליחה מכינויים; אחרת ההודעה נשלחת מהכתובת הראשית של תיבת הדואר."
 
 #. command label
 #: crates/ui-egui/src/lib.rs

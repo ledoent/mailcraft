@@ -12365,8 +12365,8 @@ msgstr "Microsoft 365 odesílá jako některá z těchto adres, jen pokud má ta
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
-msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr "Microsoft 365 odesílá z aliasu, jen pokud vaše organizace povoluje odesílání z aliasů; jinak zpráva odejde z vlastní adresy tohoto účtu."
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from the mailbox's main address."
+msgstr "Microsoft 365 odesílá z aliasu, jen pokud vaše organizace povoluje odesílání z aliasů; jinak zpráva odejde z hlavní adresy schránky."
 
 #. command label
 #: crates/ui-egui/src/lib.rs

@@ -960,6 +960,11 @@ fn send_recording_at(base: &str, token: &str, message: &Message, options: &SendO
             mail::send_stamped(&graph, message.id, part, body, "", stamp, &mut done)?;
             match done.outcome {
                 mailcraft_model::sync::SendOutcome::Sent => {}
+                // Drafts wasn't read to its end for what an earlier try left there, so no other was
+                // made and the message itself didn't go: it waits for the next run, not refused.
+                mailcraft_model::sync::SendOutcome::Waits => {
+                    return Err(NetError::Busy { text: "Microsoft Graph is busy; try again later".into(), retry_after: None });
+                }
                 mailcraft_model::sync::SendOutcome::Held { lost: true, .. } => {
                     return Err(NetError::Proto(ProtoError::Rejected("Microsoft didn't say whether a message went".into())));
                 }

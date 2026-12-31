@@ -12342,8 +12342,8 @@ msgstr "Microsoft 365 ამ მისამართებიდან ერ�
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
-msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr "Microsoft 365 ფსევდონიმიდან მხოლოდ მაშინ აგზავნის, როცა თქვენი ორგანიზაცია ფსევდონიმებიდან გაგზავნის უფლებას იძლევა; სხვა შემთხვევაში წერილი ამ ანგარიშის საკუთარი მისამართიდან იგზავნება."
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from the mailbox's main address."
+msgstr "Microsoft 365 ფსევდონიმიდან მხოლოდ მაშინ აგზავნის, როცა თქვენი ორგანიზაცია ფსევდონიმებიდან გაგზავნის უფლებას იძლევა; სხვა შემთხვევაში წერილი საფოსტო ყუთის მთავარი მისამართიდან იგზავნება."
 
 #. command label
 #: crates/ui-egui/src/lib.rs

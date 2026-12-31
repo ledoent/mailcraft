@@ -12314,8 +12314,8 @@ msgstr "只有在此邮箱有权以其中某个地址的身份发送时，Micros
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
-msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr "只有在您的组织允许从别名发送时，Microsoft 365 才会从别名发送；否则，邮件将从此账户自己的地址发出。"
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from the mailbox's main address."
+msgstr "只有在您的组织允许从别名发送时，Microsoft 365 才会从别名发送；否则，邮件将从邮箱的主地址发出。"
 
 #. command label
 #: crates/ui-egui/src/lib.rs

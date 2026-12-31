@@ -350,7 +350,7 @@ fn a_send_as_address_is_never_the_owners_own_and_an_alias_is() {
 /// list itself, never for "is this the owner's own" (that is `own_addresses` / `is_own`, aliases
 /// only). A new one fails here: if it asks whose an address is, use `own_addresses` / `is_own`
 /// and add it to `a_send_as_address_is_never_the_owners_own_and_an_alias_is`; else count it here.
-const SENDER_ADDRESS_READERS: [(&str, usize); 10] = [
+const SENDER_ADDRESS_READERS: [(&str, usize); 11] = [
     ("crates/engine/src/cmd/compose.rs", 4),
     // Who a Microsoft account's draft or send names as From (#2576): either kind. (And whether its
     // server's copy may be from one, as it is fetched, saved or queued: either kind too.)

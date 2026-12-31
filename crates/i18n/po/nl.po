@@ -11990,8 +11990,8 @@ msgstr "Microsoft 365 verzendt alleen als een van deze adressen als dit postvak 
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
-msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr "Microsoft 365 verzendt alleen vanaf een alias als uw organisatie verzenden vanaf aliassen toestaat; anders gaat het bericht vanaf het eigen adres van dit account."
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from the mailbox's main address."
+msgstr "Microsoft 365 verzendt alleen vanaf een alias als uw organisatie verzenden vanaf aliassen toestaat; anders gaat het bericht vanaf het hoofdadres van het postvak."
 
 #. command label
 #: crates/ui-egui/src/lib.rs

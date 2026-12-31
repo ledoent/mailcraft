@@ -10236,7 +10236,7 @@ msgstr ""
 
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
-msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from the mailbox's main address."
 msgstr ""
 
 #. command label

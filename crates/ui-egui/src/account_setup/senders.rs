@@ -133,7 +133,7 @@ impl Senders {
         if self.microsoft {
             ui.label(
                 RichText::new(tl!(
-                    "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
+                    "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from the mailbox's main address."
                 ))
                 .color(t.text_dim),
             );

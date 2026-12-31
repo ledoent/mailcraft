@@ -13,8 +13,8 @@
 //!   whose answer was lost is looked for again before anything else is done; not found, it waits
 //!   for the next run. A make is never asked twice in a run.
 //! - **Changed in place** (`PATCH /me/messages/{id}`) in the fields that differ from what the
-//!   server last had: subject, body, To, Cc, Bcc, Reply-To, importance, and whether it asks for a
-//!   read or a delivery receipt.
+//!   server last had: subject, who it is from (`from`, #2576), body, To, Cc, Bcc, Reply-To,
+//!   importance, and whether it asks for a read or a delivery receipt.
 //! - **Its attachments** brought in step with those here: the server's are listed, those it
 //!   should keep are matched by what was put there before (or, for those that came from
 //!   elsewhere, a copy of a forwarded message's, by name, type **and content**: a name alone

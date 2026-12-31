@@ -12392,8 +12392,8 @@ msgstr "Microsoft 365 pošilja kot eden od teh naslovov samo, če ima ta nabiral
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
-msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr "Microsoft 365 pošilja z vzdevka samo, če vaša organizacija dovoli pošiljanje z vzdevkov; sicer sporočilo odide z lastnega naslova tega računa."
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from the mailbox's main address."
+msgstr "Microsoft 365 pošilja z vzdevka samo, če vaša organizacija dovoli pošiljanje z vzdevkov; sicer sporočilo odide z glavnega naslova nabiralnika."
 
 #. command label
 #: crates/ui-egui/src/lib.rs

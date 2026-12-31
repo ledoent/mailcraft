@@ -290,6 +290,30 @@ fn a_receipt_the_server_times_out_on_waits_to_be_tried_again() {
     assert!(server.state().sent.is_empty());
 }
 
+/// A draft an earlier try left may be past what could be read of Drafts: no other is made, and the
+/// message waits for the next run. It wasn't refused, and the send never says that it was.
+#[test]
+fn a_receipt_waits_while_drafts_cant_be_read_to_its_end() {
+    let server = StandIn::start().unwrap();
+    let mut message = going(true);
+    message.id = 9;
+    // The leftover, listed with an id no request can name: the look for it isn't finished.
+    server.state().lose_next.push("POST /v1.0/me/messages".into());
+    crate::graph::send_recording_at(&server.url(), TOKEN, &message, &Default::default(), &mut Vec::new()).unwrap_err();
+    {
+        let mut state = server.state();
+        let id = state.mailbox.messages.keys().next().cloned().expect("made, and the answer never came back");
+        let mut m = state.mailbox.messages.remove(&id).unwrap();
+        m.id = "no\\good".into();
+        state.mailbox.messages.insert(m.id.clone(), m);
+    }
+    let err = crate::graph::send_recording_at(&server.url(), TOKEN, &message, &Default::default(), &mut Vec::new()).unwrap_err();
+    assert!(matches!(err, crate::NetError::Busy { .. }), "it waits for the next run: {err:?}");
+    assert!(!crate::graph::send_unsure(&err), "nothing was sent: {err:?}");
+    assert!(server.state().sent.is_empty());
+    assert_eq!(drafts_left(&server), 1, "no second draft beside the leftover");
+}
+
 #[test]
 fn a_receipt_the_server_does_not_set_is_not_taken_for_sent() {
     let server = StandIn::start().unwrap();

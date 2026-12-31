@@ -359,6 +359,22 @@ fn a_draft_fetched_from_an_alias_names_the_own_address_once_the_alias_is_off_the
     assert_eq!(named(&s, a, id), [Some(OWN.to_string()), Some(OWN.to_string())]);
 }
 
+/// A draft begun in another program, from an address that is neither the account's nor on its list:
+/// the mailbox's main address, where the owner signs in with another name, or an alias MailCraft
+/// wasn't told of. The two look the same from here, so nothing is named, and it goes from the
+/// address it was begun from, as it did before there were aliases (benandez on #3046).
+#[test]
+fn a_draft_begun_elsewhere_from_an_address_not_on_the_list_goes_as_the_server_has_it() {
+    let (mut s, a) = session();
+    let drafts = s.mailbox.folder_of_kind(a, FolderKind::Drafts).unwrap();
+    let server = Some(ServerMessage { id: "AAkD9".into(), ..Default::default() });
+    let listed = Message { account: a, folder: drafts, draft: true, unfetched: true, server, ..Default::default() };
+    let id = s.mailbox.add_message(listed).unwrap();
+    let mime = b"From: Ada <ada.quill@contoso.example>\r\nTo: kit@example.net\r\nSubject: Quote\r\n\r\nHello.";
+    assert_eq!(super::graph_down::take_fetched_as(&mut s.mailbox, &mut Default::default(), a, "AAkD9", mime), Some(id));
+    assert_eq!(named(&s, a, id), [None, None]);
+}
+
 /// CodeRabbit on #3046: a shared mailbox's draft never names who it is from, saved or sent, even
 /// when what its server has isn't known: the mailbox sends from its own address only.
 #[test]

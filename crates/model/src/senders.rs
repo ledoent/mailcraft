@@ -13,12 +13,12 @@
 //!
 //! An account kept in step by IMAP and sending through SMTP has them as the owner types them, and
 //! so does a Microsoft account (#2576): the aliases of its mailbox, which Microsoft 365 sends from
-//! when the organisation allows sending from aliases (otherwise it sends from the mailbox's own
+//! when the organisation allows sending from aliases (otherwise it sends from the mailbox's main
 //! address), and an address the mailbox may send as, such as a distribution list (#1313)
 //! ([`Account::takes_sender_addresses`]). A JMAP account has them as its server lists them, its
 //! identities (RFC 8621 §6, [`Account::sender_addresses_from_server`], #2377), each an alias. Not a
-//! shared mailbox nor an Exchange server account: another account's list is kept in its file as it
-//! is and never used.
+//! shared mailbox, an Exchange server account nor a personal Microsoft account (Outlook.com,
+//! #2174): another account's list is kept in its file as it is and never used.
 
 use serde::de::IgnoredAny;
 use serde::{Deserialize, Deserializer, Serialize};
@@ -128,8 +128,10 @@ pub fn clean_sender_addresses(main: &str, list: &[SenderAddress]) -> Result<Vec<
 }
 
 impl Account {
-    /// Keep the sender addresses an IMAP or JMAP account read from its file to what can be kept: the
-    /// entries that are addresses, once each, names and signature names on one line, at most
+    /// Keep the sender addresses read from the file of an account that sends from them (one that
+    /// takes them, [`Account::takes_sender_addresses`], or whose server lists them,
+    /// [`Account::sender_addresses_from_server`]) to what can be kept: the entries that are
+    /// addresses, once each, names and signature names on one line, at most
     /// [`MAX_SENDER_ADDRESSES`] (a file is anybody's to write). Another account's list is cut to that
     /// many and otherwise kept as it is, never used.
     pub fn clamp_sender_addresses(&mut self) {

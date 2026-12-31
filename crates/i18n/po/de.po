@@ -11757,8 +11757,8 @@ msgstr "Microsoft 365 sendet nur dann als eine dieser Adressen, wenn dieses Post
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
-msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr "Microsoft 365 sendet nur dann von einem Alias, wenn Ihre Organisation das Senden von Aliassen erlaubt; andernfalls geht die Nachricht von der eigenen Adresse dieses Kontos."
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from the mailbox's main address."
+msgstr "Microsoft 365 sendet nur dann von einem Alias, wenn Ihre Organisation das Senden von Aliassen erlaubt; andernfalls geht die Nachricht von der Hauptadresse des Postfachs."
 
 #. command label
 #: crates/ui-egui/src/lib.rs

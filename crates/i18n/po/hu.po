@@ -12323,8 +12323,8 @@ msgstr "A Microsoft 365 csak akkor küld ezek egyikeként, ha ennek a postafiók
 #. interface
 #: crates/ui-egui/src/account_setup/senders.rs
 #, fuzzy
-msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from this account's own address."
-msgstr "A Microsoft 365 csak akkor küld álnévről, ha a szervezete engedélyezi az álnevekről való küldést; egyébként az üzenet a fiók saját címéről megy el."
+msgid "Microsoft 365 sends from an alias only when your organisation allows sending from aliases; otherwise the message goes from the mailbox's main address."
+msgstr "A Microsoft 365 csak akkor küld álnévről, ha a szervezete engedélyezi az álnevekről való küldést; egyébként az üzenet a postafiók fő címéről megy el."
 
 #. command label
 #: crates/ui-egui/src/lib.rs
